@@ -29,7 +29,7 @@ namespace emu_scale {
 }
 
 // Emulation settings
-#define SETTINGS_VERSION 14 // use F3/F4 for save-state shortcuts
+#define SETTINGS_VERSION 14 // v1.4.0 reuses a reserved byte for UI accent selection
 struct emulator_settings {
 	int version;
 	unsigned int faqOffset;		// faq text offset (top 8 bits are name hash, bottom 24 are actual offset)
@@ -52,7 +52,8 @@ struct emulator_settings {
 	unsigned char sortMode; // 0 = name, 1 = recent, 2 = favourites
 	unsigned char saveSlot; // 0 = slot 1, 1 = slot 2, 2 = slot 3
 	unsigned char libraryView; // 0 = list, 1 = grid
-	unsigned char reserved[2];
+	unsigned char uiAccent; // 0 = mint, 1 = cyan, 2 = gold, 3 = amber
+	unsigned char reserved;
 	unsigned char playtimeCount;
 	unsigned char playtimeReserved[3];
 	char playtimeRoms[16][32];
@@ -153,6 +154,12 @@ struct emulator_type {
 };
 
 extern emulator_type emulator;
+
+// UI accent palette helpers. The setting reuses a previously reserved byte.
+unsigned short getUIAccentColor();
+unsigned short getUISelectionColor();
+const char* getUIAccentName();
+unsigned char getUIAccentCount();
 
 // sound channel inits come from writes to bit 7 of certain IO mem regs
 void sndChannelInit(int channelNum);
