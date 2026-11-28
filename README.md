@@ -31,16 +31,20 @@ The project is primarily developed for the **Casio fx-CG50**. Compatibility and 
 
 - **F5 NOTES safety:** Hardened notes-file loading and rendering with validated offsets, a null-terminated read buffer and bounds-checked line rendering.
 
-## v1.4.0 development fixes
+## v1.4.0 development
 
-- Added four configurable interface accent colours: Mint, Cyan, Gold and Amber, plus a persistent library filter for All, Favourites and Recently Played. Both are available under Settings → System.
-- Added Quick Resume with a dedicated automatic save-state file per game. It restores the last gameplay state on the next launch without overwriting the three manual save slots.
-- Added a one-key F1 shortcut to launch the most recently played game.
-- Added persistent All, Favourites and Recently Played library filters.
-- Optimised library redraws to process only rows visible on screen, reducing unnecessary lookup and drawing work.
-- Corrected F5 Notes paging offsets and file-path conversion.
-- Hardened ROM-library file-search handle cleanup when a file pattern has no matches.
-- **Launcher regression:** The previously reported issue where leaving F5 Notes could make ROMs disappear from the library and installed add-ins disappear from the calculator launcher now appears resolved in the latest physical-calculator testing. It is being kept in the v1.4.0 regression checklist until broader retesting is complete.
+- Four interface accent colours: Mint, Cyan, Gold and Amber.
+- Quick Resume with a dedicated per-game automatic state file, separate from the three manual save slots.
+- F1 Quick Launch for the most recently played game.
+- Redesigned game information with cartridge details, playtime and ROM header-checksum status. Compressed `.gbz` files show container size and format without misreading compressed bytes as a raw ROM header.
+- Six persistent library filters: All, Favourites, Recently Played, Unplayed, Game Boy Color and Compressed.
+- Seven library sort modes: Name A–Z, Recent, Favourites, Most Played, Name Z–A, Least Played and Unplayed First.
+- Control remapping swaps an existing duplicate physical-key binding automatically. Per-game profiles preserve custom key maps.
+- Expanded in-game performance overlay with live FPS and frame-skip mode.
+- Visible-row library rendering optimisation.
+- F5 Notes paging/path fixes and ROM search-handle cleanup. The earlier launcher regression appears resolved in physical testing and remains in the regression checklist.
+
+Save-state thumbnails and additional full interface themes remain under evaluation. They are not included in the current development build.
 
 ## v1.3.1 patch
 
