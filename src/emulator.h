@@ -121,6 +121,7 @@ struct emulator_type {
 
 	// Pause preview: DMG pixels are packed 4 bpp; CGB pixels use palette indices.
 	unsigned char pausePreview[80 * 72];
+	unsigned short pausePreviewPalette[256];
 	bool pausePreviewValid;
 	bool pausePreviewCaptured;
 	bool pausePreviewCGB;
