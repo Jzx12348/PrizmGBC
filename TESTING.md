@@ -35,6 +35,8 @@ Do not treat an Actions build as a stable release. The official stable add-in is
 - [ ] A legally obtained Game Boy ROM loads.
 - [ ] A legally obtained Game Boy Color ROM loads.
 - [ ] Controls respond correctly.
+- [ ] Change the interface accent colour in Settings → System; confirm the colour updates across the library, settings, Notes and save-state screens.
+- [ ] Exit and relaunch PrizmGBC; confirm the selected accent colour is retained.
 - [ ] Display and scaling behave as expected.
 - [ ] Audio behaves as expected, where enabled.
 - [ ] Save-state save and load work.
