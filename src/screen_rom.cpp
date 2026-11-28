@@ -85,6 +85,8 @@ static const char* ramSizeName(unsigned char code) {
 	}
 }
 
+static bool hasFileExtension(const char* filename, const char* extension);
+
 static bool readGameHeader(const char* filename, unsigned char* header, int& fileSize) {
 	char path[64];
 	unsigned short pFile[256];
