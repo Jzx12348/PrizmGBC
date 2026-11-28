@@ -16,5 +16,6 @@ struct screen_savestate : public emulator_screen {
 
 private:
 	bool hasActiveGame();
+	void loadSelectedPreview();
 	void draw();
 };
