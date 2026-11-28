@@ -17,7 +17,7 @@ void screen_savestate::loadSelectedPreview() {
 	// A saved slot's own thumbnail always takes priority. The previous order
 	// showed the same fresh MENU-exit frame for every slot, hiding whether
 	// slot-specific previews had actually been written.
-	if (emulator.loadSaveStatePreview(selectedSlot)) return;
+	if (emulator.hasSaveState(selectedSlot) && emulator.loadSaveStatePreview(selectedSlot)) return;
 
 	// If this slot has no stored thumbnail yet, show the current session frame
 	// as a useful preview for the next manual save.
@@ -84,11 +84,19 @@ void screen_savestate::draw() {
 	}
 
 	Print(280, 62, "SLOT PREVIEW", false, getUIAccentColor());
+	display_fill previewBorder;
+	previewBorder.x1 = 277; previewBorder.x2 = 363;
+	previewBorder.y1 = 73; previewBorder.y2 = 151; previewBorder.mode = 1;
+	Bdisp_AreaClr(&previewBorder, 1, getUIBorderColor());
+	display_fill previewCanvas;
+	previewCanvas.x1 = 279; previewCanvas.x2 = 361;
+	previewCanvas.y1 = 75; previewCanvas.y2 = 149; previewCanvas.mode = 1;
+	Bdisp_AreaClr(&previewCanvas, 1, getUICardColor());
 	if (emulator.pausePreviewValid &&
 		!strcmp(emulator.pausePreviewRom, emulator.settings.selectedRom)) {
 		DrawPausePreview(280, 76);
 	} else {
-		Print(294, 108, "NO PREVIEW", false, getUISecondaryTextColor());
+		Print(289, 108, "NO PREVIEW", false, getUISecondaryTextColor());
 	}
 
 	display_fill footer;
