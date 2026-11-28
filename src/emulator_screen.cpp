@@ -125,41 +125,18 @@ void emulator_screen::DrawPausePreview(int xStart, int yStart) {
 	if (!emulator.pausePreviewValid)
 		return;
 
-	// construct palette
-	if (!emulator.pausePreviewCGB) {
-		if (!emulator.settings.useCGBColors || !getCGBTableEntry(&memoryMap[0][ROM_OFFSET_NAME], &ppuPalette[12])) {
-			colorpalette_type pal;
-			emulator.getPalette(emulator.settings.bgColorPalette, pal);
-			for (int i = 0; i < 4; i++) {
-				ppuPalette[i + 12] = pal.colors[i] | (pal.colors[i] << 16);
-			}
-
-			emulator.getPalette(emulator.settings.obj1ColorPalette, pal);
-			for (int i = 0; i < 4; i++) {
-				ppuPalette[i + 16] = pal.colors[i] | (pal.colors[i] << 16);
-			}
-
-			emulator.getPalette(emulator.settings.obj2ColorPalette, pal);
-			for (int i = 0; i < 4; i++) {
-				ppuPalette[i + 20] = pal.colors[i] | (pal.colors[i] << 16);
-			}
-		}
-
-		SetupDisplayPalette();
-	}
-
 	unsigned char* pause = &emulator.pausePreview[0];
 	unsigned short* vramStart = ((unsigned short*)GetVRAMAddress()) + xStart + yStart * LCD_WIDTH_PX;
 	for (int y = 0; y < 72; y++) {
 		if (emulator.pausePreviewCGB) {
 			for (int x = 0; x < 80; x++, pause++) {
-				unsigned int color = ppuPalette[*pause] & 0xFFFF;
+				unsigned int color = emulator.pausePreviewPalette[*pause];
 				vramStart[x + y * LCD_WIDTH_PX] = color;
 			}
 		} else {
 			for (int x = 0; x < 80; x++, pause++) {
-				unsigned int color1 = ppuPalette[(*pause) & 0x0F] & 0xFFFF;
-				unsigned int color2 = ppuPalette[((*pause) & 0xF0) >> 4] & 0xFFFF;
+				unsigned int color1 = emulator.pausePreviewPalette[(*pause) & 0x0F];
+				unsigned int color2 = emulator.pausePreviewPalette[((*pause) & 0xF0) >> 4];
 				vramStart[x + y * LCD_WIDTH_PX] = mix565(color1, color2);
 			}
 		}
