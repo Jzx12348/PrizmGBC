@@ -179,7 +179,7 @@ In development. The current development build contains the v1.4.0 feature set li
 - Six persistent library filters: All, Favourites, Recently Played, Unplayed, Game Boy Color and Compressed.
 - Seven library sort modes: Name A–Z, Recent, Favourites, Most Played, Name Z–A, Least Played and Unplayed First.
 - Configurable game controls with duplicate-key swapping; per-game profiles preserve custom key maps.
-- Expanded in-game performance overlay showing live FPS and current frame-skip mode.
+- Selectable Performance Display: Off, FPS-only or full FPS + frame-skip overlay, with conditional sampling and cached text formatting.
 - Visible-row library rendering optimisation.
 - Reworked selected-game side panel and width-aware text fitting across list, grid, filter labels and game information.
 - F5 Notes paging/path fixes and ROM search-handle cleanup. The earlier launcher regression appears resolved in physical testing and remains in the regression checklist.
