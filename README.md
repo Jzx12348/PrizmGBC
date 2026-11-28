@@ -169,27 +169,26 @@ Released. Includes game information pages, persistent grid/list layout, refined 
 
 ### v1.4.0 · Personalisation
 
-In development. The first development cycle also includes regression fixes carried forward from v1.3.2 testing.
+In development. The current development build contains the v1.4.0 feature set listed below, alongside stability fixes carried forward from v1.3.2 testing.
 
 **Implemented in the current development build**
 - Four interface accent colours: Mint, Cyan, Gold and Amber.
-- Quick Resume with a dedicated per-game autosave.
+- Quick Resume with a dedicated per-game autosave, separate from the three manual save slots.
 - F1 Quick Launch for the most recently played game.
-- Persistent All, Favourites, Recently Played, Unplayed, Game Boy Color and Compressed library filters.
+- Redesigned game information screen with a game identity card, cartridge mapper and memory details, playtime and ROM header-checksum status.
+- Six persistent library filters: All, Favourites, Recently Played, Unplayed, Game Boy Color and Compressed.
 - Seven library sort modes: Name A–Z, Recent, Favourites, Most Played, Name Z–A, Least Played and Unplayed First.
+- Configurable game controls with duplicate-key swapping; per-game profiles preserve custom key maps.
+- Expanded in-game performance overlay showing live FPS and current frame-skip mode.
 - Visible-row library rendering optimisation.
-- Control remapping now swaps an existing duplicate binding instead of silently assigning one physical key to multiple actions. Per-game profiles also preserve the control map.
-- Expanded in-game performance overlay with live FPS and current frame-skip mode.
+- Reworked selected-game side panel and width-aware text fitting across list, grid, filter labels and game information.
+- F5 Notes paging/path fixes and ROM search-handle cleanup. The earlier launcher regression appears resolved in physical testing and remains in the regression checklist.
 
-**Remaining v1.4.0 development targets**
-- Additional interface themes and personalisation options beyond the four current accent colours.
-- Expanded configurable game controls and per-game control options.
-- Save-state previews, if technically practical within calculator memory and storage limits.
-- More library sorting and filtering options beyond the current three filters.
-- Expanded in-game performance statistics and diagnostics.
-- A redesigned game information screen with a prominent game identity card, cartridge mapper and memory details, playtime, and ROM header-checksum status.
+**Remaining v1.4.0 exploratory work**
+- Additional full interface themes beyond the four implemented accent colours.
+- Save-state previews, if a reliable capture and storage approach proves practical within calculator memory and storage limits.
 
-These targets are planned work, not features promised in the current development build. Save-state previews will depend on technical feasibility on the fx-CG50.
+The two remaining items are exploratory, not included features. All other v1.4.0 roadmap items listed above are implemented in the current development source. The build remains experimental and requires physical-calculator testing before a stable release.
 
 ### v1.5.0 · Game Library Evolution
 
