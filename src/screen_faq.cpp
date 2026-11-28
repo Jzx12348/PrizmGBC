@@ -6,8 +6,12 @@
 
 void screen_faq::setup() {
 	faqHandle = -1;
-	textBuffer = 0;
+	faqSize = 0;
+	readOffset = 0;
+	x = 0;
 	textOffset = 0;
+	textSize = 0;
+	textBuffer = 0;
 }
 
 static unsigned char hashString(const char* str) {
@@ -71,9 +75,11 @@ void screen_faq::loadFAQ() {
 	unsigned short wFile[64];
 	strcpy(filename, "\\\\fls0\\");
 	strcat(filename, emulator.settings.selectedRom);
-	strcpy(strrchr(filename, '.'), ".txt");
+	char* extension = strrchr(filename, '.');
+	if (!extension) return;
+	strcpy(extension, ".txt");
 
-	Bfile_StrToName_ncpy(wFile, filename, 64);
+	Bfile_StrToName_ncpy(wFile, filename, strlen(filename) + 1);
 	faqHandle = Bfile_OpenFile_OS(wFile, READ, 0);
 	if (faqHandle < 0) {
 		return;
@@ -143,9 +149,12 @@ void screen_faq::draw() {
 	}
 
 	// move down when we need to
-	if (textOffset + textSize != faqSize && curTextPos >= textSize && readOffset > 2048) {
-		readText(textOffset + 2048);
-		readOffset -= 2048;
+	if (textOffset + textSize < faqSize && curTextPos >= textSize && readOffset > 2048) {
+		// readText() resets readOffset, so preserve the overlap position separately.
+		int nextReadOffset = readOffset - 2048;
+		int nextTextOffset = textOffset + 2048;
+		readText(nextTextOffset);
+		readOffset = min(nextReadOffset, textSize);
 		draw();
 		return;
 	}
@@ -195,11 +204,9 @@ void screen_faq::handleDown() {
 
 	x = 0;
 
-	// go to next line (twice)
+	// go to next line (twice), never advancing beyond the loaded buffer.
 	for (int i = 0; i < 2; i++) {
-		do {
-			readOffset++;
-		} while (readOffset < textSize && textBuffer[readOffset-1] != '\n');
+		while (readOffset < textSize && textBuffer[readOffset++] != '\n') {}
 	}
 
 	draw();
@@ -213,22 +220,21 @@ void screen_faq::handleUp() {
 
 	x = 0;
 
-	// go to previous line if possible (twice)
-	for (int i = 0; i < 2; i++) {
-		if (readOffset) {
-			do {
-				readOffset--;
-			} while (readOffset > 0 && textBuffer[readOffset-1] != '\n');
-		}
+	// If we're at the start of this window, load the preceding window first.
+	if (readOffset <= 0 && textOffset > 0) {
+		int newOffset = max(textOffset - 2048, 0);
+		int preservedOffset = textOffset - newOffset;
+		readText(newOffset);
+		readOffset = min(preservedOffset, textSize);
 	}
 
-	if (!readOffset) {
-		if (textOffset > 0) {
-			int newOffset = max(textOffset - 2048, 0);
-			readOffset = textOffset - newOffset;
-			readText(newOffset);
-			handleUp();
-			return;
+	// go to previous line (twice), keeping the offset inside the buffer.
+	for (int i = 0; i < 2; i++) {
+		if (readOffset > 0) {
+			readOffset--;
+			while (readOffset > 0 && textBuffer[readOffset - 1] != '\n') {
+				readOffset--;
+			}
 		}
 	}
 
