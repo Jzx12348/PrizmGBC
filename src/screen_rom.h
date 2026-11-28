@@ -9,6 +9,8 @@ struct foundFile {
 struct screen_rom : public emulator_screen {
 	foundFile* files;
 	int numFiles;
+	int visibleIndices[64];
+	int numVisibleFiles;
 	int selectedFile;
 	int loadedFile;
 	int curScroll;
@@ -31,6 +33,7 @@ struct screen_rom : public emulator_screen {
 
 private:
 	void discoverFiles();
+	void rebuildVisibleFiles();
 	void sortFiles();
 	void changeSort(int direction);
 	void drawFiles();
