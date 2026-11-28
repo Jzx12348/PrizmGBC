@@ -465,6 +465,7 @@ void screen_settings::handleDown() {
 void screen_settings::handleSelect() {
 	int index = categoryOptionIndex(curCategory, curOption);
 	if (index < 0 || options[index].disabled) return;
+	bool persistInterfaceChoice = options[index].type == 9 || options[index].type == 12;
 
 	switch (options[index].type) {
 		case 0: {
@@ -527,6 +528,10 @@ void screen_settings::handleSelect() {
 			break;
 		}
 	}
+
+	// Commit theme and accent changes immediately. This avoids losing a visual
+	// preference if the add-in is exited before the settings screen is closed.
+	if (persistInterfaceChoice) emulator.saveSettings();
 
 	ResolveBG(bg_menu);
 	DrawPausePreview();
