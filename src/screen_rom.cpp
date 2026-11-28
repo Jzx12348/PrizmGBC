@@ -419,7 +419,7 @@ void screen_rom::drawFiles() {
 
 	// Place each action directly above its physical function-key position.
 	const int actionCenters[] = { 32, 96, 160, 224, 288, 352 };
-	const char* actionLabels[] = { emulator.settings.recentCount ? "LAST ROM" : "MENU", "SETTINGS", "FAV", gridMode ? "LIST" : "GRID", "NOTES", "PLAY" };
+	const char* actionLabels[] = { "LAST ROM", "SETTINGS", "FAV", gridMode ? "LIST" : "GRID", "NOTES", "PLAY" };
 	const char* keyLabels[] = { "F1", "F2", "F3", "F4", "F5", "F6" };
 	const unsigned short actionColors[] = { emulator.settings.recentCount ? getUIAccentColor() : COLOR_SILVER, COLOR_SILVER, COLOR_YELLOW, getUIAccentColor(), getUIAccentColor(), getUIAccentColor() };
 	for (int i = 0; i < 6; i++) {
