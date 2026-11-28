@@ -120,13 +120,13 @@ int emulator_screen::PrintWidth(const char* buffer) {
 	return CalcType_Width(&arial_small, buffer);
 }
 
-void emulator_screen::DrawPausePreview() {
+void emulator_screen::DrawPausePreview(int xStart, int yStart) {
 
 	if (!emulator.pausePreviewValid)
 		return;
 
 	// construct palette
-	if (!cgb.isCGB) {
+	if (!emulator.pausePreviewCGB) {
 		if (!emulator.settings.useCGBColors || !getCGBTableEntry(&memoryMap[0][ROM_OFFSET_NAME], &ppuPalette[12])) {
 			colorpalette_type pal;
 			emulator.getPalette(emulator.settings.bgColorPalette, pal);
@@ -148,12 +148,10 @@ void emulator_screen::DrawPausePreview() {
 		SetupDisplayPalette();
 	}
 
-	const int xStart = 300;
-	const int yStart = 22;
 	unsigned char* pause = &emulator.pausePreview[0];
 	unsigned short* vramStart = ((unsigned short*)GetVRAMAddress()) + xStart + yStart * LCD_WIDTH_PX;
 	for (int y = 0; y < 72; y++) {
-		if (cgb.isCGB) {
+		if (emulator.pausePreviewCGB) {
 			for (int x = 0; x < 80; x++, pause++) {
 				unsigned int color = ppuPalette[*pause] & 0xFFFF;
 				vramStart[x + y * LCD_WIDTH_PX] = color;
