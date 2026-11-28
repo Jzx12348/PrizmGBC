@@ -6,6 +6,7 @@ All notable user-facing changes to PrizmGBC are documented here. New development
 
 - Fixed F5 Notes paging offsets when moving between 2 KB windows. The previous code could reset an offset and then make it negative, allowing later scrolling to access memory before the notes buffer.
 - Added manual regression checks for scrolling long notes in both directions and repeatedly entering/leaving F5 Notes.
+- Fixed ROM-library search-handle cleanup: `FindFiles()` now closes a valid `Bfile_FindFirst` handle even when a file pattern has no matches. This targets a possible handle leak during repeated library scans; physical calculator testing is still required.
 
 ## v1.3.2 - 2026-11-27
 
