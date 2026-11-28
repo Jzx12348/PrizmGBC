@@ -107,6 +107,35 @@ static bool readGameHeader(const char* filename, unsigned char* header, int& fil
 	return bytesRead == 0x150;
 }
 
+static void printFitted(int x, int y, const char* value, int maxWidth, bool selected, unsigned short color) {
+	if (!value) return;
+	char fitted[40];
+	int length = strlen(value);
+	if (length >= (int)sizeof(fitted)) length = sizeof(fitted) - 1;
+	memcpy(fitted, value, length);
+	fitted[length] = 0;
+
+	if (PrintWidth(fitted) > maxWidth) {
+		while (length > 0) {
+			if (length > 3) {
+				fitted[length - 3] = '.';
+				fitted[length - 2] = '.';
+				fitted[length - 1] = '.';
+				fitted[length] = 0;
+			} else {
+				fitted[length - 1] = 0;
+			}
+			length = strlen(fitted);
+			if (PrintWidth(fitted) <= maxWidth) break;
+			if (length <= 3) {
+				fitted[0] = 0;
+				break;
+			}
+		}
+	}
+	Print(x, y, fitted, selected, color);
+}
+
 static int findFavorite(const char* filename) {
 	int count = emulator.settings.favoriteCount;
 	if (count > 8) count = 8;
@@ -465,28 +494,37 @@ void screen_rom::drawFiles() {
 			}
 		}
 
-		// Selected game details.
-		Print(270, 59, "SELECTED", false, getUIAccentColor());
-		Print(270, 82, files[visibleIndices[selectedFile]].path, true, COLOR_WHITE);
-		Print(270, 112, "FORMAT", false, COLOR_SILVER);
-		const char* format = "GAME BOY";
+		// Selected game information. Keep every value inside the narrow right panel.
 		const char* filename = files[visibleIndices[selectedFile]].path;
-		int length = strlen(filename);
-		if (length >= 4 && (filename[length - 3] == 'g' || filename[length - 3] == 'G') &&
-			(filename[length - 2] == 'b' || filename[length - 2] == 'B') &&
-			(filename[length - 1] == 'c' || filename[length - 1] == 'C')) format = "GAME BOY COLOR";
-		else if (length >= 4 && (filename[length - 3] == 'g' || filename[length - 3] == 'G') &&
-			(filename[length - 2] == 'b' || filename[length - 2] == 'B') &&
-			(filename[length - 1] == 'z' || filename[length - 1] == 'Z')) format = "COMPRESSED";
-		Print(270, 126, format, false, COLOR_WHITE);
-		Print(270, 151, "PLAYTIME", false, COLOR_SILVER);
-		unsigned int playedSeconds = findPlaytime(files[visibleIndices[selectedFile]].path);
+		Print(270, 59, "SELECTED GAME", false, getUIAccentColor());
+		printFitted(270, 76, filename, 96, true, COLOR_WHITE);
+
+		display_fill separator1;
+		separator1.x1 = 270; separator1.x2 = 367; separator1.y1 = 96; separator1.y2 = 96; separator1.mode = 1;
+		Bdisp_AreaClr(&separator1, 1, COLOR_DARKGRAY);
+
+		const char* format = "GAME BOY";
+		if (hasFileExtension(filename, ".gbc")) format = "GAME BOY COLOR";
+		else if (hasFileExtension(filename, ".gbz")) format = "COMPRESSED GB";
+		Print(270, 103, "FORMAT", false, COLOR_SILVER);
+		printFitted(270, 118, format, 96, true, COLOR_WHITE);
+
+		display_fill separator2;
+		separator2.x1 = 270; separator2.x2 = 367; separator2.y1 = 137; separator2.y2 = 137; separator2.mode = 1;
+		Bdisp_AreaClr(&separator2, 1, COLOR_DARKGRAY);
+
+		unsigned int playedSeconds = findPlaytime(filename);
 		char playedText[20];
 		if (playedSeconds >= 3600) sprintf(playedText, "%uH %uM", playedSeconds / 3600, (playedSeconds / 60) % 60);
 		else if (playedSeconds >= 60) sprintf(playedText, "%u MIN", playedSeconds / 60);
 		else strcpy(playedText, playedSeconds ? "UNDER 1 MIN" : "NOT PLAYED");
-		Print(270, 165, playedText, false, COLOR_WHITE);
-		Print(270, 180, findFavorite(files[visibleIndices[selectedFile]].path) >= 0 ? "FAVOURITE *" : "F3 TO FAVOURITE", false, COLOR_YELLOW);
+		Print(270, 144, "PLAYTIME", false, COLOR_SILVER);
+		printFitted(270, 159, playedText, 96, true, COLOR_WHITE);
+
+		const char* status = findFavorite(filename) >= 0 ? "FAVOURITE" :
+			(findRecent(filename) >= 0 ? "RECENTLY PLAYED" : "NOT PLAYED");
+		printFitted(270, 174, status, 96, false,
+			findFavorite(filename) >= 0 ? COLOR_YELLOW : COLOR_SILVER);
 	}
 
 	// Consistent footer navigation.
