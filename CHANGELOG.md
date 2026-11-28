@@ -5,7 +5,7 @@ All notable user-facing changes to PrizmGBC are documented here. New development
 ## Unreleased
 
 - Fixed F5 Notes paging offsets when moving between 2 KB windows. The previous code could reset an offset and then make it negative, allowing later scrolling to access memory before the notes buffer.
-- Added regression coverage for scrolling long notes in both directions and repeatedly entering/leaving F5 Notes.
+- Added manual regression checks for scrolling long notes in both directions and repeatedly entering/leaving F5 Notes.
 
 ## v1.3.2 - 2026-11-27
 
