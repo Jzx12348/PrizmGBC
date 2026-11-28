@@ -41,11 +41,10 @@ The project is primarily developed for the **Casio fx-CG50**. Compatibility and 
 - Seven library sort modes: Name A–Z, Recent, Favourites, Most Played, Name Z–A, Least Played and Unplayed First.
 - Control remapping swaps an existing duplicate physical-key binding automatically. Per-game profiles preserve custom key maps.
 - Selectable performance display: Off, compact FPS-only counter or full FPS + frame-skip overlay. The FPS sample is updated every 30 frames, and display text is reformatted only when its values change.
-- Persistent previews for all three manual save-state slots, with captured 80 × 72 thumbnails and palette data stored separately from save-state files.
 - Visible-row library rendering optimisation.
-- Per-slot save-state previews: each manual slot stores a compact 80 × 72 thumbnail with its captured colour palette in a separate companion file. Quick Resume remains separate.
-- Redesigned the Settings layout with clearer category tabs, more consistent row spacing and improved System-tab readability.
-- Faster return from gameplay: reuse the in-memory ROM library instead of rescanning all three ROM extensions on every MENU exit, and skip the redundant gameplay redraw after Quick Resume is written.
+- Per-slot save-state previews: each manual slot stores its own 80 × 72 thumbnail and captured colour palette in a separate companion file. The latest complete gameplay frame is captured for in-game F3 saves as well as MENU exits. Quick Resume remains separate.
+- Redesigned the Settings layout with clearer category tabs and a two-column System page for all eight options. Theme and accent changes are saved immediately.
+- Faster return from gameplay: reuse the in-memory ROM library, skip unnecessary sorting and redundant full-screen redraws, and reduce save-state flash writes with a reusable staging buffer and bounded 16 KB chunks.
 - Reworked the main library's selected-game side panel with width-aware text fitting, shorter status labels and clear separators. Long filenames and detail-screen metadata are truncated safely instead of colliding with adjacent content.
 - F5 Notes paging/path fixes and ROM search-handle cleanup. The earlier launcher regression appears resolved in physical testing and remains in the regression checklist.
 
