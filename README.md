@@ -170,8 +170,11 @@ In development. The first development cycle also includes regression fixes carri
 - Four interface accent colours: Mint, Cyan, Gold and Amber.
 - Quick Resume with a dedicated per-game autosave.
 - F1 Quick Launch for the most recently played game.
-- Persistent All, Favourites and Recently Played library filters.
+- Persistent All, Favourites, Recently Played, Unplayed, Game Boy Color and Compressed library filters.
+- Seven library sort modes: Name A–Z, Recent, Favourites, Most Played, Name Z–A, Least Played and Unplayed First.
 - Visible-row library rendering optimisation.
+- Control remapping now swaps an existing duplicate binding instead of silently assigning one physical key to multiple actions. Per-game profiles also preserve the control map.
+- Expanded in-game performance overlay with live FPS and current frame-skip mode.
 
 **Remaining v1.4.0 development targets**
 - Additional interface themes and personalisation options beyond the four current accent colours.
