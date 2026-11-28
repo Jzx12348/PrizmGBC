@@ -38,6 +38,8 @@ Do not treat an Actions build as a stable release. The official stable add-in is
 - [ ] Open F5 Notes for a game with a notes file longer than 4 KB.
 - [ ] Scroll down through multiple 2 KB paging windows, then scroll back to the beginning.
 - [ ] Repeat F5 entry and exit, including notes files shorter than 2 KB and games with no notes file.
+- [ ] Repeatedly switch between the library and F5 Notes for a game with no matching `.txt` file; confirm GB/GBC ROMs remain listed after every return.
+- [ ] Repeat library scans when one or more ROM extensions have no matching files; confirm the library continues to find available games.
 - [ ] Repeated navigation between the library, F5 Notes and settings does not cause calculator instability or make installed add-ins disappear from the launcher. This issue remains an open regression target.
 
 Not every test applies to every build. Focus on the feature or fix described in the workflow or pull request.
