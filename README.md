@@ -30,13 +30,18 @@ The project is primarily developed for the **Casio fx-CG50**. Compatibility and 
 ## v1.3.2 patch
 
 - **F5 NOTES safety:** Hardened notes-file loading and rendering with validated offsets, a null-terminated read buffer and bounds-checked line rendering.
-- **Still under investigation:** v1.3.2 hardens F5 Notes file handling, but the intermittent issue where installed `.g3a` add-ins disappear from the calculator launcher can still occur. The underlying cause has not been confirmed.
+
+## v1.4.0 development fixes
+
+- Corrected F5 Notes paging offsets and file-path conversion.
+- Hardened ROM-library file-search handle cleanup when a file pattern has no matches.
+- **Launcher regression:** The previously reported issue where leaving F5 Notes could make ROMs disappear from the library and installed add-ins disappear from the calculator launcher now appears resolved in the latest physical-calculator testing. It is being kept in the v1.4.0 regression checklist until broader retesting is complete.
 
 ## v1.3.1 patch
 
 - Added **F1 MENU** and **F5 NOTES** hints to the game-library footer, alongside the existing F2, F3, F4 and F6 actions.
 - F5 opens the selected game's matching notes file from the menu; its in-game Select mapping is unchanged.
-- **fx-CG50 stability patch:** Removed Ptune2 calls on CG50 devices and hardened shutdown cleanup. The remaining F5-related launcher glitch was subsequently fixed in v1.3.2.
+- **fx-CG50 stability patch:** Removed Ptune2 calls on CG50 devices and hardened shutdown cleanup. The later F5-related launcher regression was addressed by additional v1.4.0 development fixes.
 
 ## Download and install
 
@@ -153,6 +158,8 @@ The roadmap describes the current direction of the project. Planned features are
 Released. Includes game information pages, persistent grid/list layout, refined grid navigation, favourites and recently played, playtime display and sorting, manually saved and applied per-game settings profiles, and a dedicated three-slot save-state manager. Settings migration updates legacy default save/load bindings individually while preserving custom mappings.
 
 ### v1.4.0 · Personalisation
+
+In development. The first development cycle also includes regression fixes carried forward from v1.3.2 testing.
 
 - Custom themes and accent colours.
 - Configurable game controls.
