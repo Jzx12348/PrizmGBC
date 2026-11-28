@@ -1,5 +1,6 @@
 
 #include <stddef.h>
+#include <stdlib.h>
 #include "platform.h"
 #include "emulator.h"
 #include "memory.h"
