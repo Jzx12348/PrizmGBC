@@ -25,6 +25,7 @@ struct screen_rom : public emulator_screen {
 	virtual void handleLeft() override;
 	virtual void handleRight() override;
 	virtual void handleSelect() override;
+	virtual void handleF1() override;
 	virtual void handleF3() override;
 	virtual void handleF4() override;
 
@@ -34,5 +35,6 @@ private:
 	void changeSort(int direction);
 	void drawFiles();
 	void drawGameDetails();
+	int findFileIndex(const char* filename) const;
 	bool checkScroll();
 };
