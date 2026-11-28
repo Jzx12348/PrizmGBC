@@ -19,7 +19,7 @@ static const char* categoryNames[CATEGORY_COUNT] = {
 
 struct option_type {
 	const char* name;
-	int type; // 0 = toggle, 1 = keys, 2 = frameskip, 3 = color, 4 = scale, 9 = UI accent
+	int type; // 0 = toggle, 1 = keys, 2 = frameskip, 3 = color, 4 = scale, 9 = UI accent, 11 = performance display
 	int category;
 	void* addr;
 	bool disabled;
@@ -37,7 +37,7 @@ static option_type options[] = {
 	{ "Sprite 2 Colors", 3, CATEGORY_DISPLAY, &emulator.settings.obj2ColorPalette, false, false },
 	{ "Map Keys", 1, CATEGORY_CONTROLS, NULL, false, false },
 	{ "Sound", 0, CATEGORY_AUDIO, &emulator.settings.sound, false, false },
-	{ "FPS Counter", 0, CATEGORY_SYSTEM, &emulator.settings.fpsCounter, false, false },
+	{ "Performance Display", 11, CATEGORY_SYSTEM, &emulator.settings.performanceDisplayMode, false, false },
 	{ "Save State Slot", 5, CATEGORY_SYSTEM, &emulator.settings.saveSlot, false, false },
 	{ "Save Game Profile", 6, CATEGORY_SYSTEM, NULL, false, false },
 	{ "Apply Game Profile", 7, CATEGORY_SYSTEM, NULL, false, false },
@@ -227,6 +227,10 @@ void screen_settings::drawOptions() {
 			const char* filters[] = { "ALL", "FAVOURITES", "RECENT", "UNPLAYED", "GAME BOY COLOR", "COMPRESSED" };
 			unsigned char filter = emulator.settings.libraryFilter;
 			Print(258, y, filters[filter < 6 ? filter : 0], selected, getUIAccentColor());
+		} else if (options[index].type == 11) {
+			const char* modes[] = { "OFF", "FPS", "OVERLAY" };
+			unsigned char mode = emulator.settings.performanceDisplayMode;
+			Print(286, y, modes[mode < 3 ? mode : 0], selected, getUIAccentColor());
 		}
 	}
 
@@ -463,6 +467,11 @@ void screen_settings::handleSelect() {
 		case 10: {
 			unsigned char* filter = (unsigned char*)options[index].addr;
 			*filter = ((*filter) + 1) % 6;
+			break;
+		}
+		case 11: {
+			unsigned char* mode = (unsigned char*)options[index].addr;
+			*mode = ((*mode) + 1) % 3;
 			break;
 		}
 	}
