@@ -289,6 +289,8 @@ bool emulator_type::loadSettings() {
 			!MCSGetData1(0, len, &readSettings)) {
 			if (readSettings.version == SETTINGS_VERSION && len == sizeof(readSettings)) {
 				memcpy(&emulator.settings, &readSettings, sizeof(emulator_settings));
+				if (emulator.settings.performanceDisplayMode > 2)
+					emulator.settings.performanceDisplayMode = 2;
 				return true;
 			}
 
@@ -297,6 +299,10 @@ bool emulator_type::loadSettings() {
 			if (readSettings.version == 14 && len == sizeof(readSettings)) {
 				memcpy(&emulator.settings, &readSettings, sizeof(emulator_settings));
 				emulator.settings.performanceDisplayMode = readSettings.performanceDisplayMode ? 2 : 0;
+				int profileCount = emulator.settings.profileCount;
+				if (profileCount > 8) profileCount = 8;
+				for (int i = 0; i < profileCount; i++)
+					emulator.settings.profileValues[i][9] = emulator.settings.profileValues[i][9] ? 2 : 0;
 				emulator.settings.version = SETTINGS_VERSION;
 				return true;
 			}
