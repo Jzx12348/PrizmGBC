@@ -617,7 +617,7 @@ void screen_rom::changeSort(int direction) {
 	if (numVisibleFiles && selectedFile >= 0 && selectedFile < numVisibleFiles) {
 		strcpy(selectedName, files[visibleIndices[selectedFile]].path);
 	}
-	emulator.settings.sortMode = (emulator.settings.sortMode + 4 + direction) % 4;
+	emulator.settings.sortMode = (emulator.settings.sortMode + 7 + direction) % 7;
 	sortFiles();
 	selectedFile = 0;
 	rebuildVisibleFiles();
