@@ -47,6 +47,7 @@ void emulator_type::startUp() {
 	pausePreviewValid = false;
 	pausePreviewCaptured = false;
 	pausePreviewCGB = false;
+	pausePreviewSlot = -1;
 	pausePreviewRom[0] = 0;
 
 	if (!loadSettings()) {
@@ -483,7 +484,7 @@ bool emulator_type::saveStatePreview(int slot) {
 	unsigned short pFile[256];
 	fillSavePreviewPath(pFile, slot);
 	if (!pausePreviewRom[0] || strcmp(pausePreviewRom, settings.selectedRom) ||
-		(!pausePreviewCaptured && !pausePreviewValid)) {
+		(!pausePreviewCaptured && (!pausePreviewValid || pausePreviewSlot != slot))) {
 		// An in-game F3 save may have no fresh screenshot. Remove an older
 		// thumbnail rather than leaving a preview that no longer matches the state.
 		Bfile_DeleteEntry(pFile);
@@ -502,6 +503,7 @@ bool emulator_type::saveStatePreview(int slot) {
 	Bfile_WriteFile_OS(handle, pausePreviewPalette, sizeof(pausePreviewPalette));
 	Bfile_WriteFile_OS(handle, pausePreview, sizeof(pausePreview));
 	Bfile_CloseFile_OS(handle);
+	pausePreviewSlot = slot;
 	return true;
 }
 
@@ -510,9 +512,10 @@ bool emulator_type::loadSaveStatePreview(int slot) {
 	unsigned short pFile[256];
 	fillSavePreviewPath(pFile, slot);
 	int handle = Bfile_OpenFile_OS(pFile, READ, 0);
-	if (handle < 0) return false;
+	if (handle < 0) { pausePreviewSlot = -1; return false; }
 	if (Bfile_GetFileSize_OS(handle) != (int)(sizeof(pausePreview) + sizeof(pausePreviewPalette) + 1)) {
 		Bfile_CloseFile_OS(handle);
+		pausePreviewSlot = -1;
 		return false;
 	}
 
@@ -524,6 +527,7 @@ bool emulator_type::loadSaveStatePreview(int slot) {
 	pausePreviewCGB = format != 0;
 	pausePreviewCaptured = false;
 	pausePreviewValid = true;
+	pausePreviewSlot = slot;
 	strncpy(pausePreviewRom, settings.selectedRom, sizeof(pausePreviewRom) - 1);
 	pausePreviewRom[sizeof(pausePreviewRom) - 1] = 0;
 	return true;
