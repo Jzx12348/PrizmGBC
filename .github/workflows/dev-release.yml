@@ -87,12 +87,13 @@ jobs:
 
             ## v1.4.0 development roadmap
 
-            - **Additional themes:** Explore full interface palettes beyond the four implemented accent colours.
+            - **Full interface themes:** Graphite, OLED, Classic and Paper, each with its own canvas, header, panel, card, border, text and warning palette. Mint, Cyan, Gold and Amber accents remain independently configurable. Theme selection is persistent and v1.5 settings migrate to Graphite by default.
 
             ## Testing notes
 
             This is a development pre-release, not a stable release. Quick Resume, filtered library navigation and the new settings should be tested on a physical Casio fx-CG50. Confirm that manual save slots remain intact, that Quick Resume is isolated per game, and that installed calculator add-ins remain visible after repeatedly entering and leaving F5 Notes.
             Also test repeated MENU exits with `.gb`, `.gbc` and `.gbz` games, verify the library returns promptly without missing entries, and confirm battery-backed SRAM and Quick Resume are still saved. The improved return path has passed automated compilation but still needs timing checks on physical hardware.
             Test save-state previews with all three manual slots, both Game Boy and Game Boy Color games, a restart, and a missing or invalid preview sidecar. In-game F3 overwrites must not leave a thumbnail from an older state.
+            Test all four interface themes on the library, Settings, Game Information, Save State Manager and Notes screens. Change accents independently under each theme, restart to verify persistence, and upgrade a version-15 settings file to confirm other preferences and profiles survive.
 
             Back up important calculator data before testing. A successful automated build does not guarantee correct operation on physical hardware.
