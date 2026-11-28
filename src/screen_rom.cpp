@@ -553,8 +553,6 @@ void screen_rom::changeSort(int direction) {
 	}
 	checkScroll();
 	emulator.saveSettings();
-	rebuildVisibleFiles();
-	checkScroll();
 	drawFiles();
 }
 
@@ -645,5 +643,7 @@ void screen_rom::handleF3() {
 	}
 
 	emulator.saveSettings();
+	rebuildVisibleFiles();
+	checkScroll();
 	drawFiles();
 }
