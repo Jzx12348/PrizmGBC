@@ -6,7 +6,7 @@ Development builds are experimental. They may contain unfinished features, bugs 
 
 ## Current development focus
 
-The v1.4.0 development cycle includes F5 Notes paging and file-path fixes plus ROM-library search-handle cleanup. The previously reported F5 / launcher regression appears resolved in the latest physical-calculator testing. Please keep repeating the no-notes-file test and launcher visibility check while testing new builds.
+The v1.4.0 development cycle includes configurable interface accents, library filters, F1 Quick Launch, per-game Quick Resume autosaves, visible-row library rendering and the F5 / ROM-search stability fixes. The previously reported F5 / launcher regression appears resolved in the latest physical-calculator testing. Please keep repeating the no-notes-file test and launcher visibility check while testing new builds.
 
 ## Where to find development builds
 
