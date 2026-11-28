@@ -14,15 +14,21 @@ bool screen_savestate::hasActiveGame() {
 }
 
 void screen_savestate::loadSelectedPreview() {
-	// Prefer the fresh frame captured by the most recent MENU exit over an
-	// older thumbnail already stored for the selected slot.
+	// A saved slot's own thumbnail always takes priority. The previous order
+	// showed the same fresh MENU-exit frame for every slot, hiding whether
+	// slot-specific previews had actually been written.
+	if (emulator.loadSaveStatePreview(selectedSlot)) return;
+
+	// If this slot has no stored thumbnail yet, show the current session frame
+	// as a useful preview for the next manual save.
 	if (emulator.pausePreviewCaptured && emulator.pausePreviewRom[0] &&
 		!strcmp(emulator.pausePreviewRom, emulator.settings.selectedRom)) {
 		emulator.pausePreviewValid = true;
 		emulator.pausePreviewSlot = -1;
 		return;
 	}
-	emulator.pausePreviewValid = emulator.loadSaveStatePreview(selectedSlot);
+	emulator.pausePreviewValid = false;
+	emulator.pausePreviewSlot = -1;
 }
 
 void screen_savestate::select() {
@@ -122,6 +128,7 @@ void screen_savestate::handleF3() {
 	emulator.settings.saveSlot = (unsigned char)selectedSlot;
 	emulator.saveSettings();
 	emulator.saveState();
+	loadSelectedPreview();
 	draw();
 }
 
