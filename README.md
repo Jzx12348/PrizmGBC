@@ -229,7 +229,8 @@ PrizmGBC is open to community bug reports, feature ideas, compatibility testing 
 - **[Submit a game compatibility report](https://github.com/Jzx12348/PrizmGBC/issues/new?template=compatibility_report.yml):** record how a game performs on a specific build and calculator.
 - **[Contribution guide](CONTRIBUTING.md):** learn how to propose code, documentation and testing changes.
 - **[Compatibility tracker](COMPATIBILITY.md):** review community game test results.
-- **[Development testing programme](TESTING.md):** find available development build artifacts and submit test feedback.
+- **[v1.4.0 development pre-release](https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.4.0-development):** download the latest experimental calculator build.
+- **[Development testing programme](TESTING.md):** follow the test checklist and submit feedback.
 - **[Changelog](CHANGELOG.md):** follow user-facing changes across releases.
 
 Development builds are experimental and are not stable releases. A successful CI build does not guarantee correct operation on a physical calculator. Never upload or distribute copyrighted ROMs or private calculator data.
