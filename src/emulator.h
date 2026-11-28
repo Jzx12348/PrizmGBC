@@ -104,7 +104,7 @@ protected:
 	static int PrintWidth(const char* buffer);
 
 	// Draws the pause preview (if valid) to the VRAM
-	static void DrawPausePreview();
+	static void DrawPausePreview(int x = 300, int y = 22);
 
 	// Resolve the background (using saved VRAM if possible) with the given compressed background data
 	static void ResolveBG(const unsigned char* data);
