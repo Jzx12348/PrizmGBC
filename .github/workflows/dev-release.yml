@@ -80,6 +80,8 @@ jobs:
             - **Library layout polish:** Reworks the selected-game side panel and adds width-aware text fitting across list, grid, filter labels and game information.
             - **Interface personalisation:** Four selectable accent colours: Mint, Cyan, Gold and Amber.
             - **Library performance:** List rendering now processes only visible rows, reducing unnecessary off-screen work.
+            - **Settings redesign:** Clearer category labels, a structured options panel, improved row spacing and a more readable seven-option System category.
+            - **Faster MENU return:** The ROM library is retained in memory across gameplay screen changes, avoiding repeated scans for `.gbz`, `.gbc` and `.gb` files. Quick Resume also skips a redundant gameplay redraw immediately before returning to the library.
             - **F5 Notes and library stability:** Includes notes paging and path fixes plus ROM search-handle cleanup. The previously reported F5 / launcher regression appears resolved in physical-calculator testing and remains in the regression checklist.
 
             ## v1.4.0 development roadmap
@@ -92,5 +94,6 @@ jobs:
             ## Testing notes
 
             This is a development pre-release, not a stable release. Quick Resume, filtered library navigation and the new settings should be tested on a physical Casio fx-CG50. Confirm that manual save slots remain intact, that Quick Resume is isolated per game, and that installed calculator add-ins remain visible after repeatedly entering and leaving F5 Notes.
+            Also test repeated MENU exits with `.gb`, `.gbc` and `.gbz` games, verify the library returns promptly without missing entries, and confirm battery-backed SRAM and Quick Resume are still saved. The improved return path has passed automated compilation but still needs timing checks on physical hardware.
 
             Back up important calculator data before testing. A successful automated build does not guarantee correct operation on physical hardware.
