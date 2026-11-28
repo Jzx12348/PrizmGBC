@@ -75,7 +75,7 @@ The default mappings are listed below. They can be changed in the in-emulator Co
 | Increase volume | + |
 | Decrease volume | - |
 
-In menus, **F1** returns to the library and **F5** opens the selected game's matching `.txt` notes file. During gameplay, **F5** retains its Game Boy Select mapping.
+In the game library, **F1** launches the most recently played game and restores its dedicated Quick Resume state when available. From other menus, **F1** returns to the library. **F5** opens the selected game's matching `.txt` notes file; during gameplay, **F5** retains its Game Boy Select mapping.
 
 The **MENU** key exits the current game to the emulator menu. Press MENU again to return to the calculator's main system.
 
