@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: v1.4.0-development-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   publish-development:
     name: Build and publish v1.4.0 development
