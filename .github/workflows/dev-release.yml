@@ -78,6 +78,17 @@ jobs:
             - **Library performance:** List rendering now processes only visible rows, reducing unnecessary off-screen work.
             - **F5 Notes and library stability:** Includes notes paging and path fixes plus ROM search-handle cleanup. The previously reported F5 / launcher regression appears resolved in physical-calculator testing and remains in the regression checklist.
 
+            ## v1.4.0 development roadmap
+
+            - **Additional themes:** The four current accent colours are implemented; broader interface themes and further personalisation remain planned.
+            - **Game controls:** Expand configurable game controls and per-game control options.
+            - **Save-state previews:** Investigate preview images or lightweight state summaries, subject to calculator memory and storage limits.
+            - **Library organisation:** Add more sorting and filtering choices beyond the current All, Favourites and Recently Played filters.
+            - **Performance statistics:** Expand the in-game performance information and diagnostics.
+            - **Game information:** Rework the game information tab to make ROM details and per-game information clearer and more useful.
+
+            These are development targets, not claims that the features are already present in this build. Save-state previews in particular depend on what is practical on fx-CG50 hardware.
+
             ## Testing notes
 
             This is a development pre-release, not a stable release. Quick Resume, filtered library navigation and the new settings should be tested on a physical Casio fx-CG50. Confirm that manual save slots remain intact, that Quick Resume is isolated per game, and that installed calculator add-ins remain visible after repeatedly entering and leaving F5 Notes.
