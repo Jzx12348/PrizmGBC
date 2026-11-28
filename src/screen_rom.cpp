@@ -116,22 +116,20 @@ static void printFitted(int x, int y, const char* value, int maxWidth, bool sele
 	fitted[length] = 0;
 
 	if (PrintWidth(fitted) > maxWidth) {
-		while (length > 0) {
-			if (length > 3) {
-				fitted[length - 3] = '.';
-				fitted[length - 2] = '.';
-				fitted[length - 1] = '.';
-				fitted[length] = 0;
-			} else {
-				fitted[length - 1] = 0;
-			}
-			length = strlen(fitted);
-			if (PrintWidth(fitted) <= maxWidth) break;
-			if (length <= 3) {
-				fitted[0] = 0;
+		int prefix = length > 3 ? length - 3 : 0;
+		bool fits = false;
+		while (prefix > 0) {
+			fitted[prefix] = '.';
+			fitted[prefix + 1] = '.';
+			fitted[prefix + 2] = '.';
+			fitted[prefix + 3] = 0;
+			if (PrintWidth(fitted) <= maxWidth) {
+				fits = true;
 				break;
 			}
+			prefix--;
 		}
+		if (!fits) fitted[0] = 0;
 	}
 	Print(x, y, fitted, selected, color);
 }
