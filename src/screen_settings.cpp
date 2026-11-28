@@ -224,9 +224,9 @@ void screen_settings::drawOptions() {
 			swatch.x1 = 350; swatch.x2 = 366; swatch.y1 = y - 1; swatch.y2 = y + 11; swatch.mode = 1;
 			Bdisp_AreaClr(&swatch, 1, getUIAccentColor());
 		} else if (options[index].type == 10) {
-			const char* filters[] = { "ALL", "FAVOURITES", "RECENT" };
+			const char* filters[] = { "ALL", "FAVOURITES", "RECENT", "UNPLAYED", "GAME BOY COLOR", "COMPRESSED" };
 			unsigned char filter = emulator.settings.libraryFilter;
-			Print(270, y, filters[filter < 3 ? filter : 0], selected, getUIAccentColor());
+			Print(258, y, filters[filter < 6 ? filter : 0], selected, getUIAccentColor());
 		}
 	}
 
@@ -289,6 +289,9 @@ void screen_settings::drawCurrentKeyMap(int selected) {
 	Print(12, 5, "PRIZMGBC", true, COLOR_WHITE);
 	Print(12, 24, "CONTROLS / KEY MAPPING", false, getUIAccentColor());
 	Print(300, 15, "v1.4.0", false, getUIAccentColor());
+	Print(14, 177, emulator.settings.selectedRom[0] ?
+		(emulator.hasGameProfile(emulator.settings.selectedRom) ? "GAME PROFILE SAVED" : "NO GAME PROFILE SAVED") :
+		"GLOBAL CONTROL MAPPING", false, COLOR_SILVER);
 
 	for (int i = 0; i < emu_button::MAX; i++) {
 		int column = i / 5;
@@ -348,6 +351,17 @@ void screen_settings::editKeys() {
 			Bdisp_PutDisp_DD();
 			unsigned char newKey = getCurrentKey();
 			if (newKey != 48) {
+				// Keep physical key mappings unique. If the requested key is already
+				// assigned, swap the previous mapping back to the other action.
+				int duplicate = -1;
+				for (int i = 0; i < emu_button::MAX; i++) {
+					if (i != selected && emulator.settings.keyMap[i] == newKey) {
+						duplicate = i;
+						break;
+					}
+				}
+				unsigned char oldKey = emulator.settings.keyMap[selected];
+				if (duplicate >= 0) emulator.settings.keyMap[duplicate] = oldKey;
 				emulator.settings.keyMap[selected] = newKey;
 				emulator.saveSettings();
 			}
@@ -448,7 +462,7 @@ void screen_settings::handleSelect() {
 		}
 		case 10: {
 			unsigned char* filter = (unsigned char*)options[index].addr;
-			*filter = ((*filter) + 1) % 3;
+			*filter = ((*filter) + 1) % 6;
 			break;
 		}
 	}
