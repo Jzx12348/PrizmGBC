@@ -42,6 +42,7 @@ The project is primarily developed for the **Casio fx-CG50**. Compatibility and 
 - Control remapping swaps an existing duplicate physical-key binding automatically. Per-game profiles preserve custom key maps.
 - Selectable performance display: Off, compact FPS-only counter or full FPS + frame-skip overlay. The FPS sample is updated every 30 frames, and display text is reformatted only when its values change.
 - Visible-row library rendering optimisation.
+- Per-slot save-state previews: each manual slot stores a compact 80 × 72 thumbnail with its captured colour palette in a separate companion file. Quick Resume remains separate.
 - Redesigned the Settings layout with clearer category tabs, more consistent row spacing and improved System-tab readability.
 - Faster return from gameplay: reuse the in-memory ROM library instead of rescanning all three ROM extensions on every MENU exit, and skip the redundant gameplay redraw after Quick Resume is written.
 - Reworked the main library's selected-game side panel with width-aware text fitting, shorter status labels and clear separators. Long filenames and detail-screen metadata are truncated safely instead of colliding with adjacent content.
@@ -188,9 +189,8 @@ In development. The current development build contains the v1.4.0 feature set li
 
 **Remaining v1.4.0 exploratory work**
 - Additional full interface themes beyond the four implemented accent colours.
-- Save-state previews, if a reliable capture and storage approach proves practical within calculator memory and storage limits.
 
-The two remaining items are exploratory, not included features. All other v1.4.0 roadmap items listed above are implemented in the current development source. The build remains experimental and requires physical-calculator testing before a stable release.
+Additional full interface themes remain exploratory. All other v1.4.0 roadmap items listed above are implemented in the current development source. The build remains experimental and requires physical-calculator testing before a stable release.
 
 ### v1.5.0 · Game Library Evolution
 
