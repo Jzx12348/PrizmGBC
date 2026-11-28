@@ -29,7 +29,7 @@ namespace emu_scale {
 }
 
 // Emulation settings
-#define SETTINGS_VERSION 14 // v1.4.0 uses reserved settings bytes for UI preferences
+#define SETTINGS_VERSION 15 // v1.4.0 performance display modes and UI preferences
 struct emulator_settings {
 	int version;
 	unsigned int faqOffset;		// faq text offset (top 8 bits are name hash, bottom 24 are actual offset)
@@ -44,7 +44,7 @@ struct emulator_settings {
 	unsigned char obj1ColorPalette;
 	unsigned char obj2ColorPalette;
 	unsigned char sound;
-	unsigned char fpsCounter;
+	unsigned char performanceDisplayMode; // 0 = off, 1 = FPS only, 2 = FPS + frame-skip overlay
 	unsigned char favoriteCount;
 	char favoriteRoms[8][32];
 	unsigned char recentCount;
