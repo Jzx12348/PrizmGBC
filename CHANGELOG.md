@@ -8,6 +8,9 @@ All notable user-facing changes to PrizmGBC are documented here. New development
 - Added Quick Resume with a dedicated per-game automatic state file. It restores gameplay on the next launch and does not overwrite the three manual save-state slots.
 - Added F1 Quick Launch for the most recently played game.
 - Redesigned the game information screen with a clearer game identity header, cartridge mapper and memory details, playtime, and ROM header-checksum status.
+- Expanded library organisation with six filters (All, Favourites, Recent, Unplayed, Game Boy Color and Compressed) and seven sort modes (Name A–Z/Z–A, Recent, Favourites, Most Played, Least Played and Unplayed First).
+- Improved control remapping: assigning an already-used physical key swaps the previous binding, preventing accidental duplicate controls. Existing per-game profiles retain custom key maps.
+- Expanded the in-game performance overlay to show live FPS and the active frame-skip mode.
 - Optimised library list redraws to process only visible rows, avoiding work for off-screen entries.
 - Fixed F5 Notes paging offsets when moving between 2 KB windows. The previous code could reset an offset and then make it negative, allowing later scrolling to access memory before the notes buffer.
 - Corrected F5 Notes filename conversion length and added regression coverage for games without a matching `.txt` file.
