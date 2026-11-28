@@ -88,6 +88,7 @@ struct emulator_screen {
 	virtual void handleLeft() {}
 	virtual void handleRight() {}
 	virtual void handleSelect() {}
+	virtual void handleF1() {}
 	virtual void handleF3() {}
 	virtual void handleF4() {}
 
