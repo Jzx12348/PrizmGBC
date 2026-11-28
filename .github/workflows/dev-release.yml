@@ -27,7 +27,7 @@ jobs:
       - name: Check out PrizmGBC
         uses: actions/checkout@v4
         with:
-          ref: master
+          ref: ${{ github.sha }}
           path: PrizmSDK/projects/PrizmGBC
 
       - name: Generate calculator add-in icons
