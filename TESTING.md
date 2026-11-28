@@ -32,16 +32,16 @@ Do not treat an Actions build as a stable release. The official stable add-in is
 
 - [ ] Add-in appears in the calculator menu and launches.
 - [ ] Game library opens and navigation works.
-- [ ] Exit a game with MENU, open Settings → Save State Manager, save to each manual slot and confirm a thumbnail appears for that slot.
-- [ ] Switch between slots and confirm each preview is independent; restart PrizmGBC and verify saved previews persist.
+- [ ] During gameplay, use the configured F3 save shortcut for each manual slot; then open Settings → Save State Manager and confirm each saved slot shows its own thumbnail.
+- [ ] Switch between slots and confirm each preview is independent rather than reusing the latest gameplay frame; restart PrizmGBC and verify saved previews persist.
 - [ ] Test preview capture with both Game Boy and Game Boy Color games; confirm stored colours remain correct after returning to the manager.
 - [ ] Save over a slot with the in-game F3 shortcut and confirm an old thumbnail is not left attached to the newly saved state.
 - [ ] Remove or corrupt a preview companion file; confirm the save-state manager reports no preview and normal save-state loading still works.
 - [ ] Launch a game, press MENU, and time the return to the library. Repeat several times and confirm the ROM list returns without a full directory rescan or missing entries.
 - [ ] Repeat MENU exits with `.gb`, `.gbc` and `.gbz` games; confirm Quick Resume and battery-backed SRAM are still saved.
-- [ ] Navigate all five Settings tabs; confirm the selected tab, row highlight, option values and footer hints remain aligned.
+- [ ] Navigate all five Settings tabs; confirm the selected tab, row highlight, option values and footer hints remain aligned. On System, verify the eight options use two balanced columns with clear label/value spacing.
 - [ ] Cycle through Graphite, OLED, Classic and Paper. Check the library, Settings, Game Information, Save State Manager and Notes screens for readable text, visible borders and consistent panels.
-- [ ] Change the accent colour independently under each theme; verify the accent changes without replacing the selected theme palette.
+- [ ] Change the accent colour independently under each theme; verify the accent changes without replacing the selected theme palette. Exit immediately after changing theme/accent and relaunch to confirm the choice was saved.
 - [ ] Restart the add-in after selecting each theme and confirm the theme and accent preferences persist.
 - [ ] Upgrade from a v1.4.0 development build with settings version 15; confirm it defaults to Graphite while preserving other preferences, library data, profiles and key mappings.
 - [ ] In Settings → System, move through all eight options and confirm the last row remains inside the panel without touching the footer.
