@@ -6,7 +6,7 @@ Development builds are experimental. They may contain unfinished features, bugs 
 
 ## Current development focus
 
-The current v1.4.0 development build includes four accent colours, Quick Resume, F1 Quick Launch, the redesigned game information screen, six library filters, seven sort modes, safer control remapping, per-game control-profile persistence, an expanded FPS/frame-skip overlay and the F5 / ROM-search stability fixes. The previously reported F5 / launcher regression appears resolved in physical testing; keep repeating the no-notes-file and launcher visibility checks.
+The current v1.4.0 development build includes four accent colours, Quick Resume, F1 Quick Launch, the redesigned game information screen, six library filters, seven sort modes, safer control remapping, per-game control-profile persistence, a selectable Performance Display (Off, FPS or full FPS + frame-skip overlay), optimized FPS sampling, and the F5 / ROM-search stability fixes. The previously reported F5 / launcher regression appears resolved in physical testing; keep repeating the no-notes-file and launcher visibility checks.
 
 Save-state thumbnails and additional full interface themes remain under technical evaluation and are not included yet.
 
@@ -40,7 +40,13 @@ Do not treat an Actions build as a stable release. The official stable add-in is
 - [ ] Test all six library filters, including empty results, and confirm returning to All restores the full library.
 - [ ] Assign a physical key already used by another action; verify the two mappings swap and both actions still work.
 - [ ] Save a game profile with a custom key map, change the map, then apply the profile and verify the original mapping returns.
-- [ ] Enable the FPS counter; verify the overlay reports FPS and the current frame-skip mode without obscuring gameplay.
+- [ ] In Settings → System, cycle Performance Display through OFF, FPS and OVERLAY; verify each mode shows exactly the expected information.
+- [ ] Select OFF and confirm no FPS text appears during gameplay; confirm FPS sampling is not required in this mode.
+- [ ] Select FPS and confirm only the compact FPS value appears.
+- [ ] Select OVERLAY and confirm FPS plus `FS:AUTO` or the configured `FS:n` value appears.
+- [ ] Change the display mode, exit and relaunch the add-in; verify the selected mode persists.
+- [ ] Save and apply a per-game profile with each display mode; verify the selected mode is restored.
+- [ ] Load settings created by an earlier v1.4.0 development build; verify the old FPS ON preference migrates to OVERLAY and OFF remains OFF.
 - [ ] Open the game information screen; verify internal title, filename, format, file size, mapper, ROM/RAM capacities, playtime and header checksum status.
 - [ ] Test game information with valid `.gb` and `.gbc` ROMs, compressed `.gbz` files and a file with an unreadable or invalid header; confirm unavailable fields are handled cleanly.
 - [ ] A legally obtained Game Boy ROM loads.
