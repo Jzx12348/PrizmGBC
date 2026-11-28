@@ -94,13 +94,15 @@ static bool readGameHeader(const char* filename, unsigned char* header, int& fil
 	int handle = Bfile_OpenFile_OS(pFile, READ, 0);
 	if (handle < 0) return false;
 	fileSize = Bfile_GetFileSize_OS(handle);
-	if (fileSize < 0x150) {
+	if (fileSize < 0x150 || hasFileExtension(filename, ".gbz")) {
+		// GBZ files contain compressed pages, not a raw ROM header at offset 0.
+		// Keep the file size available but do not misinterpret container bytes.
 		Bfile_CloseFile_OS(handle);
 		return false;
 	}
-	Bfile_ReadFile_OS(handle, header, 0x150, 0);
+	int bytesRead = Bfile_ReadFile_OS(handle, header, 0x150, 0);
 	Bfile_CloseFile_OS(handle);
-	return true;
+	return bytesRead == 0x150;
 }
 
 static int findFavorite(const char* filename) {
@@ -251,7 +253,7 @@ void screen_rom::drawGameDetails() {
 
 	const char* filename = files[visibleIndices[selectedFile]].path;
 	unsigned char header[0x150];
-	int fileSize = 0;
+	int fileSize = -1;
 	bool valid = readGameHeader(filename, header, fileSize);
 
 	const char* format = "GAME BOY";
@@ -297,7 +299,7 @@ void screen_rom::drawGameDetails() {
 	}
 
 	char fileSizeText[24];
-	if (valid) sprintf(fileSizeText, "%d KB", fileSize / 1024);
+	if (fileSize >= 0) sprintf(fileSizeText, "%d KB", fileSize / 1024);
 	else strcpy(fileSizeText, "UNAVAILABLE");
 
 	// Application header and accent rule.
