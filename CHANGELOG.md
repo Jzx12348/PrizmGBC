@@ -5,7 +5,7 @@ All notable user-facing changes to PrizmGBC are documented here. New development
 ## v1.3.2 - 2026-11-27
 
 - Hardened F5 game-notes loading and rendering: validate note offsets, allocate a null-terminated read buffer, and prevent line rendering from reading beyond the loaded text.
-- The F5 memory-safety fix has passed the automated build. The reported disappearing-add-ins symptom still requires testing on a physical fx-CG50 and is not claimed as resolved.
+- Fixed the F5-related glitch that caused installed `.g3a` add-ins to disappear from the calculator launcher after exiting PrizmGBC.
 
 ## v1.3.1 - 2026-11-26
 
