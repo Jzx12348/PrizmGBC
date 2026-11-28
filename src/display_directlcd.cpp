@@ -456,8 +456,12 @@ void drawFramebufferMain(void) {
 	// Optional FPS overlay. It is drawn only when enabled to keep the default
 	// render path free of text drawing overhead.
 	if (emulator.settings.fpsCounter) {
-		char fpsText[12];
-		sprintf(fpsText, "%dFPS", displayedFps);
+		char fpsText[24];
+		if (frameSkip < 0) {
+			sprintf(fpsText, "%dFPS  FS:AUTO", displayedFps);
+		} else {
+			sprintf(fpsText, "%dFPS  FS:%d", displayedFps, frameSkip);
+		}
 		int fpsX = 2;
 		int fpsY = 2;
 		PrintMini(&fpsX, &fpsY, fpsText, 0, 0xffffffff, 0, 0, COLOR_LIGHTGREEN, COLOR_BLACK, 1, 0);
