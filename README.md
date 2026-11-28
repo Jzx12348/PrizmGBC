@@ -33,6 +33,7 @@ The project is primarily developed for the **Casio fx-CG50**. Compatibility and 
 
 ## v1.4.0 development fixes
 
+- Added four configurable interface accent colours: Mint, Cyan, Gold and Amber. The selection is available under Settings → System and persists across launches.
 - Corrected F5 Notes paging offsets and file-path conversion.
 - Hardened ROM-library file-search handle cleanup when a file pattern has no matches.
 - **Launcher regression:** The previously reported issue where leaving F5 Notes could make ROMs disappear from the library and installed add-ins disappear from the calculator launcher now appears resolved in the latest physical-calculator testing. It is being kept in the v1.4.0 regression checklist until broader retesting is complete.
