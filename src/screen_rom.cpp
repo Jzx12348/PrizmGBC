@@ -203,10 +203,10 @@ void screen_rom::drawGameDetails() {
 	Bdisp_AreaClr(&headerBar, 1, COLOR_BLACK);
 	display_fill accent;
 	accent.x1 = 0; accent.x2 = 383; accent.y1 = 42; accent.y2 = 45; accent.mode = 1;
-	Bdisp_AreaClr(&accent, 1, COLOR_LIGHTGREEN);
+	Bdisp_AreaClr(&accent, 1, getUIAccentColor());
 	Print(12, 5, "PRIZMGBC", true, COLOR_WHITE);
-	Print(12, 24, "GAME INFORMATION", false, COLOR_LIGHTGREEN);
-	Print(300, 5, "v1.4.0", false, COLOR_LIGHTGREEN);
+	Print(12, 24, "GAME INFORMATION", false, getUIAccentColor());
+	Print(300, 5, "v1.4.0", false, getUIAccentColor());
 
 	display_fill leftPanel;
 	leftPanel.x1 = 8; leftPanel.x2 = 187; leftPanel.y1 = 53; leftPanel.y2 = 185; leftPanel.mode = 1;
@@ -218,7 +218,7 @@ void screen_rom::drawGameDetails() {
 	unsigned char header[0x150];
 	int fileSize = 0;
 	bool valid = readGameHeader(files[selectedFile].path, header, fileSize);
-	Print(18, 60, "FILE", false, COLOR_LIGHTGREEN);
+	Print(18, 60, "FILE", false, getUIAccentColor());
 	Print(18, 78, files[selectedFile].path, true, COLOR_WHITE);
 	if (!valid) {
 		Print(18, 111, "HEADER UNAVAILABLE", true, COLOR_WHITE);
@@ -242,14 +242,14 @@ void screen_rom::drawGameDetails() {
 		sprintf(sizeText, "%d KB", fileSize / 1024);
 		Print(18, 164, sizeText, false, COLOR_WHITE);
 
-		Print(204, 60, "CARTRIDGE", false, COLOR_LIGHTGREEN);
+		Print(204, 60, "CARTRIDGE", false, getUIAccentColor());
 		Print(204, 78, cartridgeTypeName(header[ROM_OFFSET_TYPE]), true, COLOR_WHITE);
 		Print(204, 101, "ROM CAPACITY", false, COLOR_SILVER);
 		Print(204, 116, romSizeName(header[ROM_OFFSET_ROM_SIZE]), false, COLOR_WHITE);
 		Print(204, 139, "RAM CAPACITY", false, COLOR_SILVER);
 		Print(204, 154, ramSizeName(header[ROM_OFFSET_RAM_SIZE]), false, COLOR_WHITE);
 		Print(204, 174, (header[ROM_OFFSET_GBC] == 0x80 || header[ROM_OFFSET_GBC] == 0xC0) ?
-			"GAME BOY COLOR" : "GAME BOY / DMG", false, COLOR_LIGHTGREEN);
+			"GAME BOY COLOR" : "GAME BOY / DMG", false, getUIAccentColor());
 
 		unsigned int playedSeconds = findPlaytime(files[selectedFile].path);
 		unsigned int playedMinutes = playedSeconds / 60;
@@ -269,7 +269,7 @@ void screen_rom::drawGameDetails() {
 	Bdisp_AreaClr(&footer, 1, COLOR_BLACK);
 	Print(10, 198, "EXE BACK TO LIBRARY", false, COLOR_SILVER);
 	Print(178, 198, findFavorite(files[selectedFile].path) >= 0 ? "F3 UNFAVOURITE" : "F3 FAVOURITE", false, COLOR_YELLOW);
-	Print(292, 198, "F6 PLAY", false, COLOR_LIGHTGREEN);
+	Print(292, 198, "F6 PLAY", false, getUIAccentColor());
 	DrawFrame(0);
 }
 
@@ -284,12 +284,12 @@ void screen_rom::drawFiles() {
 	Bdisp_AreaClr(&header, 1, COLOR_BLACK);
 	display_fill accent;
 	accent.x1 = 0; accent.x2 = 383; accent.y1 = 42; accent.y2 = 45; accent.mode = 1;
-	Bdisp_AreaClr(&accent, 1, COLOR_LIGHTGREEN);
+	Bdisp_AreaClr(&accent, 1, getUIAccentColor());
 	Print(12, 5, "PRIZMGBC", true, COLOR_WHITE);
-	Print(12, 24, "GAME LIBRARY", false, COLOR_LIGHTGREEN);
+	Print(12, 24, "GAME LIBRARY", false, getUIAccentColor());
 	char countText[24];
 	sprintf(countText, "%d GAMES", numFiles);
-	Print(286, 5, "v1.4.0", false, COLOR_LIGHTGREEN);
+	Print(286, 5, "v1.4.0", false, getUIAccentColor());
 	Print(300, 24, countText, false, COLOR_SILVER);
 
 	// Main library and game information panels.
@@ -304,10 +304,10 @@ void screen_rom::drawFiles() {
 		Print(20, 82, "LIBRARY EMPTY", true, COLOR_WHITE);
 		Print(20, 103, "Add game files to the", false, COLOR_SILVER);
 		Print(20, 117, "calculator root folder.", false, COLOR_SILVER);
-		Print(20, 145, "GB  /  GBC  /  GBZ", false, COLOR_LIGHTGREEN);
+		Print(20, 145, "GB  /  GBC  /  GBZ", false, getUIAccentColor());
 	} else {
 		const char* sortNames[] = { "SORT: NAME", "SORT: RECENT", "SORT: FAVOURITES", "SORT: PLAYTIME" };
-		Print(16, 56, sortNames[emulator.settings.sortMode < 4 ? emulator.settings.sortMode : 0], false, COLOR_LIGHTGREEN);
+		Print(16, 56, sortNames[emulator.settings.sortMode < 4 ? emulator.settings.sortMode : 0], false, getUIAccentColor());
 		if (!gridMode) {
 			for (int i = 0; i < numFiles; i++) {
 				int curY = i * 16 - curScroll + 73;
@@ -317,18 +317,18 @@ void screen_rom::drawFiles() {
 						selected.x1 = 10; selected.x2 = 251;
 						selected.y1 = curY - 2; selected.y2 = curY + 12;
 						selected.mode = 1;
-						Bdisp_AreaClr(&selected, 1, COLOR_DARKGREEN);
+						Bdisp_AreaClr(&selected, 1, getUISelectionColor());
 						display_fill marker;
 						marker.x1 = 10; marker.x2 = 13;
 						marker.y1 = curY - 2; marker.y2 = curY + 12;
 						marker.mode = 1;
-						Bdisp_AreaClr(&marker, 1, COLOR_LIGHTGREEN);
+						Bdisp_AreaClr(&marker, 1, getUIAccentColor());
 					}
 					char index[8];
 					sprintf(index, "%02d", i + 1);
 					Print(18, curY, index, false, COLOR_SILVER);
 					Print(43, curY, files[i].path, i == selectedFile, COLOR_WHITE);
-					if (findRecent(files[i].path) >= 0) Print(216, curY, "R", false, COLOR_LIGHTGREEN);
+					if (findRecent(files[i].path) >= 0) Print(216, curY, "R", false, getUIAccentColor());
 					if (findFavorite(files[i].path) >= 0) Print(232, curY, "*", true, COLOR_YELLOW);
 				}
 			}
@@ -343,12 +343,12 @@ void screen_rom::drawFiles() {
 				display_fill tile;
 				tile.x1 = x; tile.x2 = x + 113;
 				tile.y1 = y; tile.y2 = y + 29; tile.mode = 1;
-				Bdisp_AreaClr(&tile, 1, fileIndex == selectedFile ? COLOR_DARKGREEN : COLOR_BLACK);
+				Bdisp_AreaClr(&tile, 1, fileIndex == selectedFile ? getUISelectionColor() : COLOR_BLACK);
 				if (fileIndex == selectedFile) {
 					display_fill marker;
 					marker.x1 = x; marker.x2 = x + 3;
 					marker.y1 = y; marker.y2 = y + 29; marker.mode = 1;
-					Bdisp_AreaClr(&marker, 1, COLOR_LIGHTGREEN);
+					Bdisp_AreaClr(&marker, 1, getUIAccentColor());
 				}
 				char label[20];
 				int length = strlen(files[fileIndex].path);
@@ -366,7 +366,7 @@ void screen_rom::drawFiles() {
 		}
 
 		// Selected game details.
-		Print(270, 59, "SELECTED", false, COLOR_LIGHTGREEN);
+		Print(270, 59, "SELECTED", false, getUIAccentColor());
 		Print(270, 82, files[selectedFile].path, true, COLOR_WHITE);
 		Print(270, 112, "FORMAT", false, COLOR_SILVER);
 		const char* format = "GAME BOY";
@@ -398,7 +398,7 @@ void screen_rom::drawFiles() {
 	const int actionCenters[] = { 32, 96, 160, 224, 288, 352 };
 	const char* actionLabels[] = { "MENU", "SETTINGS", "FAV", gridMode ? "LIST" : "GRID", "NOTES", "PLAY" };
 	const char* keyLabels[] = { "F1", "F2", "F3", "F4", "F5", "F6" };
-	const unsigned short actionColors[] = { COLOR_SILVER, COLOR_SILVER, COLOR_YELLOW, COLOR_LIGHTGREEN, COLOR_LIGHTGREEN, COLOR_LIGHTGREEN };
+	const unsigned short actionColors[] = { COLOR_SILVER, COLOR_SILVER, COLOR_YELLOW, getUIAccentColor(), getUIAccentColor(), getUIAccentColor() };
 	for (int i = 0; i < 6; i++) {
 		Print(actionCenters[i] - PrintWidth(actionLabels[i]) / 2, 187,
 			actionLabels[i], false, actionColors[i]);
