@@ -33,7 +33,7 @@ The project is primarily developed for the **Casio fx-CG50**. Compatibility and 
 
 ## v1.4.0 development
 
-- Four interface accent colours: Mint, Cyan, Gold and Amber.
+- Four interface themes: Graphite, OLED, Classic and Paper, with independently configurable Mint, Cyan, Gold or Amber accents.
 - Quick Resume with a dedicated per-game automatic state file, separate from the three manual save slots.
 - F1 Quick Launch for the most recently played game.
 - Redesigned game information with cartridge details, playtime and ROM header-checksum status. Compressed `.gbz` files show container size and format without misreading compressed bytes as a raw ROM header.
@@ -41,6 +41,7 @@ The project is primarily developed for the **Casio fx-CG50**. Compatibility and 
 - Seven library sort modes: Name A–Z, Recent, Favourites, Most Played, Name Z–A, Least Played and Unplayed First.
 - Control remapping swaps an existing duplicate physical-key binding automatically. Per-game profiles preserve custom key maps.
 - Selectable performance display: Off, compact FPS-only counter or full FPS + frame-skip overlay. The FPS sample is updated every 30 frames, and display text is reformatted only when its values change.
+- Persistent previews for all three manual save-state slots, with captured 80 × 72 thumbnails and palette data stored separately from save-state files.
 - Visible-row library rendering optimisation.
 - Per-slot save-state previews: each manual slot stores a compact 80 × 72 thumbnail with its captured colour palette in a separate companion file. Quick Resume remains separate.
 - Redesigned the Settings layout with clearer category tabs, more consistent row spacing and improved System-tab readability.
@@ -48,7 +49,7 @@ The project is primarily developed for the **Casio fx-CG50**. Compatibility and 
 - Reworked the main library's selected-game side panel with width-aware text fitting, shorter status labels and clear separators. Long filenames and detail-screen metadata are truncated safely instead of colliding with adjacent content.
 - F5 Notes paging/path fixes and ROM search-handle cleanup. The earlier launcher regression appears resolved in physical testing and remains in the regression checklist.
 
-The Performance Display setting is available under Settings → System. `FS` means frame skip: `FS:AUTO` indicates automatic frame skipping, while `FS:n` reports the configured fixed frame-skip value. Save-state thumbnails and additional full interface themes remain exploratory and are not included in the current development build.
+The Performance Display setting is available under Settings → System. `FS` means frame skip: `FS:AUTO` indicates automatic frame skipping, while `FS:n` reports the configured fixed frame-skip value. The v1.4.0 development build also includes persistent per-slot save-state thumbnails and four complete interface themes.
 
 ## v1.3.1 patch
 
@@ -187,10 +188,8 @@ In development. The current development build contains the v1.4.0 feature set li
 - Reworked selected-game side panel and width-aware text fitting across list, grid, filter labels and game information.
 - F5 Notes paging/path fixes and ROM search-handle cleanup. The earlier launcher regression appears resolved in physical testing and remains in the regression checklist.
 
-**Remaining v1.4.0 exploratory work**
-- Additional full interface themes beyond the four implemented accent colours.
-
-Additional full interface themes remain exploratory. All other v1.4.0 roadmap items listed above are implemented in the current development source. The build remains experimental and requires physical-calculator testing before a stable release.
+**v1.4.0 roadmap status**
+All planned v1.4.0 features are now implemented in the current development source, including four complete interface themes. The build remains experimental and requires physical-calculator testing before a stable release.
 
 ### v1.5.0 · Game Library Evolution
 
