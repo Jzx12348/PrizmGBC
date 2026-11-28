@@ -76,7 +76,7 @@ jobs:
             - **Game information redesign:** Reworks the details screen with a clearer game identity card, cartridge mapper and memory information, playtime and ROM header-checksum status.
             - **Library expansion:** Adds six filters and seven sort modes, including unplayed games, Game Boy Color, compressed ROMs and reverse alphabetical order.
             - **Control remapping:** Duplicate physical key assignments are swapped automatically; per-game profiles retain custom key maps.
-            - **Performance overlay:** Shows live FPS and the current frame-skip mode.
+            - **Performance display:** Choose Off, compact FPS-only or full FPS + frame-skip overlay in Settings → System. FPS sampling runs only when enabled, updates every 30 frames and avoids rebuilding display text unless its values change. Existing v1.4.0 FPS ON preferences migrate to the full overlay.
             - **Library layout polish:** Reworks the selected-game side panel and adds width-aware text fitting across list, grid, filter labels and game information.
             - **Interface personalisation:** Four selectable accent colours: Mint, Cyan, Gold and Amber.
             - **Library performance:** List rendering now processes only visible rows, reducing unnecessary off-screen work.
