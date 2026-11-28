@@ -625,7 +625,8 @@ void screen_rom::handleF4() {
 void screen_rom::handleF3() {
 	if (!numVisibleFiles) return;
 
-	const char* filename = files[visibleIndices[selectedFile]].path;
+	char filename[32];
+	strcpy(filename, files[visibleIndices[selectedFile]].path);
 	int favorite = findFavorite(filename);
 	int count = emulator.settings.favoriteCount;
 	if (count > 8) count = 8;
