@@ -8,7 +8,7 @@ Development builds are experimental. They may contain unfinished features, bugs 
 
 The current v1.4.0 development build includes four complete interface themes (Graphite, OLED, Classic and Paper) with independent accent colours, Quick Resume, F1 Quick Launch, the redesigned game information screen, six library filters, seven sort modes, safer control remapping, per-game control-profile persistence, a selectable Performance Display (Off, FPS or full FPS + frame-skip overlay), optimized FPS sampling, a refined Settings layout, faster cached-library return after MENU, persistent per-slot save-state previews, and the F5 / ROM-search stability fixes. The previously reported F5 / launcher regression appears resolved in physical testing; keep repeating the no-notes-file and launcher visibility checks.
 
-All planned v1.4.0 features are implemented in the current development source. The four themes and the v1.5 settings migration need physical-calculator testing.
+All planned v1.4.0 features are implemented in the current development source. The four themes and the v1.4 settings upgrade need physical-calculator testing.
 
 ## Where to find development builds
 
