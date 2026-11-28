@@ -191,6 +191,7 @@ void screen_rom::rebuildVisibleFiles() {
 		if (include) visibleIndices[numVisibleFiles++] = i;
 	}
 	if (selectedFile >= numVisibleFiles) selectedFile = numVisibleFiles > 0 ? numVisibleFiles - 1 : 0;
+	if (!numVisibleFiles) detailsMode = false;
 }
 
 void screen_rom::discoverFiles() {
