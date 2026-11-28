@@ -99,8 +99,9 @@ void screen_settings::select() {
 	options[12].disabled = !emulator.settings.selectedRom[0] ||
 		(!emulator.hasGameProfile(emulator.settings.selectedRom) && profileCount >= 8);
 	options[13].disabled = !emulator.hasGameProfile(emulator.settings.selectedRom);
-	options[14].disabled = false;
+	options[14].disabled = !emulator.settings.selectedRom[0];
 	options[15].disabled = false;
+	options[16].disabled = false;
 
 	if (emulator.isCGBRomLoaded()) {
 		options[4].noCGB = true;
