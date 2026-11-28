@@ -107,7 +107,7 @@ static bool readGameHeader(const char* filename, unsigned char* header, int& fil
 	return bytesRead == 0x150;
 }
 
-static void printFitted(int x, int y, const char* value, int maxWidth, bool selected, unsigned short color) {
+void screen_rom::printFitted(int x, int y, const char* value, int maxWidth, bool selected, unsigned short color) {
 	if (!value) return;
 	char fitted[40];
 	int length = strlen(value);
