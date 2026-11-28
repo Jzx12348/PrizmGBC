@@ -119,9 +119,12 @@ struct emulator_type {
 	int curScreen;
 	emulator_screen* screens[6];
 
-	// pause preview window (4 bits per pixel)
+	// Pause preview: DMG pixels are packed 4 bpp; CGB pixels use palette indices.
 	unsigned char pausePreview[80 * 72];
 	bool pausePreviewValid;
+	bool pausePreviewCaptured;
+	bool pausePreviewCGB;
+	char pausePreviewRom[64];
 
 	// overall application
 	void startUp();
@@ -136,6 +139,8 @@ struct emulator_type {
 	bool saveGameProfile(const char* filename);
 	bool applyGameProfile(const char* filename);
 	bool hasSaveState(int slot);
+	bool saveStatePreview(int slot);
+	bool loadSaveStatePreview(int slot);
 
 	// load the given rom filename, returns false on error (unsupported MBC, etc)
 	bool loadRom(const char* filename);
