@@ -485,7 +485,7 @@ bool emulator_type::saveStatePreview(int slot) {
 
 	unsigned short pFile[256];
 	fillSavePreviewPath(pFile, slot);
-	int size = sizeof(pausePreview) + 1;
+	int size = sizeof(pausePreview) + sizeof(pausePreviewPalette) + 1;
 	int handle = Bfile_OpenFile_OS(pFile, WRITE, 0);
 	if (handle < 0) {
 		if (Bfile_CreateEntry_OS(pFile, CREATEMODE_FILE, (size_t*)&size)) return false;
@@ -495,6 +495,7 @@ bool emulator_type::saveStatePreview(int slot) {
 
 	unsigned char format = pausePreviewCGB ? 1 : 0;
 	Bfile_WriteFile_OS(handle, &format, 1);
+	Bfile_WriteFile_OS(handle, pausePreviewPalette, sizeof(pausePreviewPalette));
 	Bfile_WriteFile_OS(handle, pausePreview, sizeof(pausePreview));
 	Bfile_CloseFile_OS(handle);
 	return true;
@@ -506,13 +507,14 @@ bool emulator_type::loadSaveStatePreview(int slot) {
 	fillSavePreviewPath(pFile, slot);
 	int handle = Bfile_OpenFile_OS(pFile, READ, 0);
 	if (handle < 0) return false;
-	if (Bfile_GetFileSize_OS(handle) != (int)sizeof(pausePreview) + 1) {
+	if (Bfile_GetFileSize_OS(handle) != (int)(sizeof(pausePreview) + sizeof(pausePreviewPalette) + 1)) {
 		Bfile_CloseFile_OS(handle);
 		return false;
 	}
 
 	unsigned char format = 0;
 	Bfile_ReadFile_OS(handle, &format, 1, -1);
+	Bfile_ReadFile_OS(handle, pausePreviewPalette, sizeof(pausePreviewPalette), -1);
 	Bfile_ReadFile_OS(handle, pausePreview, sizeof(pausePreview), -1);
 	Bfile_CloseFile_OS(handle);
 	pausePreviewCGB = format != 0;
