@@ -5,6 +5,7 @@ All notable user-facing changes to PrizmGBC are documented here. New development
 ## Unreleased · v1.4.0 development
 
 - Added four configurable interface accent colours: Mint, Cyan, Gold and Amber. Expanded persistent library filters to All, Favourites, Recently Played, Unplayed, Game Boy Color and Compressed. These preferences reuse reserved settings bytes without changing the settings record size.
+- Added four complete interface themes: Graphite, OLED, Classic and Paper. Theme colours cover the menu canvas, headers, panels, cards, borders, primary and secondary text, and warning states; the four accent colours remain independently configurable. The theme preference uses a previously reserved settings byte, with v1.5 settings migration defaulting existing installations to Graphite while preserving their other preferences.
 - Added Quick Resume with a dedicated per-game automatic state file. It restores gameplay on the next launch and does not overwrite the three manual save-state slots.
 - Added F1 Quick Launch for the most recently played game.
 - Redesigned the game information screen with a clearer game identity header, cartridge mapper and memory details, playtime, and ROM header-checksum status. Compressed `.gbz` containers report their format and file size without treating compressed data as a raw ROM header.
