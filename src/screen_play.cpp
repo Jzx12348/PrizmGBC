@@ -91,6 +91,8 @@ void screen_play::select() {
 
 	// F6 is the Play action: load and launch immediately.
 	if (initRom()) {
+		// Restore the dedicated automatic state when available. Manual slots remain untouched.
+		emulator.loadQuickState();
 		play();
 	}
 }
@@ -236,6 +238,10 @@ void screen_play::play() {
 
 	// make sure menu isn't pressed
 	while (keyDown_fast(48) == true);
+
+	// Persist a dedicated Quick Resume state before returning to the library.
+	// This file is separate from the three user-managed save-state slots.
+	emulator.saveQuickState();
 
 	// Persist the elapsed playtime for this ROM.
 	unsigned int elapsedTicks = (unsigned int)RTC_GetTicks() - playtimeStart;
