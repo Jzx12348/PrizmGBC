@@ -47,6 +47,7 @@ static void renderPreviewScreen() {
 	// a manual save slot after returning to the library.
 	emulator.pausePreviewValid = true;
 	emulator.pausePreviewCaptured = true;
+	emulator.pausePreviewSlot = -1;
 	emulator.pausePreviewCGB = cgb.isCGB;
 	for (int i = 0; i < 64; i++) emulator.pausePreviewPalette[i] = (unsigned short)(ppuPalette[i] & 0xFFFF);
 	strncpy(emulator.pausePreviewRom, emulator.settings.selectedRom, sizeof(emulator.pausePreviewRom) - 1);
