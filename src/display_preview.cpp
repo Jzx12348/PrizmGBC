@@ -43,8 +43,13 @@ static void renderPreviewBlankLine() {
 }
 
 static void renderPreviewScreen() {
-	// set the preview to valid and exit
+	// Preserve the captured frame and the ROM identity so it can be stored with
+	// a manual save slot after returning to the library.
 	emulator.pausePreviewValid = true;
+	emulator.pausePreviewCaptured = true;
+	emulator.pausePreviewCGB = cgb.isCGB;
+	strncpy(emulator.pausePreviewRom, emulator.settings.selectedRom, sizeof(emulator.pausePreviewRom) - 1);
+	emulator.pausePreviewRom[sizeof(emulator.pausePreviewRom) - 1] = 0;
 	keys.exit = true;
 }
 
