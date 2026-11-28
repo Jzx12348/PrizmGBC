@@ -32,6 +32,8 @@ Do not treat an Actions build as a stable release. The official stable add-in is
 
 - [ ] Add-in appears in the calculator menu and launches.
 - [ ] Game library opens and navigation works.
+- [ ] Open the game information screen; verify internal title, filename, format, file size, mapper, ROM/RAM capacities, playtime and header checksum status.
+- [ ] Test game information with valid `.gb` and `.gbc` ROMs, compressed `.gbz` files and a file with an unreadable or invalid header; confirm unavailable fields are handled cleanly.
 - [ ] A legally obtained Game Boy ROM loads.
 - [ ] A legally obtained Game Boy Color ROM loads.
 - [ ] Controls respond correctly.
