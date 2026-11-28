@@ -50,6 +50,7 @@ void emulator_type::startUp() {
 		defaultSettings();
 	}
 	if (settings.uiAccent >= getUIAccentCount()) settings.uiAccent = 0;
+	if (settings.libraryFilter > 2) settings.libraryFilter = 0;
 
 	// set up each menu screen
 	memset(screens, 0, sizeof(screens));
@@ -245,7 +246,7 @@ void emulator_type::defaultSettings() {
 	settings.saveSlot = 0;
 	settings.libraryView = 0;
 	settings.uiAccent = 0;
-	settings.reserved = 0;
+	settings.libraryFilter = 0;
 	settings.playtimeCount = 0;
 	memset(settings.playtimeReserved, 0, sizeof(settings.playtimeReserved));
 	memset(settings.playtimeRoms, 0, sizeof(settings.playtimeRoms));
