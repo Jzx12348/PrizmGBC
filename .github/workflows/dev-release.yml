@@ -1,0 +1,81 @@
+name: Publish v1.4.0 development
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-development:
+    name: Build and publish v1.4.0 development
+    runs-on: windows-latest
+    steps:
+      - name: Check out PrizmSDK
+        uses: actions/checkout@v4
+        with:
+          repository: Jzx12348/PrizmSDK
+          ref: 87e84decdf823e17eca2c63a4e13af7187defdf5
+          path: PrizmSDK
+
+      - name: Check out PrizmGBC
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          path: PrizmSDK/projects/PrizmGBC
+
+      - name: Generate calculator add-in icons
+        shell: pwsh
+        working-directory: PrizmSDK/projects/PrizmGBC
+        run: ./generate-icons.ps1
+
+      - name: Build development add-in
+        shell: cmd
+        working-directory: PrizmSDK\\projects\\PrizmGBC
+        run: |
+          call make.bat DEFINES="-DTARGET_PRIZM=1 -DDEBUG=0" CONFIG=DeviceRelease
+          if not exist PrizmGBC.g3a exit /b 1
+
+      - name: Update development tag
+        shell: pwsh
+        working-directory: PrizmSDK/projects/PrizmGBC
+        run: |
+          git tag -f v1.4.0-development $env:GITHUB_SHA
+          git push origin refs/tags/v1.4.0-development --force
+
+      - name: Publish development pre-release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.4.0-development
+          target_commitish: master
+          name: v1.4.0-development
+          draft: false
+          prerelease: true
+          make_latest: false
+          generate_release_notes: false
+          overwrite_files: true
+          files: PrizmSDK/projects/PrizmGBC/PrizmGBC.g3a
+          fail_on_unmatched_files: true
+          body: |
+            ## **Development build · PRE-RELEASE**
+
+            *v1.4.0 development build for the Casio fx-CG50.*
+
+            This build is experimental and intended for testing. The stable v1.3.2 release remains the recommended version for normal use.
+
+            ## New features and improvements
+
+            - **Quick Resume:** Automatically saves gameplay to a dedicated per-game `.pqu` file when exiting with MENU and restores it when launching that game again. The three manual save slots remain separate.
+            - **F1 Quick Launch:** Launches the most recently played game directly from the library.
+            - **Library filters:** Persistent All, Favourites and Recently Played filters in Settings → System.
+            - **Interface personalisation:** Four selectable accent colours: Mint, Cyan, Gold and Amber.
+            - **Library performance:** List rendering now processes only visible rows, reducing unnecessary off-screen work.
+            - **F5 Notes and library stability:** Includes notes paging and path fixes plus ROM search-handle cleanup. The previously reported F5 / launcher regression appears resolved in physical-calculator testing and remains in the regression checklist.
+
+            ## Testing notes
+
+            This is a development pre-release, not a stable release. Quick Resume, filtered library navigation and the new settings should be tested on a physical Casio fx-CG50. Confirm that manual save slots remain intact, that Quick Resume is isolated per game, and that installed calculator add-ins remain visible after repeatedly entering and leaving F5 Notes.
+
+            Back up important calculator data before testing. A successful automated build does not guarantee correct operation on physical hardware.
