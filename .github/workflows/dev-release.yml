@@ -77,6 +77,7 @@ jobs:
             - **Library expansion:** Adds six filters and seven sort modes, including unplayed games, Game Boy Color, compressed ROMs and reverse alphabetical order.
             - **Control remapping:** Duplicate physical key assignments are swapped automatically; per-game profiles retain custom key maps.
             - **Performance overlay:** Shows live FPS and the current frame-skip mode.
+            - **Library layout polish:** Reworks the selected-game side panel and adds width-aware text fitting across list, grid, filter labels and game information.
             - **Interface personalisation:** Four selectable accent colours: Mint, Cyan, Gold and Amber.
             - **Library performance:** List rendering now processes only visible rows, reducing unnecessary off-screen work.
             - **F5 Notes and library stability:** Includes notes paging and path fixes plus ROM search-handle cleanup. The previously reported F5 / launcher regression appears resolved in physical-calculator testing and remains in the regression checklist.
