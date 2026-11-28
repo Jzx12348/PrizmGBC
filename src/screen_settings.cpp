@@ -43,6 +43,7 @@ static option_type options[] = {
 	{ "Apply Game Profile", 7, CATEGORY_SYSTEM, NULL, false, false },
 	{ "Save State Manager", 8, CATEGORY_SYSTEM, NULL, false, false },
 	{ "Accent Colour", 9, CATEGORY_SYSTEM, &emulator.settings.uiAccent, false, false },
+	{ "Library Filter", 10, CATEGORY_SYSTEM, &emulator.settings.libraryFilter, false, false },
 };
 
 static inline int NumOptions() {
@@ -98,7 +99,8 @@ void screen_settings::select() {
 	options[12].disabled = !emulator.settings.selectedRom[0] ||
 		(!emulator.hasGameProfile(emulator.settings.selectedRom) && profileCount >= 8);
 	options[13].disabled = !emulator.hasGameProfile(emulator.settings.selectedRom);
-	options[14].disabled = !emulator.settings.selectedRom[0];
+	options[14].disabled = false;
+	options[15].disabled = false;
 
 	if (emulator.isCGBRomLoaded()) {
 		options[4].noCGB = true;
@@ -152,8 +154,8 @@ void screen_settings::drawOptions() {
 	for (int row = 0; row < count; row++) {
 		int index = categoryOptionIndex(curCategory, row);
 		if (index < 0) continue;
-		// Keep the six-row System category comfortably inside the grey panel.
-		int rowSpacing = curCategory == CATEGORY_SYSTEM ? 14 : 17;
+		// Keep the seven-row System category comfortably inside the grey panel.
+		int rowSpacing = curCategory == CATEGORY_SYSTEM ? 12 : 17;
 		int y = 99 + row * rowSpacing;
 		bool selected = row == curOption;
 
@@ -220,6 +222,10 @@ void screen_settings::drawOptions() {
 			display_fill swatch;
 			swatch.x1 = 350; swatch.x2 = 366; swatch.y1 = y - 1; swatch.y2 = y + 11; swatch.mode = 1;
 			Bdisp_AreaClr(&swatch, 1, getUIAccentColor());
+		} else if (options[index].type == 10) {
+			const char* filters[] = { "ALL", "FAVOURITES", "RECENT" };
+			unsigned char filter = emulator.settings.libraryFilter;
+			Print(270, y, filters[filter < 3 ? filter : 0], selected, getUIAccentColor());
 		}
 	}
 
@@ -437,6 +443,11 @@ void screen_settings::handleSelect() {
 		case 9: {
 			unsigned char* accent = (unsigned char*)options[index].addr;
 			*accent = ((*accent) + 1) % getUIAccentCount();
+			break;
+		}
+		case 10: {
+			unsigned char* filter = (unsigned char*)options[index].addr;
+			*filter = ((*filter) + 1) % 3;
 			break;
 		}
 	}
