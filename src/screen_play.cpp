@@ -230,6 +230,11 @@ void screen_play::play() {
 	// Track active gameplay time using the calculator RTC tick counter.
 	unsigned int playtimeStart = (unsigned int)RTC_GetTicks();
 
+	// A new gameplay session needs a fresh pause frame before it can be
+	// associated with a manual save-state preview.
+	emulator.pausePreviewValid = false;
+	emulator.pausePreviewCaptured = false;
+
 	// wait for exit "key" to exit (This actually renders a preview screen first)
 	keys.exit = false;
 	while (keys.exit == false) {
