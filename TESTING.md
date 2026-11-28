@@ -4,6 +4,10 @@ The testing programme helps identify regressions and compatibility problems befo
 
 Development builds are experimental. They may contain unfinished features, bugs or save-state incompatibilities. Use them only if you are comfortable testing software that may not work as expected.
 
+## Current development focus
+
+The v1.4.0 development cycle includes F5 Notes paging and file-path fixes plus ROM-library search-handle cleanup. The previously reported F5 / launcher regression appears resolved in the latest physical-calculator testing. Please keep repeating the no-notes-file test and launcher visibility check while testing new builds.
+
 ## Where to find development builds
 
 1. Open the repository's [Actions](https://github.com/Jzx12348/PrizmGBC/actions) page.
@@ -40,7 +44,7 @@ Do not treat an Actions build as a stable release. The official stable add-in is
 - [ ] Repeat F5 entry and exit, including notes files shorter than 2 KB and games with no notes file.
 - [ ] Repeatedly switch between the library and F5 Notes for a game with no matching `.txt` file; confirm GB/GBC ROMs remain listed after every return.
 - [ ] Repeat library scans when one or more ROM extensions have no matching files; confirm the library continues to find available games.
-- [ ] Repeated navigation between the library, F5 Notes and settings does not cause calculator instability or make installed add-ins disappear from the launcher. This issue remains an open regression target.
+- [ ] Repeat navigation between the library, F5 Notes and settings over multiple sessions; confirm ROMs remain listed and installed add-ins remain visible in the calculator launcher. Latest testing suggests the previously reported regression is resolved, but broader confirmation is still required.
 
 Not every test applies to every build. Focus on the feature or fix described in the workflow or pull request.
 
