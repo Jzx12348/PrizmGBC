@@ -19,7 +19,7 @@ static const char* categoryNames[CATEGORY_COUNT] = {
 
 struct option_type {
 	const char* name;
-	int type; // 0 = toggle, 1 = keys, 2 = frameskip, 3 = color, 4 = scale, 9 = UI accent, 11 = performance display
+	int type; // 0 = toggle, 1 = keys, 2 = frameskip, 3 = color, 4 = scale, 9 = accent, 11 = performance display, 12 = theme
 	int category;
 	void* addr;
 	bool disabled;
@@ -44,6 +44,7 @@ static option_type options[] = {
 	{ "Save State Manager", 8, CATEGORY_SYSTEM, NULL, false, false },
 	{ "Accent Colour", 9, CATEGORY_SYSTEM, &emulator.settings.uiAccent, false, false },
 	{ "Library Filter", 10, CATEGORY_SYSTEM, &emulator.settings.libraryFilter, false, false },
+	{ "Interface Theme", 12, CATEGORY_SYSTEM, &emulator.settings.uiTheme, false, false },
 };
 
 static inline int NumOptions() {
@@ -102,6 +103,7 @@ void screen_settings::select() {
 	options[14].disabled = !emulator.settings.selectedRom[0];
 	options[15].disabled = false;
 	options[16].disabled = false;
+	options[17].disabled = false;
 
 	if (emulator.isCGBRomLoaded()) {
 		options[4].noCGB = true;
@@ -163,7 +165,7 @@ void screen_settings::drawOptions() {
 		if (index < 0) continue;
 		// System has seven entries; use a compact but even 13 px rhythm while
 		// keeping the other categories more spacious.
-		int rowSpacing = curCategory == CATEGORY_SYSTEM ? 13 : 18;
+		int rowSpacing = curCategory == CATEGORY_SYSTEM ? 11 : 18;
 		int y = (curCategory == CATEGORY_SYSTEM ? 98 : 100) + row * rowSpacing;
 		bool selected = row == curOption;
 
@@ -238,6 +240,9 @@ void screen_settings::drawOptions() {
 			const char* modes[] = { "OFF", "FPS", "OVERLAY" };
 			unsigned char mode = emulator.settings.performanceDisplayMode;
 			Print(286, y, modes[mode < 3 ? mode : 0], selected, getUIAccentColor());
+		}
+		else if (options[index].type == 12) {
+			Print(260, y, getUIThemeName(), selected, getUIAccentColor());
 		}
 	}
 
@@ -480,6 +485,11 @@ void screen_settings::handleSelect() {
 		case 11: {
 			unsigned char* mode = (unsigned char*)options[index].addr;
 			*mode = ((*mode) + 1) % 3;
+			break;
+		}
+		case 12: {
+			unsigned char* theme = (unsigned char*)options[index].addr;
+			*theme = ((*theme) + 1) % getUIThemeCount();
 			break;
 		}
 	}
