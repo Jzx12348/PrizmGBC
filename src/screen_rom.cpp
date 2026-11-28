@@ -572,8 +572,8 @@ void screen_rom::select() {
 		rebuildVisibleFiles();
 	}
 
-	ResolveBG(bg_menu);
-	DrawPausePreview();
+	// drawFiles() clears and paints the complete library screen itself.
+	// Avoid clearing the canvas and drawing a preview immediately before it.
 
 	// if our selected file from settings is in the rom list
 	selectedFile = 0;
