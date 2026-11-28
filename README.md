@@ -42,6 +42,8 @@ The project is primarily developed for the **Casio fx-CG50**. Compatibility and 
 - Control remapping swaps an existing duplicate physical-key binding automatically. Per-game profiles preserve custom key maps.
 - Selectable performance display: Off, compact FPS-only counter or full FPS + frame-skip overlay. The FPS sample is updated every 30 frames, and display text is reformatted only when its values change.
 - Visible-row library rendering optimisation.
+- Redesigned the Settings layout with clearer category tabs, more consistent row spacing and improved System-tab readability.
+- Faster return from gameplay: reuse the in-memory ROM library instead of rescanning all three ROM extensions on every MENU exit, and skip the redundant gameplay redraw after Quick Resume is written.
 - Reworked the main library's selected-game side panel with width-aware text fitting, shorter status labels and clear separators. Long filenames and detail-screen metadata are truncated safely instead of colliding with adjacent content.
 - F5 Notes paging/path fixes and ROM search-handle cleanup. The earlier launcher regression appears resolved in physical testing and remains in the regression checklist.
 
