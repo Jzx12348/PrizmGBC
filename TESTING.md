@@ -10,12 +10,10 @@ The v1.4.0 development cycle includes configurable interface accents, library fi
 
 ## Where to find development builds
 
-1. Open the repository's [Actions](https://github.com/Jzx12348/PrizmGBC/actions) page.
-2. Select a recent successful build workflow run.
-3. Check its Artifacts section for a downloadable build, if an artifact was produced.
-4. Read the workflow run and commit details so you know exactly which source revision you are testing.
+- **Latest v1.4.0 development pre-release:** [Download PrizmGBC.g3a](https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.4.0-development). This pre-release is automatically rebuilt from `master` after each push when the build succeeds.
+- **Build history:** open the repository's [Actions](https://github.com/Jzx12348/PrizmGBC/actions) page to inspect build logs, commit details and earlier artifacts.
 
-Not every workflow run necessarily publishes a downloadable artifact. If no artifact is attached, there is no development build available from that run.
+The development tag is intentionally updated as new commits are published. Check the release page's updated date and source commit before testing.
 
 Do not treat an Actions build as a stable release. The official stable add-in is published on the [Releases page](https://github.com/Jzx12348/PrizmGBC/releases).
 
