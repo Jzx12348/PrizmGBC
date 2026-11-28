@@ -439,6 +439,7 @@ void screen_rom::setup() {
 	curScroll = 0;
 	gridMode = emulator.settings.libraryView == 1;
 	detailsMode = false;
+	hadLoadedRom = false;
 }
 
 void screen_rom::select() {
@@ -449,6 +450,7 @@ void screen_rom::select() {
 	// file discovery doesn't work well when rom file is currently active, so we close it
 	loadedFile = -1;
 	bool wasLoaded = mbc.romFile != 0;
+	hadLoadedRom = wasLoaded;
 	if (wasLoaded) {
 		Bfile_CloseFile_OS(mbc.romFile);
 		mbc.romFile = 0;
@@ -606,6 +608,7 @@ void screen_rom::handleF1() {
 	if (recentIndex < 0) return;
 
 	selectedFile = recentIndex;
+	if (hadLoadedRom) loadedFile = recentIndex;
 	checkScroll();
 	strcpy(emulator.settings.selectedRom, files[visibleIndices[selectedFile]].path);
 	emulator.saveSettings();
