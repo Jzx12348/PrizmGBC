@@ -22,7 +22,7 @@ The project is primarily developed for the **Casio fx-CG50**. Compatibility and 
 - **Playtime tracking** and playtime-based sorting.
 - **Three-slot save-state manager** for the currently loaded game.
 - **F3 saves and F4 loads** the selected save-state slot, in the manager and during gameplay.
-- **Function-key hints** positioned above all six function keys: F1 Menu, F2 Settings, F3 Favourite, F4 List/Grid, F5 Notes and F6 Play.
+- **Function-key shortcuts**: F1 launches the last played game, F2 Settings, F3 Favourite, F4 List/Grid, F5 Notes and F6 Play.
 - **Categorised settings** for Performance, Display, Controls, Audio and System, with improved tab spacing.
 - **Configurable key mappings** and display modes including native 1×, 1.5× Fit and 2× Crop.
 - **Native calculator installation** through a .g3a add-in.
@@ -33,7 +33,11 @@ The project is primarily developed for the **Casio fx-CG50**. Compatibility and 
 
 ## v1.4.0 development fixes
 
-- Added four configurable interface accent colours: Mint, Cyan, Gold and Amber. The selection is available under Settings → System and persists across launches.
+- Added four configurable interface accent colours: Mint, Cyan, Gold and Amber, plus a persistent library filter for All, Favourites and Recently Played. Both are available under Settings → System.
+- Added Quick Resume with a dedicated automatic save-state file per game. It restores the last gameplay state on the next launch without overwriting the three manual save slots.
+- Added a one-key F1 shortcut to launch the most recently played game.
+- Added persistent All, Favourites and Recently Played library filters.
+- Optimised library redraws to process only rows visible on screen, reducing unnecessary lookup and drawing work.
 - Corrected F5 Notes paging offsets and file-path conversion.
 - Hardened ROM-library file-search handle cleanup when a file pattern has no matches.
 - **Launcher regression:** The previously reported issue where leaving F5 Notes could make ROMs disappear from the library and installed add-ins disappear from the calculator launcher now appears resolved in the latest physical-calculator testing. It is being kept in the v1.4.0 regression checklist until broader retesting is complete.
@@ -164,9 +168,7 @@ In development. The first development cycle also includes regression fixes carri
 
 - Four interface accent colours are implemented in the current development build; additional themes remain planned.
 - Configurable game controls.
-- Quick Resume.
 - Save-state previews, if technically practical.
-- More sorting and filtering options.
 - Expanded performance statistics.
 
 ### v1.5.0 · Game Library Evolution
