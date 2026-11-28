@@ -6,9 +6,9 @@ Development builds are experimental. They may contain unfinished features, bugs 
 
 ## Current development focus
 
-The current v1.4.0 development build includes four accent colours, Quick Resume, F1 Quick Launch, the redesigned game information screen, six library filters, seven sort modes, safer control remapping, per-game control-profile persistence, a selectable Performance Display (Off, FPS or full FPS + frame-skip overlay), optimized FPS sampling, a refined Settings layout, faster cached-library return after MENU, and the F5 / ROM-search stability fixes. The previously reported F5 / launcher regression appears resolved in physical testing; keep repeating the no-notes-file and launcher visibility checks.
+The current v1.4.0 development build includes four accent colours, Quick Resume, F1 Quick Launch, the redesigned game information screen, six library filters, seven sort modes, safer control remapping, per-game control-profile persistence, a selectable Performance Display (Off, FPS or full FPS + frame-skip overlay), optimized FPS sampling, a refined Settings layout, faster cached-library return after MENU, persistent per-slot save-state previews, and the F5 / ROM-search stability fixes. The previously reported F5 / launcher regression appears resolved in physical testing; keep repeating the no-notes-file and launcher visibility checks.
 
-Save-state thumbnails and additional full interface themes remain under technical evaluation and are not included yet.
+Additional full interface themes remain under technical evaluation. Save-state previews are implemented in the current development source and need physical-calculator testing.
 
 ## Where to find development builds
 
@@ -32,6 +32,11 @@ Do not treat an Actions build as a stable release. The official stable add-in is
 
 - [ ] Add-in appears in the calculator menu and launches.
 - [ ] Game library opens and navigation works.
+- [ ] Exit a game with MENU, open Settings → Save State Manager, save to each manual slot and confirm a thumbnail appears for that slot.
+- [ ] Switch between slots and confirm each preview is independent; restart PrizmGBC and verify saved previews persist.
+- [ ] Test preview capture with both Game Boy and Game Boy Color games; confirm stored colours remain correct after returning to the manager.
+- [ ] Save over a slot with the in-game F3 shortcut and confirm an old thumbnail is not left attached to the newly saved state.
+- [ ] Remove or corrupt a preview companion file; confirm the save-state manager reports no preview and normal save-state loading still works.
 - [ ] Launch a game, press MENU, and time the return to the library. Repeat several times and confirm the ROM list returns without a full directory rescan or missing entries.
 - [ ] Repeat MENU exits with `.gb`, `.gbc` and `.gbz` games; confirm Quick Resume and battery-backed SRAM are still saved.
 - [ ] Navigate all five Settings tabs; confirm the selected tab, row highlight, option values and footer hints remain aligned.
