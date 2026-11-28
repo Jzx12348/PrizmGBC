@@ -105,7 +105,7 @@ void emulator_screen::Print(int x, int y, const char* buffer, bool selected, uns
 		// move slight right
 		x += 1;
 		// bold
-		color = mix565(color, COLOR_WHITE);
+		color = mix565(color, getUITextColor());
 		unsigned short colorDark = mix565(color, 0);
 		CalcType_Draw(&arial_small, buffer, x+1, y, colorDark, 0, 0);
 		CalcType_Draw(&arial_small, buffer, x-1, y, colorDark, 0, 0);
@@ -154,6 +154,6 @@ void emulator_screen::ResolveBG(const unsigned char* data) {
 	canvas.x2 = LCD_WIDTH_PX - 1;
 	canvas.y2 = LCD_HEIGHT_PX - 1;
 	canvas.mode = 1;
-	Bdisp_AreaClr(&canvas, 1, COLOR_BLACK);
+	Bdisp_AreaClr(&canvas, 1, getUIBackgroundColor());
 	DrawFrame(0);
 }
