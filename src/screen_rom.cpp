@@ -568,7 +568,12 @@ void screen_rom::select() {
 	if (!files) {
 		discoverFiles();
 	} else {
-		sortFiles();
+		// Recent order is updated when a game launches. Alphabetical and
+		// favourite order do not change during gameplay, so only re-sort on
+		// return when playtime-based ranking may have changed.
+		if (emulator.settings.sortMode == 3 || emulator.settings.sortMode == 5) {
+			sortFiles();
+		}
 		rebuildVisibleFiles();
 	}
 
