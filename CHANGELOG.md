@@ -2,6 +2,11 @@
 
 All notable user-facing changes to PrizmGBC are documented here. New development changes should be recorded under **Unreleased** as they are merged. When a version is published, move the relevant entries into a dated version section and keep the GitHub release notes consistent.
 
+## Unreleased
+
+- Fixed F5 Notes paging offsets when moving between 2 KB windows. The previous code could reset an offset and then make it negative, allowing later scrolling to access memory before the notes buffer.
+- Added regression coverage for scrolling long notes in both directions and repeatedly entering/leaving F5 Notes.
+
 ## v1.3.2 - 2026-11-27
 
 - Hardened F5 game-notes loading and rendering: validate note offsets, allocate a null-terminated read buffer, and prevent line rendering from reading beyond the loaded text.
@@ -11,7 +16,7 @@ All notable user-facing changes to PrizmGBC are documented here. New development
 
 - Added the **F1 MENU** and **F5 NOTES** hints to the game-library footer.
 - F5 opens the selected game's matching notes file from the library; its in-game Game Boy Select mapping remains unchanged.
-- fx-CG50 stability patch: avoid Ptune2 calls on CG50 devices and harden shutdown cleanup. The launcher symptom was still unresolved after v1.3.1 and was fixed by the F5 patch in v1.3.2.
+- fx-CG50 stability patch: avoid Ptune2 calls on CG50 devices and harden shutdown cleanup. The intermittent disappearing-add-ins symptom remained unresolved after v1.3.1 and is still under investigation.
 
 ## v1.3.0 - 2026-11-26
 
