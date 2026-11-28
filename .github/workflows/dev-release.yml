@@ -73,6 +73,7 @@ jobs:
 
             - **Quick Resume:** Automatically saves gameplay to a dedicated per-game `.pqu` file when exiting with MENU and restores it when launching that game again. The three manual save slots remain separate.
             - **F1 Quick Launch:** Launches the most recently played game directly from the library.
+            - **Game information redesign:** Reworks the details screen with a clearer game identity card, cartridge mapper and memory information, playtime and ROM header-checksum status.
             - **Library filters:** Persistent All, Favourites and Recently Played filters in Settings → System.
             - **Interface personalisation:** Four selectable accent colours: Mint, Cyan, Gold and Amber.
             - **Library performance:** List rendering now processes only visible rows, reducing unnecessary off-screen work.
