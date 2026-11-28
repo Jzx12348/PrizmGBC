@@ -309,9 +309,14 @@ void screen_rom::drawFiles() {
 		const char* sortNames[] = { "SORT: NAME", "SORT: RECENT", "SORT: FAVOURITES", "SORT: PLAYTIME" };
 		Print(16, 56, sortNames[emulator.settings.sortMode < 4 ? emulator.settings.sortMode : 0], false, getUIAccentColor());
 		if (!gridMode) {
-			for (int i = 0; i < numFiles; i++) {
+			int firstVisible = curScroll > 1 ? (curScroll + 14) / 16 : 0;
+			int lastVisible = (curScroll + 102) / 16 + 1;
+			if (lastVisible > numFiles) lastVisible = numFiles;
+			for (int i = firstVisible; i < lastVisible; i++) {
 				int curY = i * 16 - curScroll + 73;
 				if (curY >= 72 && curY < 176) {
+					bool isRecent = findRecent(files[i].path) >= 0;
+					bool isFavorite = findFavorite(files[i].path) >= 0;
 					if (i == selectedFile) {
 						display_fill selected;
 						selected.x1 = 10; selected.x2 = 251;
@@ -328,8 +333,8 @@ void screen_rom::drawFiles() {
 					sprintf(index, "%02d", i + 1);
 					Print(18, curY, index, false, COLOR_SILVER);
 					Print(43, curY, files[i].path, i == selectedFile, COLOR_WHITE);
-					if (findRecent(files[i].path) >= 0) Print(216, curY, "R", false, getUIAccentColor());
-					if (findFavorite(files[i].path) >= 0) Print(232, curY, "*", true, COLOR_YELLOW);
+					if (isRecent) Print(216, curY, "R", false, getUIAccentColor());
+					if (isFavorite) Print(232, curY, "*", true, COLOR_YELLOW);
 				}
 			}
 		} else {
@@ -396,9 +401,9 @@ void screen_rom::drawFiles() {
 
 	// Place each action directly above its physical function-key position.
 	const int actionCenters[] = { 32, 96, 160, 224, 288, 352 };
-	const char* actionLabels[] = { "MENU", "SETTINGS", "FAV", gridMode ? "LIST" : "GRID", "NOTES", "PLAY" };
+	const char* actionLabels[] = { emulator.settings.recentCount ? "LAST GAME" : "MENU", "SETTINGS", "FAV", gridMode ? "LIST" : "GRID", "NOTES", "PLAY" };
 	const char* keyLabels[] = { "F1", "F2", "F3", "F4", "F5", "F6" };
-	const unsigned short actionColors[] = { COLOR_SILVER, COLOR_SILVER, COLOR_YELLOW, getUIAccentColor(), getUIAccentColor(), getUIAccentColor() };
+	const unsigned short actionColors[] = { emulator.settings.recentCount ? getUIAccentColor() : COLOR_SILVER, COLOR_SILVER, COLOR_YELLOW, getUIAccentColor(), getUIAccentColor(), getUIAccentColor() };
 	for (int i = 0; i < 6; i++) {
 		Print(actionCenters[i] - PrintWidth(actionLabels[i]) / 2, 187,
 			actionLabels[i], false, actionColors[i]);
@@ -556,6 +561,30 @@ void screen_rom::handleSelect() {
 	if (!numFiles) return;
 	detailsMode = !detailsMode;
 	drawFiles();
+}
+
+int screen_rom::findFileIndex(const char* filename) const {
+	if (!filename || !filename[0]) return -1;
+	for (int i = 0; i < numFiles; i++) {
+		if (!strcmp(files[i].path, filename)) return i;
+	}
+	return -1;
+}
+
+void screen_rom::handleF1() {
+	int recentCount = emulator.settings.recentCount;
+	if (recentCount > 5) recentCount = 5;
+	if (recentCount <= 0) return;
+
+	// Launch the most recently played ROM directly from the library.
+	int recentIndex = findFileIndex(emulator.settings.recentRoms[0]);
+	if (recentIndex < 0) return;
+
+	selectedFile = recentIndex;
+	checkScroll();
+	strcpy(emulator.settings.selectedRom, files[selectedFile].path);
+	emulator.saveSettings();
+	emulator.tryScreenChange(6);
 }
 
 void screen_rom::handleF4() {
