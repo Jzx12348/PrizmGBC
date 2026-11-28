@@ -234,6 +234,7 @@ void screen_play::play() {
 	// associated with a manual save-state preview.
 	emulator.pausePreviewValid = false;
 	emulator.pausePreviewCaptured = false;
+	emulator.pausePreviewSlot = -1;
 
 	// wait for exit "key" to exit (This actually renders a preview screen first)
 	keys.exit = false;
