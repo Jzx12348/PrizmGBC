@@ -143,6 +143,8 @@ struct emulator_type {
 	// handling currently loaded rom
 	void bootLoadedRom();			// boots loaded rom from 0x100 address and reset Gameboy state
 	void saveState();
+	void saveQuickState();
+	bool loadQuickState();
 	bool loadState();				// returns true if a state was found
 
 	bool isCGBRomLoaded();
