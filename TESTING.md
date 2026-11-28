@@ -35,7 +35,7 @@ Do not treat an Actions build as a stable release. The official stable add-in is
 - [ ] Audio behaves as expected, where enabled.
 - [ ] Save-state save and load work.
 - [ ] Returning to the library and exiting the add-in work.
-- [ ] No unexpected calculator instability or add-in menu problems occur, including the F5-related launcher issue fixed in v1.3.2.
+- [ ] Repeated navigation between the library, F5 Notes and settings does not cause calculator instability or make installed add-ins disappear from the launcher. This issue remains an open regression target.
 
 Not every test applies to every build. Focus on the feature or fix described in the workflow or pull request.
 
