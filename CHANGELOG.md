@@ -11,7 +11,7 @@ All notable user-facing changes to PrizmGBC are documented here. New development
 
 - Added the **F1 MENU** and **F5 NOTES** hints to the game-library footer.
 - F5 opens the selected game's matching notes file from the library; its in-game Game Boy Select mapping remains unchanged.
-- fx-CG50 stability patch: avoid Ptune2 calls on CG50 devices and harden shutdown cleanup. Physical calculator testing is still required to confirm whether this resolves the reported disappearing-add-ins symptom.
+- fx-CG50 stability patch: avoid Ptune2 calls on CG50 devices and harden shutdown cleanup. The launcher symptom was still unresolved after v1.3.1 and was fixed by the F5 patch in v1.3.2.
 
 ## v1.3.0 - 2026-11-26
 
