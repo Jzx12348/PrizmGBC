@@ -125,6 +125,7 @@ struct emulator_type {
 	bool pausePreviewValid;
 	bool pausePreviewCaptured;
 	bool pausePreviewCGB;
+	int pausePreviewSlot; // -1 for a fresh gameplay capture, otherwise 0-2
 	char pausePreviewRom[64];
 
 	// overall application
