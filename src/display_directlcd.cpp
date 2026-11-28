@@ -19,10 +19,13 @@
 
 unsigned int framecounter = 0;
 
-// Rolling FPS measurement, updated twice per second.
+// Rolling FPS measurement, sampled every 30 emulated frames.
 static unsigned int fpsClockTotal = 0;
 static unsigned int fpsFrameTotal = 0;
 static int displayedFps = 0;
+static int lastOverlayFrameSkip = 999;
+static int lastOverlayFps = -1;
+static char performanceDisplayText[24] = { 0 };
 
 static int frameSkip = 0;
 static bool skippingFrame = false;			// whether the current frame is being skipped, determined by frameSkip value
@@ -418,8 +421,9 @@ void drawFramebufferMain(void) {
 	}
 #endif
 
-	// Measure actual emulated frame rate using the same TMU clock as speed control.
-	if (tmu1Clocks) {
+	// Measure FPS only when a performance display is requested.
+	// Sampling every 30 frames avoids per-frame clock-frequency calculations.
+	if (emulator.settings.performanceDisplayMode && tmu1Clocks) {
 		fpsClockTotal += tmu1Clocks;
 		fpsFrameTotal++;
 		if (fpsFrameTotal >= 30) {
@@ -428,6 +432,9 @@ void drawFramebufferMain(void) {
 			fpsClockTotal = 0;
 			fpsFrameTotal = 0;
 		}
+	} else if (!emulator.settings.performanceDisplayMode) {
+		fpsClockTotal = 0;
+		fpsFrameTotal = 0;
 	}
 
 	// determine frame skip
@@ -453,18 +460,26 @@ void drawFramebufferMain(void) {
 		return;
 	}
 
-	// Optional FPS overlay. It is drawn only when enabled to keep the default
-	// render path free of text drawing overhead.
-	if (emulator.settings.fpsCounter) {
-		char fpsText[24];
-		if (frameSkip < 0) {
-			sprintf(fpsText, "%dFPS  FS:AUTO", displayedFps);
-		} else {
-			sprintf(fpsText, "%dFPS  FS:%d", displayedFps, frameSkip);
+	// Optional performance display. The compact FPS string is rebuilt only
+	// when its sampled value or frame-skip mode changes; drawing is required
+	// on each presented frame because the game framebuffer is refreshed.
+	unsigned char displayMode = emulator.settings.performanceDisplayMode;
+	if (displayMode) {
+		int overlayFrameSkip = (displayMode == 2) ? frameSkip : 999;
+		if (displayedFps != lastOverlayFps || overlayFrameSkip != lastOverlayFrameSkip) {
+			if (displayMode == 1) {
+				sprintf(performanceDisplayText, "%d FPS", displayedFps);
+			} else if (frameSkip < 0) {
+				sprintf(performanceDisplayText, "%d FPS  FS:AUTO", displayedFps);
+			} else {
+				sprintf(performanceDisplayText, "%d FPS  FS:%d", displayedFps, frameSkip);
+			}
+			lastOverlayFps = displayedFps;
+			lastOverlayFrameSkip = overlayFrameSkip;
 		}
 		int fpsX = 2;
 		int fpsY = 2;
-		PrintMini(&fpsX, &fpsY, fpsText, 0, 0xffffffff, 0, 0, COLOR_LIGHTGREEN, COLOR_BLACK, 1, 0);
+		PrintMini(&fpsX, &fpsY, performanceDisplayText, 0, 0xffffffff, 0, 0, COLOR_LIGHTGREEN, COLOR_BLACK, 1, 0);
 	}
 
 	// Present through the calculator OS instead of writing directly to the
