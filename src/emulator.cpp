@@ -1,5 +1,6 @@
 
 #include <stddef.h>
+#include "platform.h"
 #include "emulator.h"
 #include "memory.h"
 #include "cgb.h"
@@ -12,6 +13,34 @@
 
 emulator_type emulator;
 
+unsigned char getUIAccentCount() {
+	return 4;
+}
+
+unsigned short getUIAccentColor() {
+	switch (emulator.settings.uiAccent) {
+		case 1: return COLOR_LIGHTCYAN;
+		case 2: return COLOR_YELLOW;
+		case 3: return COLOR_ORANGE;
+		default: return COLOR_LIGHTGREEN;
+	}
+}
+
+unsigned short getUISelectionColor() {
+	switch (emulator.settings.uiAccent) {
+		case 1: return COLOR_DARKCYAN;
+		case 2: return COLOR_BROWN;
+		case 3: return COLOR_DARKRED;
+		default: return COLOR_DARKGREEN;
+	}
+}
+
+const char* getUIAccentName() {
+	static const char* names[] = { "MINT", "CYAN", "GOLD", "AMBER" };
+	unsigned char accent = emulator.settings.uiAccent;
+	return names[accent < getUIAccentCount() ? accent : 0];
+}
+
 // Main emulator functionality
 void emulator_type::startUp() {
 	curScreen = 0;
@@ -20,6 +49,7 @@ void emulator_type::startUp() {
 	if (!loadSettings()) {
 		defaultSettings();
 	}
+	if (settings.uiAccent >= getUIAccentCount()) settings.uiAccent = 0;
 
 	// set up each menu screen
 	memset(screens, 0, sizeof(screens));
@@ -213,7 +243,8 @@ void emulator_type::defaultSettings() {
 	settings.sortMode = 0;
 	settings.saveSlot = 0;
 	settings.libraryView = 0;
-	memset(settings.reserved, 0, sizeof(settings.reserved));
+	settings.uiAccent = 0;
+	settings.reserved = 0;
 	settings.playtimeCount = 0;
 	memset(settings.playtimeReserved, 0, sizeof(settings.playtimeReserved));
 	memset(settings.playtimeRoms, 0, sizeof(settings.playtimeRoms));
