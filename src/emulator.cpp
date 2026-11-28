@@ -430,7 +430,7 @@ bool emulator_type::loadSettings() {
 
 			// v1.3.0 development builds before per-game profiles.
 			if (readSettings.version == 12 && len == v12Size) {
-memcpy(&emulator.settings, &readSettings, v12Size);
+				memcpy(&emulator.settings, &readSettings, v12Size);
 				emulator.settings.uiTheme = 0;
 				emulator.settings.performanceDisplayMode = readSettings.performanceDisplayMode ? 2 : 0;
 				emulator.settings.profileCount = 0;
@@ -443,7 +443,7 @@ memcpy(&emulator.settings, &readSettings, v12Size);
 
 			// v1.3.0 development builds before playtime tracking.
 			if (readSettings.version == 11 && len == v11Size) {
-memcpy(&emulator.settings, &readSettings, v11Size);
+				memcpy(&emulator.settings, &readSettings, v11Size);
 				emulator.settings.uiTheme = 0;
 				emulator.settings.performanceDisplayMode = readSettings.performanceDisplayMode ? 2 : 0;
 				emulator.settings.playtimeCount = 0;
@@ -457,6 +457,7 @@ memcpy(&emulator.settings, &readSettings, v11Size);
 			// Preserve v1.2.0 settings while introducing the persistent library view.
 			if (readSettings.version == 10 && len == v11Size) {
 				memcpy(&emulator.settings, &readSettings, v11Size);
+				emulator.settings.uiTheme = 0;
 				emulator.settings.performanceDisplayMode = readSettings.performanceDisplayMode ? 2 : 0;
 				emulator.settings.libraryView = 0;
 				emulator.settings.playtimeCount = 0;
@@ -469,7 +470,7 @@ memcpy(&emulator.settings, &readSettings, v11Size);
 
 			// Preserve v1.2.0 development settings from before selectable save slots.
 			if (readSettings.version == 9 && len == v9Size) {
-memcpy(&emulator.settings, &readSettings, v9Size);
+				memcpy(&emulator.settings, &readSettings, v9Size);
 				emulator.settings.uiTheme = 0;
 				emulator.settings.performanceDisplayMode = readSettings.performanceDisplayMode ? 2 : 0;
 				emulator.settings.saveSlot = 0;
@@ -484,7 +485,7 @@ memcpy(&emulator.settings, &readSettings, v9Size);
 
 			// Preserve v1.1.0 settings and favourites.
 			if (readSettings.version == 8 && len == v8Size) {
-memcpy(&emulator.settings, &readSettings, v8Size);
+				memcpy(&emulator.settings, &readSettings, v8Size);
 				emulator.settings.uiTheme = 0;
 				emulator.settings.performanceDisplayMode = readSettings.performanceDisplayMode ? 2 : 0;
 				emulator.settings.recentCount = 0;
