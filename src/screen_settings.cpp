@@ -19,7 +19,7 @@ static const char* categoryNames[CATEGORY_COUNT] = {
 
 struct option_type {
 	const char* name;
-	int type; // 0 = toggle, 1 = keys, 2 = frameskip, 3 = color, 4 = scale mode
+	int type; // 0 = toggle, 1 = keys, 2 = frameskip, 3 = color, 4 = scale, 9 = UI accent
 	int category;
 	void* addr;
 	bool disabled;
@@ -42,6 +42,7 @@ static option_type options[] = {
 	{ "Save Game Profile", 6, CATEGORY_SYSTEM, NULL, false, false },
 	{ "Apply Game Profile", 7, CATEGORY_SYSTEM, NULL, false, false },
 	{ "Save State Manager", 8, CATEGORY_SYSTEM, NULL, false, false },
+	{ "Accent Colour", 9, CATEGORY_SYSTEM, &emulator.settings.uiAccent, false, false },
 };
 
 static inline int NumOptions() {
@@ -123,10 +124,10 @@ void screen_settings::drawOptions() {
 	Bdisp_AreaClr(&header, 1, COLOR_BLACK);
 	display_fill accent;
 	accent.x1 = 0; accent.x2 = 383; accent.y1 = 38; accent.y2 = 41; accent.mode = 1;
-	Bdisp_AreaClr(&accent, 1, COLOR_LIGHTGREEN);
+	Bdisp_AreaClr(&accent, 1, getUIAccentColor());
 	Print(12, 4, "PRIZMGBC", true, COLOR_WHITE);
-	Print(12, 22, "SETTINGS", false, COLOR_LIGHTGREEN);
-	Print(310, 13, "v1.4.0", false, COLOR_LIGHTGREEN);
+	Print(12, 22, "SETTINGS", false, getUIAccentColor());
+	Print(310, 13, "v1.4.0", false, getUIAccentColor());
 
 	const int tabX[CATEGORY_COUNT] = { 4, 80, 156, 232, 308 };
 	const int tabW[CATEGORY_COUNT] = { 72, 72, 72, 72, 72 };
@@ -135,8 +136,8 @@ void screen_settings::drawOptions() {
 			display_fill tab;
 			tab.x1 = tabX[i]; tab.x2 = tabX[i] + tabW[i];
 			tab.y1 = 48; tab.y2 = 68; tab.mode = 1;
-			Bdisp_AreaClr(&tab, 1, COLOR_DARKGREEN);
-			Print(tabX[i] + (tabW[i] - PrintWidth(categoryNames[i])) / 2, 53, categoryNames[i], true, COLOR_LIGHTGREEN);
+			Bdisp_AreaClr(&tab, 1, getUISelectionColor());
+			Print(tabX[i] + (tabW[i] - PrintWidth(categoryNames[i])) / 2, 53, categoryNames[i], true, getUIAccentColor());
 		} else {
 			Print(tabX[i] + (tabW[i] - PrintWidth(categoryNames[i])) / 2, 53, categoryNames[i], false, COLOR_SILVER);
 		}
@@ -145,14 +146,14 @@ void screen_settings::drawOptions() {
 	display_fill panel;
 	panel.x1 = 7; panel.x2 = 376; panel.y1 = 76; panel.y2 = 186; panel.mode = 1;
 	Bdisp_AreaClr(&panel, 1, COLOR_DARKGRAY);
-	Print(17, 81, categoryNames[curCategory], false, COLOR_LIGHTGREEN);
+	Print(17, 81, categoryNames[curCategory], false, getUIAccentColor());
 
 	int count = categoryOptionCount(curCategory);
 	for (int row = 0; row < count; row++) {
 		int index = categoryOptionIndex(curCategory, row);
 		if (index < 0) continue;
 		// Keep the five-row System category comfortably inside the grey panel.
-		int rowSpacing = curCategory == CATEGORY_SYSTEM ? 15 : 17;
+		int rowSpacing = curCategory == CATEGORY_SYSTEM ? 14 : 17;
 		int y = 99 + row * rowSpacing;
 		bool selected = row == curOption;
 
@@ -164,7 +165,7 @@ void screen_settings::drawOptions() {
 			display_fill marker;
 			marker.x1 = 11; marker.x2 = 14;
 			marker.y1 = y - 3; marker.y2 = y + 13; marker.mode = 1;
-			Bdisp_AreaClr(&marker, 1, COLOR_LIGHTGREEN);
+			Bdisp_AreaClr(&marker, 1, getUIAccentColor());
 		}
 
 		Print(21, y, options[index].name, selected,
@@ -175,18 +176,18 @@ void screen_settings::drawOptions() {
 			const char* toggleText = (index == 0 && options[index].disabled)
 				? "CG20 ONLY" : (isOn ? "ON" : "OFF");
 			Print(294, y, toggleText, selected,
-				options[index].disabled ? COLOR_SILVER : (isOn ? COLOR_LIGHTGREEN : COLOR_SILVER));
+				options[index].disabled ? COLOR_SILVER : (isOn ? getUIAccentColor() : COLOR_SILVER));
 		} else if (options[index].type == 1) {
 			char bindText[16];
 			sprintf(bindText, "%d BOUND", emu_button::MAX);
-			Print(286, y, bindText, selected, COLOR_LIGHTGREEN);
+			Print(286, y, bindText, selected, getUIAccentColor());
 		} else if (options[index].type == 2) {
 			char skip = *((char*)options[index].addr);
-			if (skip == -1) Print(315, y, "AUTO", selected, COLOR_LIGHTGREEN);
+			if (skip == -1) Print(315, y, "AUTO", selected, getUIAccentColor());
 			else {
 				char buffer[8];
 				sprintf(buffer, "%d", skip);
-				Print(315, y, buffer, selected, COLOR_LIGHTGREEN);
+				Print(315, y, buffer, selected, getUIAccentColor());
 			}
 		} else if (options[index].type == 3) {
 			colorpalette_type pal;
@@ -200,20 +201,25 @@ void screen_settings::drawOptions() {
 		} else if (options[index].type == 4) {
 			unsigned char opt = *((unsigned char*)options[index].addr);
 			const char* modes[] = { "1X", "FIT 1.5X", "2X CROP" };
-			Print(286, y, modes[opt < emu_scale::MAX ? opt : 0], selected, COLOR_LIGHTGREEN);
+			Print(286, y, modes[opt < emu_scale::MAX ? opt : 0], selected, getUIAccentColor());
 		} else if (options[index].type == 5) {
 			unsigned char slot = *((unsigned char*)options[index].addr);
 			char slotText[12];
 			sprintf(slotText, "SLOT %d", (slot < 3 ? slot : 0) + 1);
-			Print(300, y, slotText, selected, COLOR_LIGHTGREEN);
+			Print(300, y, slotText, selected, getUIAccentColor());
 		}
 		else if (options[index].type == 6) {
-			Print(300, y, "SAVE", selected, COLOR_LIGHTGREEN);
+			Print(300, y, "SAVE", selected, getUIAccentColor());
 		} else if (options[index].type == 7) {
 			Print(270, y, emulator.hasGameProfile(emulator.settings.selectedRom) ? "AVAILABLE" : "NONE",
-				selected, options[index].disabled ? COLOR_SILVER : COLOR_LIGHTGREEN);
+				selected, options[index].disabled ? COLOR_SILVER : getUIAccentColor());
 		} else if (options[index].type == 8) {
-			Print(300, y, "OPEN", selected, COLOR_LIGHTGREEN);
+			Print(300, y, "OPEN", selected, getUIAccentColor());
+		} else if (options[index].type == 9) {
+			Print(285, y, getUIAccentName(), selected, getUIAccentColor());
+			display_fill swatch;
+			swatch.x1 = 350; swatch.x2 = 366; swatch.y1 = y - 1; swatch.y2 = y + 11; swatch.mode = 1;
+			Bdisp_AreaClr(&swatch, 1, getUIAccentColor());
 		}
 	}
 
@@ -221,7 +227,7 @@ void screen_settings::drawOptions() {
 	footer.x1 = 0; footer.x2 = 383; footer.y1 = 192; footer.y2 = 215; footer.mode = 1;
 	Bdisp_AreaClr(&footer, 1, COLOR_BLACK);
 	Print(9, 198, "LEFT/RIGHT: CATEGORY", false, COLOR_SILVER);
-	Print(250, 198, "UP/DOWN: OPTION", false, COLOR_LIGHTGREEN);
+	Print(250, 198, "UP/DOWN: OPTION", false, getUIAccentColor());
 	DrawFrame(0);
 }
 
@@ -272,10 +278,10 @@ void screen_settings::drawCurrentKeyMap(int selected) {
 	Bdisp_AreaClr(&header, 1, COLOR_BLACK);
 	display_fill accent;
 	accent.x1 = 0; accent.x2 = 383; accent.y1 = 42; accent.y2 = 45; accent.mode = 1;
-	Bdisp_AreaClr(&accent, 1, COLOR_LIGHTGREEN);
+	Bdisp_AreaClr(&accent, 1, getUIAccentColor());
 	Print(12, 5, "PRIZMGBC", true, COLOR_WHITE);
-	Print(12, 24, "CONTROLS / KEY MAPPING", false, COLOR_LIGHTGREEN);
-	Print(300, 15, "v1.4.0", false, COLOR_LIGHTGREEN);
+	Print(12, 24, "CONTROLS / KEY MAPPING", false, getUIAccentColor());
+	Print(300, 15, "v1.4.0", false, getUIAccentColor());
 
 	for (int i = 0; i < emu_button::MAX; i++) {
 		int column = i / 5;
@@ -286,20 +292,20 @@ void screen_settings::drawCurrentKeyMap(int selected) {
 			display_fill highlight;
 			highlight.x1 = x - 4; highlight.x2 = x + 175;
 			highlight.y1 = y - 3; highlight.y2 = y + 16; highlight.mode = 1;
-			Bdisp_AreaClr(&highlight, 1, COLOR_DARKGREEN);
+			Bdisp_AreaClr(&highlight, 1, getUISelectionColor());
 		}
 		Print(x, y, keyName[i], i == selected, COLOR_WHITE);
 		const char* keyLabel = getMappedKeyLabel(emulator.settings.keyMap[i]);
 		char keyText[20];
 		if (keyLabel) strcpy(keyText, keyLabel);
 		else sprintf(keyText, "KEY %02u", emulator.settings.keyMap[i]);
-		Print(x + 112, y, keyText, true, COLOR_LIGHTGREEN);
+		Print(x + 112, y, keyText, true, getUIAccentColor());
 	}
 	display_fill footer;
 	footer.x1 = 0; footer.x2 = 383; footer.y1 = 192; footer.y2 = 215; footer.mode = 1;
 	Bdisp_AreaClr(&footer, 1, COLOR_BLACK);
 	Print(8, 198, "UP/DN SELECT", false, COLOR_SILVER);
-	Print(130, 198, "EXE CHANGE", false, COLOR_LIGHTGREEN);
+	Print(130, 198, "EXE CHANGE", false, getUIAccentColor());
 	Print(237, 198, "F1 RESET", false, COLOR_YELLOW);
 	Print(320, 198, "MENU BACK", false, COLOR_SILVER);
 	DrawFrame(0);
@@ -428,6 +434,11 @@ void screen_settings::handleSelect() {
 		case 8:
 			emulator.tryScreenChange(4);
 			return;
+		case 9: {
+			unsigned char* accent = (unsigned char*)options[index].addr;
+			*accent = ((*accent) + 1) % getUIAccentCount();
+			break;
+		}
 	}
 
 	ResolveBG(bg_menu);
