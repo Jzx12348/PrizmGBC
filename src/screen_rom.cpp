@@ -562,7 +562,15 @@ void screen_rom::select() {
 		mbc.romFile = 0;
 	}
 
-	discoverFiles();
+	// Keep the ROM directory snapshot in memory while navigating between the
+	// library and gameplay. Re-scanning three file patterns on every MENU exit
+	// made returning to the library unnecessarily slow.
+	if (!files) {
+		discoverFiles();
+	} else {
+		sortFiles();
+		rebuildVisibleFiles();
+	}
 
 	ResolveBG(bg_menu);
 	DrawPausePreview();
@@ -596,8 +604,8 @@ void screen_rom::deselect() {
 		}
 	}
 
-	delete[] files;
-	files = NULL;
+	// Keep the discovered file list allocated for the next screen visit.
+	// It is refreshed on first entry and reused across game launches.
 
 	emulator.saveSettings();
 
