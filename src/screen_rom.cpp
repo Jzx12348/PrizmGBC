@@ -513,7 +513,7 @@ void screen_rom::drawFiles() {
 		printFitted(270, 159, playedText, 96, true, COLOR_WHITE);
 
 		const char* status = findFavorite(filename) >= 0 ? "FAVOURITE" :
-			(findRecent(filename) >= 0 ? "RECENTLY PLAYED" : "NOT PLAYED");
+			(findRecent(filename) >= 0 ? "RECENT" : "NOT PLAYED");
 		printFitted(270, 174, status, 96, false,
 			findFavorite(filename) >= 0 ? COLOR_YELLOW : COLOR_SILVER);
 	}
