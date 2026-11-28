@@ -12,6 +12,8 @@ All notable user-facing changes to PrizmGBC are documented here. New development
 - Improved control remapping: assigning an already-used physical key swaps the previous binding, preventing accidental duplicate controls. Existing per-game profiles retain custom key maps.
 - Added a selectable Performance Display setting with Off, compact FPS-only and full FPS + frame-skip overlay modes. FPS sampling runs only when a display mode is enabled, samples every 30 frames and avoids rebuilding the overlay string unless the displayed values change. Existing v1.4.0 FPS-counter preferences migrate to the full overlay; per-game profiles retain their display mode.
 - Reworked the main library's selected-game side panel so long filenames, format names and playtime/status values fit the calculator's narrow right column. Added width-aware truncation across list, grid, filter labels and the game information screen.
+- Refined the Settings screen with clearer category tabs, a structured options panel, improved row spacing and a more readable seven-option System category.
+- Reduced the delay after MENU exits gameplay by retaining the discovered ROM list across screen changes instead of rescanning `.gbz`, `.gbc` and `.gb` files on every return. Quick Resume also skips a redundant gameplay-screen redraw immediately before the library is displayed.
 - Optimised library list redraws to process only visible rows, avoiding work for off-screen entries.
 - Fixed F5 Notes paging offsets when moving between 2 KB windows. The previous code could reset an offset and then make it negative, allowing later scrolling to access memory before the notes buffer.
 - Corrected F5 Notes filename conversion length and added regression coverage for games without a matching `.txt` file.
