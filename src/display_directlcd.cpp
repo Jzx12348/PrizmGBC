@@ -307,6 +307,22 @@ void resolveScanline_HI_150(void) {
 	}
 }
 
+// Keep a compact 80x72 copy of the most recently rendered game frame.
+// This makes manual F3 saves produce a matching thumbnail even when the user
+// saves during gameplay rather than opening the Save State Manager first.
+static inline void captureSavePreviewLine() {
+	if (cpu.memory.LY_lcdline & 1) return;
+
+	unsigned char* previewLine = &emulator.pausePreview[80 * cpu.memory.LY_lcdline / 2];
+	if (cgb.isCGB) {
+		for (int i = 8; i < 168; i += 2) *(previewLine++) = lineBuffer[i] >> 2;
+	} else {
+		for (int i = 8; i < 168; i += 2) {
+			*(previewLine++) = (lineBuffer[i + 1] << 2) | (lineBuffer[i] >> 2);
+		}
+	}
+}
+
 void scanlineDMG(void) {
 	if (skippingFrame)
 		return;
@@ -314,6 +330,7 @@ void scanlineDMG(void) {
 	TIME_SCOPE();
 
 	RenderDMGScanline();
+	captureSavePreviewLine();
 	resolveRenderedLine();
 }
 
@@ -329,6 +346,7 @@ void scanlineCGB() {
 		cgbResolvePalette();
 	}
 
+	captureSavePreviewLine();
 	resolveRenderedLine();
 }
 
@@ -481,6 +499,17 @@ void drawFramebufferMain(void) {
 		int fpsY = 2;
 		PrintMini(&fpsX, &fpsY, performanceDisplayText, 0, 0xffffffff, 0, 0, COLOR_LIGHTGREEN, COLOR_BLACK, 1, 0);
 	}
+
+	// The scanline callbacks have now rendered a complete frame. Snapshot the
+	// palette and ROM identity so an in-game F3 save can persist a matching
+	// preview without requiring a MENU exit first.
+	emulator.pausePreviewValid = true;
+	emulator.pausePreviewCaptured = true;
+	emulator.pausePreviewCGB = cgb.isCGB;
+	emulator.pausePreviewSlot = -1;
+	for (int i = 0; i < 64; i++) emulator.pausePreviewPalette[i] = (unsigned short)(ppuPalette[i] & 0xFFFF);
+	strncpy(emulator.pausePreviewRom, emulator.settings.selectedRom, sizeof(emulator.pausePreviewRom) - 1);
+	emulator.pausePreviewRom[sizeof(emulator.pausePreviewRom) - 1] = 0;
 
 	// Present through the calculator OS instead of writing directly to the
 	// legacy LCD GRAM port. This supports the 2025 fx-CG50 display revision.
