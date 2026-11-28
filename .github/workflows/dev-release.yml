@@ -77,21 +77,16 @@ jobs:
             - **Library expansion:** Adds six filters and seven sort modes, including unplayed games, Game Boy Color, compressed ROMs and reverse alphabetical order.
             - **Control remapping:** Duplicate physical key assignments are swapped automatically; per-game profiles retain custom key maps.
             - **Performance overlay:** Shows live FPS and the current frame-skip mode.
-            - **Library filters:** Persistent All, Favourites and Recently Played filters in Settings → System.
             - **Interface personalisation:** Four selectable accent colours: Mint, Cyan, Gold and Amber.
             - **Library performance:** List rendering now processes only visible rows, reducing unnecessary off-screen work.
             - **F5 Notes and library stability:** Includes notes paging and path fixes plus ROM search-handle cleanup. The previously reported F5 / launcher regression appears resolved in physical-calculator testing and remains in the regression checklist.
 
             ## v1.4.0 development roadmap
 
-            - **Additional themes:** The four current accent colours are implemented; broader interface themes and further personalisation remain planned.
-            - **Game controls:** Expand configurable game controls and per-game control options.
+            - **Additional themes:** Explore full interface palettes beyond the four implemented accent colours.
             - **Save-state previews:** Still under technical evaluation. Current pause previews are captured during the exit-to-menu rendering path, not when a save-state hotkey is pressed, so persistent per-slot previews need a separate capture and storage design.
-            - **Library organisation:** Add more sorting and filtering choices beyond the current All, Favourites and Recently Played filters.
-            - **Performance statistics:** Expand the in-game performance information and diagnostics.
-            - **Game information:** Rework the game information tab to make ROM details and per-game information clearer and more useful.
 
-            These are development targets, not claims that the features are already present in this build. Save-state previews in particular depend on what is practical on fx-CG50 hardware.
+            The remaining roadmap items are exploratory targets, not claims that they are already present. Save-state previews in particular depend on what is practical on fx-CG50 hardware.
 
             ## Testing notes
 
