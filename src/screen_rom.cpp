@@ -206,7 +206,7 @@ void screen_rom::drawGameDetails() {
 	Bdisp_AreaClr(&accent, 1, COLOR_LIGHTGREEN);
 	Print(12, 5, "PRIZMGBC", true, COLOR_WHITE);
 	Print(12, 24, "GAME INFORMATION", false, COLOR_LIGHTGREEN);
-	Print(300, 5, "v1.3.1", false, COLOR_LIGHTGREEN);
+	Print(300, 5, "v1.4.0", false, COLOR_LIGHTGREEN);
 
 	display_fill leftPanel;
 	leftPanel.x1 = 8; leftPanel.x2 = 187; leftPanel.y1 = 53; leftPanel.y2 = 185; leftPanel.mode = 1;
@@ -289,7 +289,7 @@ void screen_rom::drawFiles() {
 	Print(12, 24, "GAME LIBRARY", false, COLOR_LIGHTGREEN);
 	char countText[24];
 	sprintf(countText, "%d GAMES", numFiles);
-	Print(286, 5, "v1.3.1", false, COLOR_LIGHTGREEN);
+	Print(286, 5, "v1.4.0", false, COLOR_LIGHTGREEN);
 	Print(300, 24, countText, false, COLOR_SILVER);
 
 	// Main library and game information panels.
