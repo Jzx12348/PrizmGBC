@@ -32,6 +32,10 @@ Do not treat an Actions build as a stable release. The official stable add-in is
 
 - [ ] Add-in appears in the calculator menu and launches.
 - [ ] Game library opens and navigation works.
+- [ ] Test long ROM filenames in list and grid views; verify text truncates with an ellipsis and never overlaps the R/favourite markers or right-side panel.
+- [ ] Test the longest sort and filter labels, especially MOST PLAYED and GAME BOY COLOR; verify the labels remain separated.
+- [ ] Check the selected-game side panel with long filenames, Game Boy Color and compressed games, short and long playtimes, favourites and unplayed titles. No text should cross the panel edge or collide with another row.
+- [ ] Open Game Information for long filenames and mapper names; verify all metadata stays within its cards.
 - [ ] Cycle through all seven sort modes with LEFT/RIGHT in list view; verify order and selected-game retention.
 - [ ] Test all six library filters, including empty results, and confirm returning to All restores the full library.
 - [ ] Assign a physical key already used by another action; verify the two mappings swap and both actions still work.
