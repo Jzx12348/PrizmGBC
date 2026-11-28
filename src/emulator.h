@@ -53,7 +53,7 @@ struct emulator_settings {
 	unsigned char saveSlot; // 0 = slot 1, 1 = slot 2, 2 = slot 3
 	unsigned char libraryView; // 0 = list, 1 = grid
 	unsigned char uiAccent; // 0 = mint, 1 = cyan, 2 = gold, 3 = amber
-	unsigned char reserved;
+	unsigned char libraryFilter; // 0 = all, 1 = favourites, 2 = recently played
 	unsigned char playtimeCount;
 	unsigned char playtimeReserved[3];
 	char playtimeRoms[16][32];
