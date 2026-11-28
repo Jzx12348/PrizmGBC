@@ -126,11 +126,11 @@ void screen_settings::drawOptions() {
 
 	display_fill header;
 	header.x1 = 0; header.x2 = 383; header.y1 = 0; header.y2 = 39; header.mode = 1;
-	Bdisp_AreaClr(&header, 1, COLOR_BLACK);
+	Bdisp_AreaClr(&header, 1, getUIHeaderColor());
 	display_fill accent;
 	accent.x1 = 0; accent.x2 = 383; accent.y1 = 38; accent.y2 = 41; accent.mode = 1;
 	Bdisp_AreaClr(&accent, 1, getUIAccentColor());
-	Print(12, 4, "PRIZMGBC", true, COLOR_WHITE);
+	Print(12, 4, "PRIZMGBC", true, getUITextColor());
 	Print(12, 22, "SETTINGS", false, getUIAccentColor());
 	Print(310, 13, "v1.4.0", false, getUIAccentColor());
 
@@ -144,21 +144,21 @@ void screen_settings::drawOptions() {
 			Bdisp_AreaClr(&tab, 1, getUISelectionColor());
 			Print(tabX[i] + (tabW[i] - PrintWidth(categoryNames[i])) / 2, 53, categoryNames[i], true, getUIAccentColor());
 		} else {
-			Print(tabX[i] + (tabW[i] - PrintWidth(categoryNames[i])) / 2, 53, categoryNames[i], false, COLOR_SILVER);
+			Print(tabX[i] + (tabW[i] - PrintWidth(categoryNames[i])) / 2, 53, categoryNames[i], false, getUISecondaryTextColor());
 		}
 	}
 
 	display_fill panel;
 	panel.x1 = 7; panel.x2 = 376; panel.y1 = 76; panel.y2 = 189; panel.mode = 1;
-	Bdisp_AreaClr(&panel, 1, COLOR_DARKGRAY);
+	Bdisp_AreaClr(&panel, 1, getUIPanelColor());
 	Print(17, 81, categoryNames[curCategory], true, getUIAccentColor());
 	char optionCountText[20];
 	int count = categoryOptionCount(curCategory);
 	sprintf(optionCountText, "%d OPTIONS", count);
-	Print(345 - PrintWidth(optionCountText), 82, optionCountText, false, COLOR_SILVER);
+	Print(345 - PrintWidth(optionCountText), 82, optionCountText, false, getUISecondaryTextColor());
 	display_fill panelRule;
 	panelRule.x1 = 16; panelRule.x2 = 367; panelRule.y1 = 92; panelRule.y2 = 93; panelRule.mode = 1;
-	Bdisp_AreaClr(&panelRule, 1, COLOR_SILVER);
+	Bdisp_AreaClr(&panelRule, 1, getUIBorderColor());
 
 	for (int row = 0; row < count; row++) {
 		int index = categoryOptionIndex(curCategory, row);
@@ -173,7 +173,7 @@ void screen_settings::drawOptions() {
 			display_fill highlight;
 			highlight.x1 = 11; highlight.x2 = 372;
 			highlight.y1 = y - 2; highlight.y2 = y + 11; highlight.mode = 1;
-			Bdisp_AreaClr(&highlight, 1, COLOR_BLACK);
+			Bdisp_AreaClr(&highlight, 1, getUISelectionColor());
 			display_fill marker;
 			marker.x1 = 11; marker.x2 = 14;
 			marker.y1 = y - 2; marker.y2 = y + 11; marker.mode = 1;
@@ -181,14 +181,14 @@ void screen_settings::drawOptions() {
 		}
 
 		Print(21, y, options[index].name, selected,
-			options[index].disabled ? COLOR_SILVER : COLOR_WHITE);
+			options[index].disabled ? getUISecondaryTextColor() : getUITextColor());
 
 		if (options[index].type == 0) {
 			unsigned char isOn = *((unsigned char*)options[index].addr);
 			const char* toggleText = (index == 0 && options[index].disabled)
 				? "CG20 ONLY" : (isOn ? "ON" : "OFF");
 			Print(294, y, toggleText, selected,
-				options[index].disabled ? COLOR_SILVER : (isOn ? getUIAccentColor() : COLOR_SILVER));
+				options[index].disabled ? getUISecondaryTextColor() : (isOn ? getUIAccentColor() : getUISecondaryTextColor()));
 		} else if (options[index].type == 1) {
 			char bindText[16];
 			sprintf(bindText, "%d BOUND", emu_button::MAX);
@@ -224,7 +224,7 @@ void screen_settings::drawOptions() {
 			Print(300, y, "SAVE", selected, getUIAccentColor());
 		} else if (options[index].type == 7) {
 			Print(270, y, emulator.hasGameProfile(emulator.settings.selectedRom) ? "AVAILABLE" : "NONE",
-				selected, options[index].disabled ? COLOR_SILVER : getUIAccentColor());
+				selected, options[index].disabled ? getUISecondaryTextColor() : getUIAccentColor());
 		} else if (options[index].type == 8) {
 			Print(300, y, "OPEN", selected, getUIAccentColor());
 		} else if (options[index].type == 9) {
@@ -248,10 +248,10 @@ void screen_settings::drawOptions() {
 
 	display_fill footer;
 	footer.x1 = 0; footer.x2 = 383; footer.y1 = 192; footer.y2 = 215; footer.mode = 1;
-	Bdisp_AreaClr(&footer, 1, COLOR_BLACK);
-	Print(9, 198, "LEFT/RIGHT: TAB", false, COLOR_SILVER);
+	Bdisp_AreaClr(&footer, 1, getUIHeaderColor());
+	Print(9, 198, "LEFT/RIGHT: TAB", false, getUISecondaryTextColor());
 	Print(143, 198, "UP/DOWN: OPTION", false, getUIAccentColor());
-	Print(286, 198, "EXE: CHANGE", false, COLOR_SILVER);
+	Print(286, 198, "EXE: CHANGE", false, getUISecondaryTextColor());
 	DrawFrame(0);
 }
 
@@ -299,16 +299,16 @@ void screen_settings::drawCurrentKeyMap(int selected) {
 	EnableStatusArea(3);
 	display_fill header;
 	header.x1 = 0; header.x2 = 383; header.y1 = 0; header.y2 = 43; header.mode = 1;
-	Bdisp_AreaClr(&header, 1, COLOR_BLACK);
+	Bdisp_AreaClr(&header, 1, getUIHeaderColor());
 	display_fill accent;
 	accent.x1 = 0; accent.x2 = 383; accent.y1 = 42; accent.y2 = 45; accent.mode = 1;
 	Bdisp_AreaClr(&accent, 1, getUIAccentColor());
-	Print(12, 5, "PRIZMGBC", true, COLOR_WHITE);
+	Print(12, 5, "PRIZMGBC", true, getUITextColor());
 	Print(12, 24, "CONTROLS / KEY MAPPING", false, getUIAccentColor());
 	Print(300, 15, "v1.4.0", false, getUIAccentColor());
 	Print(14, 177, emulator.settings.selectedRom[0] ?
 		(emulator.hasGameProfile(emulator.settings.selectedRom) ? "GAME PROFILE SAVED" : "NO GAME PROFILE SAVED") :
-		"GLOBAL CONTROL MAPPING", false, COLOR_SILVER);
+		"GLOBAL CONTROL MAPPING", false, getUISecondaryTextColor());
 
 	for (int i = 0; i < emu_button::MAX; i++) {
 		int column = i / 5;
@@ -321,7 +321,7 @@ void screen_settings::drawCurrentKeyMap(int selected) {
 			highlight.y1 = y - 3; highlight.y2 = y + 16; highlight.mode = 1;
 			Bdisp_AreaClr(&highlight, 1, getUISelectionColor());
 		}
-		Print(x, y, keyName[i], i == selected, COLOR_WHITE);
+		Print(x, y, keyName[i], i == selected, getUITextColor());
 		const char* keyLabel = getMappedKeyLabel(emulator.settings.keyMap[i]);
 		char keyText[20];
 		if (keyLabel) strcpy(keyText, keyLabel);
@@ -330,11 +330,11 @@ void screen_settings::drawCurrentKeyMap(int selected) {
 	}
 	display_fill footer;
 	footer.x1 = 0; footer.x2 = 383; footer.y1 = 192; footer.y2 = 215; footer.mode = 1;
-	Bdisp_AreaClr(&footer, 1, COLOR_BLACK);
-	Print(8, 198, "UP/DN SELECT", false, COLOR_SILVER);
+	Bdisp_AreaClr(&footer, 1, getUIHeaderColor());
+	Print(8, 198, "UP/DN SELECT", false, getUISecondaryTextColor());
 	Print(130, 198, "EXE CHANGE", false, getUIAccentColor());
-	Print(237, 198, "F1 RESET", false, COLOR_YELLOW);
-	Print(320, 198, "MENU BACK", false, COLOR_SILVER);
+	Print(237, 198, "F1 RESET", false, getUIWarningColor());
+	Print(320, 198, "MENU BACK", false, getUISecondaryTextColor());
 	DrawFrame(0);
 }
 
@@ -361,10 +361,10 @@ void screen_settings::editKeys() {
 			getCurrentKey(false);
 			display_fill prompt;
 			prompt.x1 = 55; prompt.x2 = 328; prompt.y1 = 82; prompt.y2 = 137; prompt.mode = 1;
-			Bdisp_AreaClr(&prompt, 1, COLOR_WHITE);
+			Bdisp_AreaClr(&prompt, 1, getUIPanelColor());
 			const char* promptText = "PRESS A NEW KEY";
-			Print(192 - PrintWidth(promptText) / 2, 94, promptText, true, COLOR_BLACK);
-			Print(192 - PrintWidth(keyName[selected]) / 2, 114, keyName[selected], true, COLOR_DARKCYAN);
+			Print(192 - PrintWidth(promptText) / 2, 94, promptText, true, getUITextColor());
+			Print(192 - PrintWidth(keyName[selected]) / 2, 114, keyName[selected], true, getUIAccentColor());
 			Bdisp_PutDisp_DD();
 			unsigned char newKey = getCurrentKey();
 			if (newKey != 48) {
