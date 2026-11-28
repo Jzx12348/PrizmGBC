@@ -38,6 +38,7 @@ private:
 	void sortFiles();
 	void changeSort(int direction);
 	void drawFiles();
+	void printFitted(int x, int y, const char* value, int maxWidth, bool selected, unsigned short color);
 	void drawGameDetails();
 	int findFileIndex(const char* filename) const;
 	bool checkScroll();
