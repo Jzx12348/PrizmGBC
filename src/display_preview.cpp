@@ -48,6 +48,7 @@ static void renderPreviewScreen() {
 	emulator.pausePreviewValid = true;
 	emulator.pausePreviewCaptured = true;
 	emulator.pausePreviewCGB = cgb.isCGB;
+	for (int i = 0; i < 256; i++) emulator.pausePreviewPalette[i] = (unsigned short)(ppuPalette[i] & 0xFFFF);
 	strncpy(emulator.pausePreviewRom, emulator.settings.selectedRom, sizeof(emulator.pausePreviewRom) - 1);
 	emulator.pausePreviewRom[sizeof(emulator.pausePreviewRom) - 1] = 0;
 	keys.exit = true;
