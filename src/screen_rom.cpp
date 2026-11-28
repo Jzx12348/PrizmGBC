@@ -213,13 +213,18 @@ void screen_rom::sortFiles() {
 	unsigned char mode = emulator.settings.sortMode;
 	if (mode > 6) mode = 0;
 
+	// Compute dynamic ranks once per ROM instead of repeating playtime and
+	// favourite lookups inside every insertion-sort comparison.
+	int ranks[64];
+	for (int i = 0; i < numFiles; i++) ranks[i] = librarySortRank(files[i].path, mode);
+
 	for (int i = 1; i < numFiles; i++) {
 		foundFile current = files[i];
-		int currentRank = librarySortRank(current.path, mode);
+		int currentRank = ranks[i];
 		int j = i - 1;
 
 		while (j >= 0) {
-			int previousRank = librarySortRank(files[j].path, mode);
+			int previousRank = ranks[j];
 			bool before = false;
 
 			if (mode == 3) {
@@ -239,9 +244,11 @@ void screen_rom::sortFiles() {
 
 			if (!before) break;
 			files[j + 1] = files[j];
+			ranks[j + 1] = ranks[j];
 			j--;
 		}
 		files[j + 1] = current;
+		ranks[j + 1] = currentRank;
 	}
 }
 
