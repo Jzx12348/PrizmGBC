@@ -74,6 +74,9 @@ jobs:
             - **Quick Resume:** Automatically saves gameplay to a dedicated per-game `.pqu` file when exiting with MENU and restores it when launching that game again. The three manual save slots remain separate.
             - **F1 Quick Launch:** Launches the most recently played game directly from the library.
             - **Game information redesign:** Reworks the details screen with a clearer game identity card, cartridge mapper and memory information, playtime and ROM header-checksum status.
+            - **Library expansion:** Adds six filters and seven sort modes, including unplayed games, Game Boy Color, compressed ROMs and reverse alphabetical order.
+            - **Control remapping:** Duplicate physical key assignments are swapped automatically; per-game profiles retain custom key maps.
+            - **Performance overlay:** Shows live FPS and the current frame-skip mode.
             - **Library filters:** Persistent All, Favourites and Recently Played filters in Settings → System.
             - **Interface personalisation:** Four selectable accent colours: Mint, Cyan, Gold and Amber.
             - **Library performance:** List rendering now processes only visible rows, reducing unnecessary off-screen work.
@@ -83,7 +86,7 @@ jobs:
 
             - **Additional themes:** The four current accent colours are implemented; broader interface themes and further personalisation remain planned.
             - **Game controls:** Expand configurable game controls and per-game control options.
-            - **Save-state previews:** Investigate preview images or lightweight state summaries, subject to calculator memory and storage limits.
+            - **Save-state previews:** Still under technical evaluation. Current pause previews are captured during the exit-to-menu rendering path, not when a save-state hotkey is pressed, so persistent per-slot previews need a separate capture and storage design.
             - **Library organisation:** Add more sorting and filtering choices beyond the current All, Favourites and Recently Played filters.
             - **Performance statistics:** Expand the in-game performance information and diagnostics.
             - **Game information:** Rework the game information tab to make ROM details and per-game information clearer and more useful.
