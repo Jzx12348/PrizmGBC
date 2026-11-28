@@ -29,7 +29,7 @@ namespace emu_scale {
 }
 
 // Emulation settings
-#define SETTINGS_VERSION 15 // v1.4.0 performance display modes and UI preferences
+#define SETTINGS_VERSION 16 // v1.4.0 complete interface themes
 struct emulator_settings {
 	int version;
 	unsigned int faqOffset;		// faq text offset (top 8 bits are name hash, bottom 24 are actual offset)
@@ -55,7 +55,8 @@ struct emulator_settings {
 	unsigned char uiAccent; // 0 = mint, 1 = cyan, 2 = gold, 3 = amber
 	unsigned char libraryFilter; // 0 = all, 1 = favourites, 2 = recently played
 	unsigned char playtimeCount;
-	unsigned char playtimeReserved[3];
+	unsigned char uiTheme; // 0 = graphite, 1 = OLED, 2 = classic, 3 = paper
+	unsigned char playtimeReserved[2];
 	char playtimeRoms[16][32];
 	unsigned int playtimeSeconds[16];
 	unsigned char profileCount;
@@ -170,6 +171,16 @@ unsigned short getUIAccentColor();
 unsigned short getUISelectionColor();
 const char* getUIAccentName();
 unsigned char getUIAccentCount();
+unsigned short getUIBackgroundColor();
+unsigned short getUIHeaderColor();
+unsigned short getUIPanelColor();
+unsigned short getUICardColor();
+unsigned short getUIBorderColor();
+unsigned short getUITextColor();
+unsigned short getUISecondaryTextColor();
+unsigned short getUIWarningColor();
+const char* getUIThemeName();
+unsigned char getUIThemeCount();
 
 // sound channel inits come from writes to bit 7 of certain IO mem regs
 void sndChannelInit(int channelNum);
