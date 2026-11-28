@@ -521,7 +521,9 @@ static void CompatSwaps() {
 void emulator_type::saveQuickState() {
 	unsigned char previousSlot = settings.saveSlot;
 	settings.saveSlot = 3;
-	saveState();
+	// The game is already leaving; do not redraw its playfield after writing the
+	// automatic state only to replace it immediately with the library screen.
+	saveState(false);
 	settings.saveSlot = previousSlot;
 }
 
@@ -533,7 +535,7 @@ bool emulator_type::loadQuickState() {
 	return loaded;
 }
 
-void emulator_type::saveState() {
+void emulator_type::saveState(bool refreshScreen) {
 #if !TARGET_WINSIM
 	// flush DMA before making OS calls
 	DmaWaitNext();
@@ -611,7 +613,7 @@ void emulator_type::saveState() {
 
 	mbcFileUpdate();
 
-	screens[curScreen]->postStateChange();
+	if (refreshScreen && screens[curScreen]) screens[curScreen]->postStateChange();
 }
 
 bool emulator_type::loadState() {
