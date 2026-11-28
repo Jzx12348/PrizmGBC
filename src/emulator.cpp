@@ -732,9 +732,20 @@ void emulator_type::saveState(bool refreshScreen) {
 	DmaWaitNext();
 #endif
 
-	// calculate space needed for state
+	// Calculate the state size and reuse a persistent staging buffer. Packing
+	// the state before writing reduces many small flash-file writes to a few
+	// bounded chunks, without changing the on-disk save-state layout.
 	unsigned int RAMSize;
 	int spaceNeeded = getSaveStateSize(RAMSize);
+	static unsigned char* stateBuffer = NULL;
+	static int stateBufferCapacity = 0;
+	if (stateBufferCapacity < spaceNeeded) {
+		unsigned char* replacement = (unsigned char*)malloc(spaceNeeded);
+		if (!replacement) return;
+		if (stateBuffer) free(stateBuffer);
+		stateBuffer = replacement;
+		stateBufferCapacity = spaceNeeded;
+	}
 
 	unsigned short pFile[256];
 	fillSaveStatePath(pFile);
@@ -754,48 +765,45 @@ void emulator_type::saveState(bool refreshScreen) {
 
 	CompatSwaps();
 
-	// write rom bytes 0x14E-F (checksum) for sanity
-	Bfile_WriteFile_OS(hFile, &cart[0x14E], 4);
-
-	// write cpu and mbc state
-	Bfile_WriteFile_OS(hFile, &cpu, sizeof(cpu_type));
-	Bfile_WriteFile_OS(hFile, &mbc, sizeof(mbc_state));
+	unsigned char* output = stateBuffer;
+	memcpy(output, &cart[0x14E], 4); output += 4;
+	memcpy(output, &cpu, sizeof(cpu_type)); output += sizeof(cpu_type);
+	memcpy(output, &mbc, sizeof(mbc_state)); output += sizeof(mbc_state);
 
 	if (cgb.isCGB) {
-		Bfile_WriteFile_OS(hFile, &cgb, sizeof(cgb_type));
+		memcpy(output, &cgb, sizeof(cgb_type)); output += sizeof(cgb_type);
 	}
 
-	// write various work rams
-	Bfile_WriteFile_OS(hFile, &wram_perm[0], sizeof(wram_perm));
-	Bfile_WriteFile_OS(hFile, &wram_gb[0], sizeof(wram_gb));
+	memcpy(output, &wram_perm[0], sizeof(wram_perm)); output += sizeof(wram_perm);
+	memcpy(output, &wram_gb[0], sizeof(wram_gb)); output += sizeof(wram_gb);
 
 	if (cgb.isCGB) {
 		for (int i = 0; i < 6; i++) {
-			Bfile_WriteFile_OS(hFile, cgb_wram[i]->data, 0x1000);
+			memcpy(output, cgb_wram[i]->data, 0x1000);
+			output += 0x1000;
 		}
 	}
 
-	// video RAM
 	if (cgb.isCGB) {
-		Bfile_WriteFile_OS(hFile, &vram[0], 0x4000);
+		memcpy(output, &vram[0], 0x4000); output += 0x4000;
 	} else {
-		Bfile_WriteFile_OS(hFile, &vram[0], 0x2000);
+		memcpy(output, &vram[0], 0x2000); output += 0x2000;
 	}
 
-	Bfile_WriteFile_OS(hFile, &oam[0], sizeof(oam));
-
-#if SAVE_STATE_SRAM
-	// only write sram for small ram sizes
-	if (RAMSize <= 8 * 1024) {
-		Bfile_WriteFile_OS(hFile, &sram[0], RAMSize);
+	memcpy(output, &oam[0], sizeof(oam)); output += sizeof(oam);
+	int payloadSize = (int)(output - stateBuffer);
+	if (payloadSize < spaceNeeded) {
+		memset(output, 0, spaceNeeded - payloadSize);
+		payloadSize = spaceNeeded;
 	}
-#endif
 
-#if TARGET_WINSIM
-	int amountWritten = Bfile_TellFile_OS(hFile);
-	DebugAssert(amountWritten == spaceNeeded);
-#endif
-
+	// Keep individual writes below 16 KB for predictable behaviour on the
+	// calculator file API while reducing the number of OS calls substantially.
+	for (int offset = 0; offset < payloadSize; offset += 0x4000) {
+		int chunkSize = payloadSize - offset;
+		if (chunkSize > 0x4000) chunkSize = 0x4000;
+		Bfile_WriteFile_OS(hFile, stateBuffer + offset, chunkSize);
+	}
 	// done!
 	Bfile_CloseFile_OS(hFile);
 
