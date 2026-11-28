@@ -14,7 +14,7 @@ enum settings_category {
 };
 
 static const char* categoryNames[CATEGORY_COUNT] = {
-	"PERF", "DISPLAY", "CTRL", "AUDIO", "SYSTEM"
+	"PERF", "DISPLAY", "CONTROLS", "AUDIO", "SYSTEM"
 };
 
 struct option_type {
@@ -147,27 +147,34 @@ void screen_settings::drawOptions() {
 	}
 
 	display_fill panel;
-	panel.x1 = 7; panel.x2 = 376; panel.y1 = 76; panel.y2 = 186; panel.mode = 1;
+	panel.x1 = 7; panel.x2 = 376; panel.y1 = 76; panel.y2 = 189; panel.mode = 1;
 	Bdisp_AreaClr(&panel, 1, COLOR_DARKGRAY);
-	Print(17, 81, categoryNames[curCategory], false, getUIAccentColor());
-
+	Print(17, 81, categoryNames[curCategory], true, getUIAccentColor());
+	char optionCountText[20];
 	int count = categoryOptionCount(curCategory);
+	sprintf(optionCountText, "%d OPTIONS", count);
+	Print(345 - PrintWidth(optionCountText), 82, optionCountText, false, COLOR_SILVER);
+	display_fill panelRule;
+	panelRule.x1 = 16; panelRule.x2 = 367; panelRule.y1 = 92; panelRule.y2 = 93; panelRule.mode = 1;
+	Bdisp_AreaClr(&panelRule, 1, COLOR_GRAY);
+
 	for (int row = 0; row < count; row++) {
 		int index = categoryOptionIndex(curCategory, row);
 		if (index < 0) continue;
-		// Keep the seven-row System category comfortably inside the grey panel.
-		int rowSpacing = curCategory == CATEGORY_SYSTEM ? 12 : 17;
-		int y = 99 + row * rowSpacing;
+		// System has seven entries; use a compact but even 13 px rhythm while
+		// keeping the other categories more spacious.
+		int rowSpacing = curCategory == CATEGORY_SYSTEM ? 13 : 18;
+		int y = (curCategory == CATEGORY_SYSTEM ? 98 : 100) + row * rowSpacing;
 		bool selected = row == curOption;
 
 		if (selected) {
 			display_fill highlight;
 			highlight.x1 = 11; highlight.x2 = 372;
-			highlight.y1 = y - 3; highlight.y2 = y + 13; highlight.mode = 1;
+			highlight.y1 = y - 2; highlight.y2 = y + 11; highlight.mode = 1;
 			Bdisp_AreaClr(&highlight, 1, COLOR_BLACK);
 			display_fill marker;
 			marker.x1 = 11; marker.x2 = 14;
-			marker.y1 = y - 3; marker.y2 = y + 13; marker.mode = 1;
+			marker.y1 = y - 2; marker.y2 = y + 11; marker.mode = 1;
 			Bdisp_AreaClr(&marker, 1, getUIAccentColor());
 		}
 
@@ -237,8 +244,9 @@ void screen_settings::drawOptions() {
 	display_fill footer;
 	footer.x1 = 0; footer.x2 = 383; footer.y1 = 192; footer.y2 = 215; footer.mode = 1;
 	Bdisp_AreaClr(&footer, 1, COLOR_BLACK);
-	Print(9, 198, "LEFT/RIGHT: CATEGORY", false, COLOR_SILVER);
-	Print(250, 198, "UP/DOWN: OPTION", false, getUIAccentColor());
+	Print(9, 198, "LEFT/RIGHT: TAB", false, COLOR_SILVER);
+	Print(143, 198, "UP/DOWN: OPTION", false, getUIAccentColor());
+	Print(286, 198, "EXE: CHANGE", false, COLOR_SILVER);
 	DrawFrame(0);
 }
 
