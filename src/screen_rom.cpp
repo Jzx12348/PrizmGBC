@@ -145,34 +145,67 @@ static int compareNames(const char* left, const char* right) {
 	return 0;
 }
 
+static bool hasFileExtension(const char* filename, const char* extension) {
+	if (!filename || !extension) return false;
+	const char* dot = strrchr(filename, '.');
+	if (!dot) return false;
+	while (*dot && *extension) {
+		char a = *dot++;
+		char b = *extension++;
+		if (a >= 'A' && a <= 'Z') a = (char)(a - 'A' + 'a');
+		if (b >= 'A' && b <= 'Z') b = (char)(b - 'A' + 'a');
+		if (a != b) return false;
+	}
+	return *dot == 0 && *extension == 0;
+}
+
+static int librarySortRank(const char* filename, unsigned char mode) {
+	switch (mode) {
+		case 1: {
+			int rank = findRecent(filename);
+			return rank < 0 ? 100 : rank;
+		}
+		case 2:
+			return findFavorite(filename) >= 0 ? 0 : 1;
+		case 3:
+			return (int)findPlaytime(filename);
+		case 5:
+			return (int)findPlaytime(filename);
+		case 6:
+			return findPlaytime(filename) == 0 ? 0 : 1;
+		default:
+			return 0;
+	}
+}
+
 void screen_rom::sortFiles() {
+	unsigned char mode = emulator.settings.sortMode;
+	if (mode > 6) mode = 0;
+
 	for (int i = 1; i < numFiles; i++) {
 		foundFile current = files[i];
-		int currentRank = 0;
-		if (emulator.settings.sortMode == 1) {
-			currentRank = findRecent(current.path);
-			if (currentRank < 0) currentRank = 100;
-		} else if (emulator.settings.sortMode == 2) {
-			currentRank = findFavorite(current.path) >= 0 ? 0 : 1;
-		} else if (emulator.settings.sortMode == 3) {
-			currentRank = (int)findPlaytime(current.path);
-		}
-
+		int currentRank = librarySortRank(current.path, mode);
 		int j = i - 1;
+
 		while (j >= 0) {
-			int previousRank = 0;
-			if (emulator.settings.sortMode == 1) {
-				previousRank = findRecent(files[j].path);
-				if (previousRank < 0) previousRank = 100;
-			} else if (emulator.settings.sortMode == 2) {
-				previousRank = findFavorite(files[j].path) >= 0 ? 0 : 1;
-			} else if (emulator.settings.sortMode == 3) {
-				previousRank = (int)findPlaytime(files[j].path);
+			int previousRank = librarySortRank(files[j].path, mode);
+			bool before = false;
+
+			if (mode == 3) {
+				before = currentRank > previousRank; // Most played first.
+			} else if (mode == 5) {
+				before = currentRank < previousRank; // Least played first.
+			} else {
+				before = currentRank < previousRank;
 			}
 
-			bool before = emulator.settings.sortMode == 3 ?
-				currentRank > previousRank : currentRank < previousRank;
-			if (currentRank == previousRank) before = compareNames(current.path, files[j].path) < 0;
+			if (currentRank == previousRank) {
+				int nameOrder = compareNames(current.path, files[j].path);
+				before = mode == 4 ? nameOrder > 0 : nameOrder < 0;
+			} else if (mode == 4) {
+				before = false;
+			}
+
 			if (!before) break;
 			files[j + 1] = files[j];
 			j--;
@@ -185,9 +218,13 @@ void screen_rom::rebuildVisibleFiles() {
 	numVisibleFiles = 0;
 	unsigned char filter = emulator.settings.libraryFilter;
 	for (int i = 0; i < numFiles && numVisibleFiles < 64; i++) {
+		const char* filename = files[i].path;
 		bool include = filter == 0 ||
-			(filter == 1 && findFavorite(files[i].path) >= 0) ||
-			(filter == 2 && findRecent(files[i].path) >= 0);
+			(filter == 1 && findFavorite(filename) >= 0) ||
+			(filter == 2 && findRecent(filename) >= 0) ||
+			(filter == 3 && findPlaytime(filename) == 0) ||
+			(filter == 4 && hasFileExtension(filename, ".gbc")) ||
+			(filter == 5 && hasFileExtension(filename, ".gbz"));
 		if (include) visibleIndices[numVisibleFiles++] = i;
 	}
 	if (selectedFile >= numVisibleFiles) selectedFile = numVisibleFiles > 0 ? numVisibleFiles - 1 : 0;
@@ -356,10 +393,10 @@ void screen_rom::drawFiles() {
 		Print(20, 117, numFiles ? "in Settings > System." : "calculator root folder.", false, COLOR_SILVER);
 		Print(20, 145, "GB  /  GBC  /  GBZ", false, getUIAccentColor());
 	} else {
-		const char* sortNames[] = { "NAME", "RECENT", "FAVOURITES", "PLAYTIME" };
-		const char* filterNames[] = { "ALL", "FAVOURITES", "RECENT" };
-		Print(16, 56, sortNames[emulator.settings.sortMode < 4 ? emulator.settings.sortMode : 0], false, getUIAccentColor());
-		Print(145, 56, filterNames[emulator.settings.libraryFilter < 3 ? emulator.settings.libraryFilter : 0], false, COLOR_SILVER);
+		const char* sortNames[] = { "NAME A-Z", "RECENT", "FAVOURITES", "MOST PLAYED", "NAME Z-A", "LEAST PLAYED", "UNPLAYED" };
+		const char* filterNames[] = { "ALL", "FAVOURITES", "RECENT", "UNPLAYED", "GAME BOY COLOR", "COMPRESSED" };
+		Print(16, 56, sortNames[emulator.settings.sortMode < 7 ? emulator.settings.sortMode : 0], false, getUIAccentColor());
+		Print(145, 56, filterNames[emulator.settings.libraryFilter < 6 ? emulator.settings.libraryFilter : 0], false, COLOR_SILVER);
 		if (!gridMode) {
 			int firstVisible = curScroll > 1 ? (curScroll + 14) / 16 : 0;
 			int lastVisible = (curScroll + 102) / 16 + 1;
