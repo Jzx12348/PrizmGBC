@@ -13,13 +13,21 @@ bool screen_savestate::hasActiveGame() {
 		mbc.romFile != 0;
 }
 
+void screen_savestate::loadSelectedPreview() {
+	// Prefer the fresh frame captured by the most recent MENU exit over an
+	// older thumbnail already stored for the selected slot.
+	if (emulator.pausePreviewCaptured && emulator.pausePreviewRom[0] &&
+		!strcmp(emulator.pausePreviewRom, emulator.settings.selectedRom)) {
+		emulator.pausePreviewValid = true;
+		emulator.pausePreviewSlot = -1;
+		return;
+	}
+	emulator.pausePreviewValid = emulator.loadSaveStatePreview(selectedSlot);
+}
+
 void screen_savestate::select() {
 	selectedSlot = emulator.settings.saveSlot < 3 ? emulator.settings.saveSlot : 0;
-	if (!emulator.loadSaveStatePreview(selectedSlot)) {
-		emulator.pausePreviewValid = emulator.pausePreviewCaptured &&
-			emulator.pausePreviewRom[0] &&
-			!strcmp(emulator.pausePreviewRom, emulator.settings.selectedRom);
-	}
+	loadSelectedPreview();
 	draw();
 }
 
@@ -90,21 +98,13 @@ void screen_savestate::draw() {
 
 void screen_savestate::handleUp() {
 	selectedSlot = (selectedSlot + 2) % 3;
-	if (!emulator.loadSaveStatePreview(selectedSlot)) {
-		emulator.pausePreviewValid = emulator.pausePreviewCaptured &&
-			emulator.pausePreviewRom[0] &&
-			!strcmp(emulator.pausePreviewRom, emulator.settings.selectedRom);
-	}
+	loadSelectedPreview();
 	draw();
 }
 
 void screen_savestate::handleDown() {
 	selectedSlot = (selectedSlot + 1) % 3;
-	if (!emulator.loadSaveStatePreview(selectedSlot)) {
-		emulator.pausePreviewValid = emulator.pausePreviewCaptured &&
-			emulator.pausePreviewRom[0] &&
-			!strcmp(emulator.pausePreviewRom, emulator.settings.selectedRom);
-	}
+	loadSelectedPreview();
 	draw();
 }
 
