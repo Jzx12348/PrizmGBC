@@ -156,7 +156,7 @@ void screen_settings::drawOptions() {
 	Print(345 - PrintWidth(optionCountText), 82, optionCountText, false, COLOR_SILVER);
 	display_fill panelRule;
 	panelRule.x1 = 16; panelRule.x2 = 367; panelRule.y1 = 92; panelRule.y2 = 93; panelRule.mode = 1;
-	Bdisp_AreaClr(&panelRule, 1, COLOR_GRAY);
+	Bdisp_AreaClr(&panelRule, 1, COLOR_SILVER);
 
 	for (int row = 0; row < count; row++) {
 		int index = categoryOptionIndex(curCategory, row);
