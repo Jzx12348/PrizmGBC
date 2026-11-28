@@ -347,9 +347,9 @@ void screen_rom::drawGameDetails() {
 	identity.x1 = 8; identity.x2 = 375; identity.y1 = 52; identity.y2 = 99; identity.mode = 1;
 	Bdisp_AreaClr(&identity, 1, COLOR_DARKGRAY);
 	Print(18, 58, valid ? "INTERNAL GAME TITLE" : "GAME FILE", false, getUIAccentColor());
-	Print(18, 74, title, true, COLOR_WHITE);
-	Print(18, 88, filename, false, COLOR_SILVER);
-	Print(275, 60, format, true, getUIAccentColor());
+	printFitted(18, 74, title, 242, true, COLOR_WHITE);
+	printFitted(18, 88, filename, 242, false, COLOR_SILVER);
+	printFitted(275, 60, format, 91, true, getUIAccentColor());
 	Print(275, 79, fileSizeText, false, COLOR_WHITE);
 
 	// Technical cartridge information.
@@ -359,12 +359,12 @@ void screen_rom::drawGameDetails() {
 	Print(17, 111, "CARTRIDGE", false, getUIAccentColor());
 	if (valid) {
 		Print(17, 128, "MAPPER", false, COLOR_SILVER);
-		Print(17, 141, cartridgeTypeName(header[ROM_OFFSET_TYPE]), true, COLOR_WHITE);
+		printFitted(17, 141, cartridgeTypeName(header[ROM_OFFSET_TYPE]), 160, true, COLOR_WHITE);
 		Print(17, 158, "ROM / RAM", false, COLOR_SILVER);
 		char memoryText[32];
 		sprintf(memoryText, "%s / %s", romSizeName(header[ROM_OFFSET_ROM_SIZE]),
 			ramSizeName(header[ROM_OFFSET_RAM_SIZE]));
-		Print(17, 171, memoryText, false, COLOR_WHITE);
+		printFitted(17, 171, memoryText, 160, false, COLOR_WHITE);
 	} else {
 		Print(17, 137, "ROM HEADER COULD", false, COLOR_WHITE);
 		Print(17, 151, "NOT BE READ", false, COLOR_WHITE);
