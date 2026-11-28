@@ -17,6 +17,91 @@ unsigned char getUIAccentCount() {
 	return 4;
 }
 
+static unsigned short uiRGB565(unsigned char r, unsigned char g, unsigned char b) {
+	return (unsigned short)(((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3));
+}
+
+unsigned char getUIThemeCount() {
+	return 4;
+}
+
+const char* getUIThemeName() {
+	static const char* names[] = { "GRAPHITE", "OLED", "CLASSIC", "PAPER" };
+	unsigned char theme = emulator.settings.uiTheme;
+	return names[theme < getUIThemeCount() ? theme : 0];
+}
+
+unsigned short getUIBackgroundColor() {
+	switch (emulator.settings.uiTheme) {
+		case 1: return uiRGB565(0, 0, 0);
+		case 2: return uiRGB565(9, 30, 18);
+		case 3: return uiRGB565(232, 232, 215);
+		default: return uiRGB565(10, 12, 14);
+	}
+}
+
+unsigned short getUIHeaderColor() {
+	switch (emulator.settings.uiTheme) {
+		case 1: return uiRGB565(0, 0, 0);
+		case 2: return uiRGB565(5, 20, 11);
+		case 3: return uiRGB565(36, 48, 42);
+		default: return COLOR_BLACK;
+	}
+}
+
+unsigned short getUIPanelColor() {
+	switch (emulator.settings.uiTheme) {
+		case 1: return uiRGB565(12, 14, 18);
+		case 2: return uiRGB565(18, 50, 30);
+		case 3: return uiRGB565(213, 220, 203);
+		default: return COLOR_DARKGRAY;
+	}
+}
+
+unsigned short getUICardColor() {
+	switch (emulator.settings.uiTheme) {
+		case 1: return uiRGB565(0, 0, 0);
+		case 2: return uiRGB565(11, 38, 22);
+		case 3: return uiRGB565(245, 244, 226);
+		default: return uiRGB565(14, 17, 19);
+	}
+}
+
+unsigned short getUIBorderColor() {
+	switch (emulator.settings.uiTheme) {
+		case 1: return uiRGB565(38, 42, 50);
+		case 2: return uiRGB565(48, 92, 58);
+		case 3: return uiRGB565(171, 184, 163);
+		default: return uiRGB565(48, 58, 56);
+	}
+}
+
+unsigned short getUITextColor() {
+	switch (emulator.settings.uiTheme) {
+		case 2: return uiRGB565(225, 244, 220);
+		case 3: return uiRGB565(38, 49, 41);
+		default: return uiRGB565(238, 244, 250);
+	}
+}
+
+unsigned short getUISecondaryTextColor() {
+	switch (emulator.settings.uiTheme) {
+		case 1: return uiRGB565(145, 156, 170);
+		case 2: return uiRGB565(153, 188, 156);
+		case 3: return uiRGB565(83, 98, 82);
+		default: return COLOR_SILVER;
+	}
+}
+
+unsigned short getUIWarningColor() {
+	switch (emulator.settings.uiTheme) {
+		case 1: return uiRGB565(255, 195, 70);
+		case 2: return uiRGB565(220, 194, 88);
+		case 3: return uiRGB565(151, 88, 28);
+		default: return COLOR_YELLOW;
+	}
+}
+
 unsigned short getUIAccentColor() {
 	switch (emulator.settings.uiAccent) {
 		case 1: return COLOR_LIGHTCYAN;
@@ -54,6 +139,7 @@ void emulator_type::startUp() {
 		defaultSettings();
 	}
 	if (settings.uiAccent >= getUIAccentCount()) settings.uiAccent = 0;
+	if (settings.uiTheme >= getUIThemeCount()) settings.uiTheme = 0;
 	if (settings.libraryFilter > 5) settings.libraryFilter = 0;
 	if (settings.sortMode > 6) settings.sortMode = 0;
 
@@ -251,6 +337,7 @@ void emulator_type::defaultSettings() {
 	settings.saveSlot = 0;
 	settings.libraryView = 0;
 	settings.uiAccent = 0;
+	settings.uiTheme = 0;
 	settings.libraryFilter = 0;
 	settings.playtimeCount = 0;
 	memset(settings.playtimeReserved, 0, sizeof(settings.playtimeReserved));
@@ -291,10 +378,21 @@ bool emulator_type::loadSettings() {
 		const int v9Size = v11Size - 4;
 		if ((len == sizeof(readSettings) || len == v12Size || len == v11Size || len == v9Size || len == v8Size) &&
 			!MCSGetData1(0, len, &readSettings)) {
+			if (readSettings.version == 15 && len == sizeof(readSettings)) {
+				memcpy(&emulator.settings, &readSettings, sizeof(emulator_settings));
+				emulator.settings.uiTheme = 0; // New theme field occupied a previously reserved byte.
+				if (emulator.settings.performanceDisplayMode > 2)
+					emulator.settings.performanceDisplayMode = 2;
+				emulator.settings.version = SETTINGS_VERSION;
+				return true;
+			}
+
 			if (readSettings.version == SETTINGS_VERSION && len == sizeof(readSettings)) {
 				memcpy(&emulator.settings, &readSettings, sizeof(emulator_settings));
 				if (emulator.settings.performanceDisplayMode > 2)
 					emulator.settings.performanceDisplayMode = 2;
+				if (emulator.settings.uiTheme >= getUIThemeCount())
+					emulator.settings.uiTheme = 0;
 				return true;
 			}
 
@@ -302,6 +400,7 @@ bool emulator_type::loadSettings() {
 			// Existing ON users retain the full FPS + frame-skip overlay; OFF stays OFF.
 			if (readSettings.version == 14 && len == sizeof(readSettings)) {
 				memcpy(&emulator.settings, &readSettings, sizeof(emulator_settings));
+				emulator.settings.uiTheme = 0;
 				emulator.settings.performanceDisplayMode = readSettings.performanceDisplayMode ? 2 : 0;
 				int profileCount = emulator.settings.profileCount;
 				if (profileCount > 8) profileCount = 8;
@@ -330,7 +429,8 @@ bool emulator_type::loadSettings() {
 
 			// v1.3.0 development builds before per-game profiles.
 			if (readSettings.version == 12 && len == v12Size) {
-				memcpy(&emulator.settings, &readSettings, v12Size);
+								emulator.settings.uiTheme = 0;
+memcpy(&emulator.settings, &readSettings, v12Size);
 				emulator.settings.performanceDisplayMode = readSettings.performanceDisplayMode ? 2 : 0;
 				emulator.settings.profileCount = 0;
 				memset(emulator.settings.profileReserved, 0, sizeof(emulator.settings.profileReserved));
@@ -342,7 +442,8 @@ bool emulator_type::loadSettings() {
 
 			// v1.3.0 development builds before playtime tracking.
 			if (readSettings.version == 11 && len == v11Size) {
-				memcpy(&emulator.settings, &readSettings, v11Size);
+								emulator.settings.uiTheme = 0;
+memcpy(&emulator.settings, &readSettings, v11Size);
 				emulator.settings.performanceDisplayMode = readSettings.performanceDisplayMode ? 2 : 0;
 				emulator.settings.playtimeCount = 0;
 				memset(emulator.settings.playtimeReserved, 0, sizeof(emulator.settings.playtimeReserved));
@@ -367,7 +468,8 @@ bool emulator_type::loadSettings() {
 
 			// Preserve v1.2.0 development settings from before selectable save slots.
 			if (readSettings.version == 9 && len == v9Size) {
-				memcpy(&emulator.settings, &readSettings, v9Size);
+								emulator.settings.uiTheme = 0;
+memcpy(&emulator.settings, &readSettings, v9Size);
 				emulator.settings.performanceDisplayMode = readSettings.performanceDisplayMode ? 2 : 0;
 				emulator.settings.saveSlot = 0;
 				emulator.settings.libraryView = 0;
@@ -381,7 +483,8 @@ bool emulator_type::loadSettings() {
 
 			// Preserve v1.1.0 settings and favourites.
 			if (readSettings.version == 8 && len == v8Size) {
-				memcpy(&emulator.settings, &readSettings, v8Size);
+								emulator.settings.uiTheme = 0;
+memcpy(&emulator.settings, &readSettings, v8Size);
 				emulator.settings.performanceDisplayMode = readSettings.performanceDisplayMode ? 2 : 0;
 				emulator.settings.recentCount = 0;
 				memset(emulator.settings.recentRoms, 0, sizeof(emulator.settings.recentRoms));
