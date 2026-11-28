@@ -2,11 +2,12 @@
 
 All notable user-facing changes to PrizmGBC are documented here. New development changes should be recorded under **Unreleased** as they are merged. When a version is published, move the relevant entries into a dated version section and keep the GitHub release notes consistent.
 
-## Unreleased
+## Unreleased · v1.4.0 development
 
 - Fixed F5 Notes paging offsets when moving between 2 KB windows. The previous code could reset an offset and then make it negative, allowing later scrolling to access memory before the notes buffer.
-- Added manual regression checks for scrolling long notes in both directions and repeatedly entering/leaving F5 Notes.
-- Fixed ROM-library search-handle cleanup: `FindFiles()` now closes a valid `Bfile_FindFirst` handle even when a file pattern has no matches. This targets a possible handle leak during repeated library scans; physical calculator testing is still required.
+- Corrected F5 Notes filename conversion length and added regression coverage for games without a matching `.txt` file.
+- Fixed ROM-library search-handle cleanup: `FindFiles()` now closes a valid `Bfile_FindFirst` handle even when a file pattern has no matches, avoiding a possible handle leak during repeated library scans.
+- **F5 / launcher regression:** Latest physical-calculator testing suggests the previously reported issue is resolved. It remains in the v1.4.0 regression checklist for repeated confirmation.
 
 ## v1.3.2 - 2026-11-27
 
