@@ -334,60 +334,60 @@ void screen_rom::drawGameDetails() {
 	// Application header and accent rule.
 	display_fill headerBar;
 	headerBar.x1 = 0; headerBar.x2 = 383; headerBar.y1 = 0; headerBar.y2 = 43; headerBar.mode = 1;
-	Bdisp_AreaClr(&headerBar, 1, COLOR_BLACK);
+	Bdisp_AreaClr(&headerBar, 1, getUIHeaderColor());
 	display_fill accent;
 	accent.x1 = 0; accent.x2 = 383; accent.y1 = 42; accent.y2 = 45; accent.mode = 1;
 	Bdisp_AreaClr(&accent, 1, getUIAccentColor());
-	Print(12, 5, "PRIZMGBC", true, COLOR_WHITE);
+	Print(12, 5, "PRIZMGBC", true, getUITextColor());
 	Print(12, 24, "GAME INFORMATION", false, getUIAccentColor());
 	Print(300, 5, "v1.4.0", false, getUIAccentColor());
 
 	// Game identity card.
 	display_fill identity;
 	identity.x1 = 8; identity.x2 = 375; identity.y1 = 52; identity.y2 = 99; identity.mode = 1;
-	Bdisp_AreaClr(&identity, 1, COLOR_DARKGRAY);
+	Bdisp_AreaClr(&identity, 1, getUIPanelColor());
 	Print(18, 58, valid ? "INTERNAL GAME TITLE" : "GAME FILE", false, getUIAccentColor());
-	printFitted(18, 74, title, 242, true, COLOR_WHITE);
-	printFitted(18, 88, filename, 242, false, COLOR_SILVER);
+	printFitted(18, 74, title, 242, true, getUITextColor());
+	printFitted(18, 88, filename, 242, false, getUISecondaryTextColor());
 	printFitted(275, 60, format, 91, true, getUIAccentColor());
-	Print(275, 79, fileSizeText, false, COLOR_WHITE);
+	Print(275, 79, fileSizeText, false, getUITextColor());
 
 	// Technical cartridge information.
 	display_fill technical;
 	technical.x1 = 8; technical.x2 = 187; technical.y1 = 106; technical.y2 = 183; technical.mode = 1;
-	Bdisp_AreaClr(&technical, 1, COLOR_BLACK);
+	Bdisp_AreaClr(&technical, 1, getUIHeaderColor());
 	Print(17, 111, "CARTRIDGE", false, getUIAccentColor());
 	if (valid) {
-		Print(17, 128, "MAPPER", false, COLOR_SILVER);
-		printFitted(17, 141, cartridgeTypeName(header[ROM_OFFSET_TYPE]), 160, true, COLOR_WHITE);
-		Print(17, 158, "ROM / RAM", false, COLOR_SILVER);
+		Print(17, 128, "MAPPER", false, getUISecondaryTextColor());
+		printFitted(17, 141, cartridgeTypeName(header[ROM_OFFSET_TYPE]), 160, true, getUITextColor());
+		Print(17, 158, "ROM / RAM", false, getUISecondaryTextColor());
 		char memoryText[32];
 		sprintf(memoryText, "%s / %s", romSizeName(header[ROM_OFFSET_ROM_SIZE]),
 			ramSizeName(header[ROM_OFFSET_RAM_SIZE]));
-		printFitted(17, 171, memoryText, 160, false, COLOR_WHITE);
+		printFitted(17, 171, memoryText, 160, false, getUITextColor());
 	} else {
-		Print(17, 137, "ROM HEADER COULD", false, COLOR_WHITE);
-		Print(17, 151, "NOT BE READ", false, COLOR_WHITE);
+		Print(17, 137, "ROM HEADER COULD", false, getUITextColor());
+		Print(17, 151, "NOT BE READ", false, getUITextColor());
 	}
 
 	// Personal library information.
 	display_fill library;
 	library.x1 = 194; library.x2 = 375; library.y1 = 106; library.y2 = 183; library.mode = 1;
-	Bdisp_AreaClr(&library, 1, COLOR_DARKGRAY);
+	Bdisp_AreaClr(&library, 1, getUIPanelColor());
 	Print(204, 111, "YOUR LIBRARY", false, getUIAccentColor());
-	Print(204, 128, "PLAYTIME", false, COLOR_SILVER);
-	Print(204, 141, playtimeText, true, COLOR_WHITE);
-	Print(204, 158, "HEADER CHECK", false, COLOR_SILVER);
+	Print(204, 128, "PLAYTIME", false, getUISecondaryTextColor());
+	Print(204, 141, playtimeText, true, getUITextColor());
+	Print(204, 158, "HEADER CHECK", false, getUISecondaryTextColor());
 	Print(204, 171, valid ? (checksumValid ? "CHECKSUM OK" : "CHECKSUM MISMATCH") : "UNAVAILABLE",
-		true, valid && checksumValid ? getUIAccentColor() : COLOR_YELLOW);
-	if (findFavorite(filename) >= 0) Print(330, 111, "FAV *", true, COLOR_YELLOW);
+		true, valid && checksumValid ? getUIAccentColor() : getUIWarningColor());
+	if (findFavorite(filename) >= 0) Print(330, 111, "FAV *", true, getUIWarningColor());
 
 	// Function-key actions stay aligned with the physical keyboard.
 	display_fill footer;
 	footer.x1 = 0; footer.x2 = 383; footer.y1 = 192; footer.y2 = 215; footer.mode = 1;
-	Bdisp_AreaClr(&footer, 1, COLOR_BLACK);
-	Print(10, 198, "EXE BACK", false, COLOR_SILVER);
-	Print(143, 198, findFavorite(filename) >= 0 ? "F3 UNFAVOURITE" : "F3 FAVOURITE", false, COLOR_YELLOW);
+	Bdisp_AreaClr(&footer, 1, getUIHeaderColor());
+	Print(10, 198, "EXE BACK", false, getUISecondaryTextColor());
+	Print(143, 198, findFavorite(filename) >= 0 ? "F3 UNFAVOURITE" : "F3 FAVOURITE", false, getUIWarningColor());
 	Print(300, 198, "F6 PLAY", false, getUIAccentColor());
 	DrawFrame(0);
 }
@@ -399,35 +399,35 @@ void screen_rom::drawFiles() {
 	// Clean, high-contrast application header.
 	display_fill header;
 	header.x1 = 0; header.x2 = 383; header.y1 = 0; header.y2 = 43; header.mode = 1;
-	Bdisp_AreaClr(&header, 1, COLOR_BLACK);
+	Bdisp_AreaClr(&header, 1, getUIHeaderColor());
 	display_fill accent;
 	accent.x1 = 0; accent.x2 = 383; accent.y1 = 42; accent.y2 = 45; accent.mode = 1;
 	Bdisp_AreaClr(&accent, 1, getUIAccentColor());
-	Print(12, 5, "PRIZMGBC", true, COLOR_WHITE);
+	Print(12, 5, "PRIZMGBC", true, getUITextColor());
 	Print(12, 24, "GAME LIBRARY", false, getUIAccentColor());
 	char countText[24];
 	sprintf(countText, "%d GAMES", numVisibleFiles);
 	Print(286, 5, "v1.4.0", false, getUIAccentColor());
-	Print(300, 24, countText, false, COLOR_SILVER);
+	Print(300, 24, countText, false, getUISecondaryTextColor());
 
 	// Main library and game information panels.
 	display_fill list;
 	list.x1 = 7; list.x2 = 254; list.y1 = 52; list.y2 = 181; list.mode = 1;
-	Bdisp_AreaClr(&list, 1, COLOR_DARKGRAY);
+	Bdisp_AreaClr(&list, 1, getUIPanelColor());
 	display_fill detail;
 	detail.x1 = 261; detail.x2 = 376; detail.y1 = 52; detail.y2 = 181; detail.mode = 1;
-	Bdisp_AreaClr(&detail, 1, COLOR_BLACK);
+	Bdisp_AreaClr(&detail, 1, getUIHeaderColor());
 
 	if (!numVisibleFiles) {
-		Print(20, 82, numFiles ? "NO MATCHING GAMES" : "LIBRARY EMPTY", true, COLOR_WHITE);
-		Print(20, 103, numFiles ? "Change Library Filter" : "Add game files to the", false, COLOR_SILVER);
-		Print(20, 117, numFiles ? "in Settings > System." : "calculator root folder.", false, COLOR_SILVER);
+		Print(20, 82, numFiles ? "NO MATCHING GAMES" : "LIBRARY EMPTY", true, getUITextColor());
+		Print(20, 103, numFiles ? "Change Library Filter" : "Add game files to the", false, getUISecondaryTextColor());
+		Print(20, 117, numFiles ? "in Settings > System." : "calculator root folder.", false, getUISecondaryTextColor());
 		Print(20, 145, "GB  /  GBC  /  GBZ", false, getUIAccentColor());
 	} else {
 		const char* sortNames[] = { "NAME A-Z", "RECENT", "FAVOURITES", "MOST PLAYED", "NAME Z-A", "LEAST PLAYED", "UNPLAYED" };
 		const char* filterNames[] = { "ALL", "FAVOURITES", "RECENT", "UNPLAYED", "GAME BOY COLOR", "COMPRESSED" };
 		printFitted(16, 56, sortNames[emulator.settings.sortMode < 7 ? emulator.settings.sortMode : 0], 112, false, getUIAccentColor());
-		printFitted(145, 56, filterNames[emulator.settings.libraryFilter < 6 ? emulator.settings.libraryFilter : 0], 104, false, COLOR_SILVER);
+		printFitted(145, 56, filterNames[emulator.settings.libraryFilter < 6 ? emulator.settings.libraryFilter : 0], 104, false, getUISecondaryTextColor());
 		if (!gridMode) {
 			int firstVisible = curScroll > 1 ? (curScroll + 14) / 16 : 0;
 			int lastVisible = (curScroll + 102) / 16 + 1;
@@ -452,10 +452,10 @@ void screen_rom::drawFiles() {
 					}
 					char index[8];
 					sprintf(index, "%02d", i + 1);
-					Print(18, curY, index, false, COLOR_SILVER);
-					printFitted(43, curY, files[fileIndex].path, 164, i == selectedFile, COLOR_WHITE);
+					Print(18, curY, index, false, getUISecondaryTextColor());
+					printFitted(43, curY, files[fileIndex].path, 164, i == selectedFile, getUITextColor());
 					if (isRecent) Print(216, curY, "R", false, getUIAccentColor());
-					if (isFavorite) Print(232, curY, "*", true, COLOR_YELLOW);
+					if (isFavorite) Print(232, curY, "*", true, getUIWarningColor());
 				}
 			}
 		} else {
@@ -470,7 +470,7 @@ void screen_rom::drawFiles() {
 				display_fill tile;
 				tile.x1 = x; tile.x2 = x + 113;
 				tile.y1 = y; tile.y2 = y + 29; tile.mode = 1;
-				Bdisp_AreaClr(&tile, 1, visibleIndex == selectedFile ? getUISelectionColor() : COLOR_BLACK);
+				Bdisp_AreaClr(&tile, 1, visibleIndex == selectedFile ? getUISelectionColor() : getUICardColor());
 				if (visibleIndex == selectedFile) {
 					display_fill marker;
 					marker.x1 = x; marker.x2 = x + 3;
@@ -478,61 +478,61 @@ void screen_rom::drawFiles() {
 					Bdisp_AreaClr(&marker, 1, getUIAccentColor());
 				}
 				printFitted(x + 8, y + 6, files[fileIndex].path, 96,
-					visibleIndex == selectedFile, COLOR_WHITE);
+					visibleIndex == selectedFile, getUITextColor());
 				Print(x + 8, y + 19, findFavorite(files[fileIndex].path) >= 0 ? "FAVOURITE" :
 					(findRecent(files[fileIndex].path) >= 0 ? "RECENT" : "GAME FILE"),
-					false, COLOR_SILVER);
+					false, getUISecondaryTextColor());
 			}
 		}
 
 		// Selected game information. Keep every value inside the narrow right panel.
 		const char* filename = files[visibleIndices[selectedFile]].path;
 		Print(270, 59, "SELECTED GAME", false, getUIAccentColor());
-		printFitted(270, 76, filename, 96, true, COLOR_WHITE);
+		printFitted(270, 76, filename, 96, true, getUITextColor());
 
 		display_fill separator1;
 		separator1.x1 = 270; separator1.x2 = 367; separator1.y1 = 96; separator1.y2 = 96; separator1.mode = 1;
-		Bdisp_AreaClr(&separator1, 1, COLOR_DARKGRAY);
+		Bdisp_AreaClr(&separator1, 1, getUIBorderColor());
 
 		const char* format = "GAME BOY";
 		if (hasFileExtension(filename, ".gbc")) format = "GAME BOY COLOR";
 		else if (hasFileExtension(filename, ".gbz")) format = "COMPRESSED GB";
-		Print(270, 103, "FORMAT", false, COLOR_SILVER);
-		printFitted(270, 118, format, 96, true, COLOR_WHITE);
+		Print(270, 103, "FORMAT", false, getUISecondaryTextColor());
+		printFitted(270, 118, format, 96, true, getUITextColor());
 
 		display_fill separator2;
 		separator2.x1 = 270; separator2.x2 = 367; separator2.y1 = 137; separator2.y2 = 137; separator2.mode = 1;
-		Bdisp_AreaClr(&separator2, 1, COLOR_DARKGRAY);
+		Bdisp_AreaClr(&separator2, 1, getUIBorderColor());
 
 		unsigned int playedSeconds = findPlaytime(filename);
 		char playedText[20];
 		if (playedSeconds >= 3600) sprintf(playedText, "%uH %uM", playedSeconds / 3600, (playedSeconds / 60) % 60);
 		else if (playedSeconds >= 60) sprintf(playedText, "%u MIN", playedSeconds / 60);
 		else strcpy(playedText, playedSeconds ? "UNDER 1 MIN" : "NOT PLAYED");
-		Print(270, 144, "PLAYTIME", false, COLOR_SILVER);
-		printFitted(270, 159, playedText, 96, true, COLOR_WHITE);
+		Print(270, 144, "PLAYTIME", false, getUISecondaryTextColor());
+		printFitted(270, 159, playedText, 96, true, getUITextColor());
 
 		const char* status = findFavorite(filename) >= 0 ? "FAVOURITE" :
 			(findRecent(filename) >= 0 ? "RECENT" : "NOT PLAYED");
 		printFitted(270, 174, status, 96, false,
-			findFavorite(filename) >= 0 ? COLOR_YELLOW : COLOR_SILVER);
+			findFavorite(filename) >= 0 ? getUIWarningColor() : getUISecondaryTextColor());
 	}
 
 	// Consistent footer navigation.
 	display_fill footer;
 	footer.x1 = 0; footer.x2 = 383; footer.y1 = 184; footer.y2 = 215; footer.mode = 1;
-	Bdisp_AreaClr(&footer, 1, COLOR_BLACK);
+	Bdisp_AreaClr(&footer, 1, getUIHeaderColor());
 
 	// Place each action directly above its physical function-key position.
 	const int actionCenters[] = { 32, 96, 160, 224, 288, 352 };
 	const char* actionLabels[] = { "LAST ROM", "SETTINGS", "FAV", gridMode ? "LIST" : "GRID", "NOTES", "PLAY" };
 	const char* keyLabels[] = { "F1", "F2", "F3", "F4", "F5", "F6" };
-	const unsigned short actionColors[] = { emulator.settings.recentCount ? getUIAccentColor() : COLOR_SILVER, COLOR_SILVER, COLOR_YELLOW, getUIAccentColor(), getUIAccentColor(), getUIAccentColor() };
+	const unsigned short actionColors[] = { emulator.settings.recentCount ? getUIAccentColor() : getUISecondaryTextColor(), getUISecondaryTextColor(), getUIWarningColor(), getUIAccentColor(), getUIAccentColor(), getUIAccentColor() };
 	for (int i = 0; i < 6; i++) {
 		Print(actionCenters[i] - PrintWidth(actionLabels[i]) / 2, 187,
 			actionLabels[i], false, actionColors[i]);
 		Print(actionCenters[i] - PrintWidth(keyLabels[i]) / 2, 201,
-			keyLabels[i], true, COLOR_WHITE);
+			keyLabels[i], true, getUITextColor());
 	}
 	DrawFrame(0);
 }
