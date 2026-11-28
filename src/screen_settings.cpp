@@ -84,9 +84,6 @@ void screen_settings::setup() {
 }
 
 void screen_settings::select() {
-	ResolveBG(bg_menu);
-	DrawPausePreview();
-
 	for (int i = 0; i < NumOptions(); i++) {
 		options[i].disabled = false;
 		options[i].noCGB = false;
@@ -423,8 +420,6 @@ void screen_settings::editKeys() {
 void screen_settings::moveCategory(int direction) {
 	curCategory = (curCategory + CATEGORY_COUNT + direction) % CATEGORY_COUNT;
 	curOption = firstEnabledOption(curCategory);
-	ResolveBG(bg_menu);
-	DrawPausePreview();
 	drawOptions();
 }
 
@@ -444,8 +439,6 @@ void screen_settings::handleUp() {
 		int index = categoryOptionIndex(curCategory, curOption);
 		if (index >= 0 && !options[index].disabled) break;
 	}
-	ResolveBG(bg_menu);
-	DrawPausePreview();
 	drawOptions();
 }
 
@@ -457,8 +450,6 @@ void screen_settings::handleDown() {
 		int index = categoryOptionIndex(curCategory, curOption);
 		if (index >= 0 && !options[index].disabled) break;
 	}
-	ResolveBG(bg_menu);
-	DrawPausePreview();
 	drawOptions();
 }
 
@@ -533,7 +524,5 @@ void screen_settings::handleSelect() {
 	// preference if the add-in is exited before the settings screen is closed.
 	if (persistInterfaceChoice) emulator.saveSettings();
 
-	ResolveBG(bg_menu);
-	DrawPausePreview();
 	drawOptions();
 }
