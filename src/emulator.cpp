@@ -413,6 +413,7 @@ bool emulator_type::loadSettings() {
 			// v1.3.0 development builds using the previous default S/L save-state keys.
 			if (readSettings.version == 13 && len == sizeof(readSettings)) {
 				memcpy(&emulator.settings, &readSettings, sizeof(emulator_settings));
+				emulator.settings.uiTheme = 0;
 				emulator.settings.performanceDisplayMode = readSettings.performanceDisplayMode ? 2 : 0;
 				int profileCount = emulator.settings.profileCount;
 				if (profileCount > 8) profileCount = 8;
@@ -429,8 +430,8 @@ bool emulator_type::loadSettings() {
 
 			// v1.3.0 development builds before per-game profiles.
 			if (readSettings.version == 12 && len == v12Size) {
-								emulator.settings.uiTheme = 0;
 memcpy(&emulator.settings, &readSettings, v12Size);
+				emulator.settings.uiTheme = 0;
 				emulator.settings.performanceDisplayMode = readSettings.performanceDisplayMode ? 2 : 0;
 				emulator.settings.profileCount = 0;
 				memset(emulator.settings.profileReserved, 0, sizeof(emulator.settings.profileReserved));
@@ -442,8 +443,8 @@ memcpy(&emulator.settings, &readSettings, v12Size);
 
 			// v1.3.0 development builds before playtime tracking.
 			if (readSettings.version == 11 && len == v11Size) {
-								emulator.settings.uiTheme = 0;
 memcpy(&emulator.settings, &readSettings, v11Size);
+				emulator.settings.uiTheme = 0;
 				emulator.settings.performanceDisplayMode = readSettings.performanceDisplayMode ? 2 : 0;
 				emulator.settings.playtimeCount = 0;
 				memset(emulator.settings.playtimeReserved, 0, sizeof(emulator.settings.playtimeReserved));
@@ -468,8 +469,8 @@ memcpy(&emulator.settings, &readSettings, v11Size);
 
 			// Preserve v1.2.0 development settings from before selectable save slots.
 			if (readSettings.version == 9 && len == v9Size) {
-								emulator.settings.uiTheme = 0;
 memcpy(&emulator.settings, &readSettings, v9Size);
+				emulator.settings.uiTheme = 0;
 				emulator.settings.performanceDisplayMode = readSettings.performanceDisplayMode ? 2 : 0;
 				emulator.settings.saveSlot = 0;
 				emulator.settings.libraryView = 0;
@@ -483,8 +484,8 @@ memcpy(&emulator.settings, &readSettings, v9Size);
 
 			// Preserve v1.1.0 settings and favourites.
 			if (readSettings.version == 8 && len == v8Size) {
-								emulator.settings.uiTheme = 0;
 memcpy(&emulator.settings, &readSettings, v8Size);
+				emulator.settings.uiTheme = 0;
 				emulator.settings.performanceDisplayMode = readSettings.performanceDisplayMode ? 2 : 0;
 				emulator.settings.recentCount = 0;
 				memset(emulator.settings.recentRoms, 0, sizeof(emulator.settings.recentRoms));
