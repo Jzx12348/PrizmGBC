@@ -50,7 +50,8 @@ void emulator_type::startUp() {
 		defaultSettings();
 	}
 	if (settings.uiAccent >= getUIAccentCount()) settings.uiAccent = 0;
-	if (settings.libraryFilter > 2) settings.libraryFilter = 0;
+	if (settings.libraryFilter > 5) settings.libraryFilter = 0;
+	if (settings.sortMode > 6) settings.sortMode = 0;
 
 	// set up each menu screen
 	memset(screens, 0, sizeof(screens));
