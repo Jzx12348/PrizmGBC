@@ -162,7 +162,7 @@ Released. Includes game information pages, persistent grid/list layout, refined 
 
 In development. The first development cycle also includes regression fixes carried forward from v1.3.2 testing.
 
-- Custom themes and accent colours.
+- Four interface accent colours are implemented in the current development build; additional themes remain planned.
 - Configurable game controls.
 - Quick Resume.
 - Save-state previews, if technically practical.
