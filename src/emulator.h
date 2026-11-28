@@ -29,7 +29,7 @@ namespace emu_scale {
 }
 
 // Emulation settings
-#define SETTINGS_VERSION 14 // v1.4.0 reuses a reserved byte for UI accent selection
+#define SETTINGS_VERSION 14 // v1.4.0 uses reserved settings bytes for UI preferences
 struct emulator_settings {
 	int version;
 	unsigned int faqOffset;		// faq text offset (top 8 bits are name hash, bottom 24 are actual offset)
@@ -158,7 +158,7 @@ struct emulator_type {
 
 extern emulator_type emulator;
 
-// UI accent palette helpers. The setting reuses a previously reserved byte.
+// UI accent palette helpers.
 unsigned short getUIAccentColor();
 unsigned short getUISelectionColor();
 const char* getUIAccentName();
