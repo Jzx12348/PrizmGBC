@@ -30,7 +30,7 @@ The project is primarily developed for the **Casio fx-CG50**. Compatibility and 
 ## v1.3.2 patch
 
 - **F5 NOTES safety:** Hardened notes-file loading and rendering with validated offsets, a null-terminated read buffer and bounds-checked line rendering.
-- **Confirmed fix:** v1.3.2 resolves the reported F5-related glitch that caused installed `.g3a` add-ins to disappear from the calculator launcher after exiting PrizmGBC.
+- **Still under investigation:** v1.3.2 hardens F5 Notes file handling, but the intermittent issue where installed `.g3a` add-ins disappear from the calculator launcher can still occur. The underlying cause has not been confirmed.
 
 ## v1.3.1 patch
 
