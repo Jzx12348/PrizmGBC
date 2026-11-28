@@ -30,13 +30,13 @@ The project is primarily developed for the **Casio fx-CG50**. Compatibility and 
 ## v1.3.2 patch
 
 - **F5 NOTES safety:** Hardened notes-file loading and rendering with validated offsets, a null-terminated read buffer and bounds-checked line rendering.
-- The F5 safety fix passes the automated build. The reported issue where installed `.g3a` add-ins disappear from the calculator launcher still requires physical fx-CG50 testing and is not claimed as resolved.
+- **Confirmed fix:** v1.3.2 resolves the reported F5-related glitch that caused installed `.g3a` add-ins to disappear from the calculator launcher after exiting PrizmGBC.
 
 ## v1.3.1 patch
 
 - Added **F1 MENU** and **F5 NOTES** hints to the game-library footer, alongside the existing F2, F3, F4 and F6 actions.
 - F5 opens the selected game's matching notes file from the menu; its in-game Select mapping is unchanged.
-- **fx-CG50 stability patch:** Removed Ptune2 calls on CG50 devices and hardened shutdown cleanup. This addresses an unsupported SDK interaction that could contribute to instability; the disappearing-add-ins symptom still requires confirmation on a physical calculator.
+- **fx-CG50 stability patch:** Removed Ptune2 calls on CG50 devices and hardened shutdown cleanup. The remaining F5-related launcher glitch was subsequently fixed in v1.3.2.
 
 ## Download and install
 
