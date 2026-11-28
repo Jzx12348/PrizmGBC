@@ -16,6 +16,7 @@ struct screen_rom : public emulator_screen {
 	int curScroll;
 	bool gridMode;
 	bool detailsMode;
+	bool hadLoadedRom;
 
 	virtual void setup() override;
 	virtual void select() override;
