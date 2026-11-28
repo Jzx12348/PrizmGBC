@@ -6,9 +6,9 @@ Development builds are experimental. They may contain unfinished features, bugs 
 
 ## Current development focus
 
-The v1.4.0 development cycle currently includes four interface accent colours, library filters, F1 Quick Launch, per-game Quick Resume autosaves, visible-row library rendering and the F5 / ROM-search stability fixes. The previously reported F5 / launcher regression appears resolved in the latest physical-calculator testing. Please keep repeating the no-notes-file test and launcher visibility check while testing new builds.
+The current v1.4.0 development build includes four accent colours, Quick Resume, F1 Quick Launch, the redesigned game information screen, six library filters, seven sort modes, safer control remapping, per-game control-profile persistence, an expanded FPS/frame-skip overlay and the F5 / ROM-search stability fixes. The previously reported F5 / launcher regression appears resolved in physical testing; keep repeating the no-notes-file and launcher visibility checks.
 
-The current development build now includes six library filters, seven sort modes, safer key remapping with duplicate-key swapping, per-game profile key-map persistence and an expanded FPS/frame-skip overlay. Save-state thumbnails and additional full interface themes remain under technical evaluation; they are not included yet.
+Save-state thumbnails and additional full interface themes remain under technical evaluation and are not included yet.
 
 ## Where to find development builds
 
@@ -32,6 +32,11 @@ Do not treat an Actions build as a stable release. The official stable add-in is
 
 - [ ] Add-in appears in the calculator menu and launches.
 - [ ] Game library opens and navigation works.
+- [ ] Cycle through all seven sort modes with LEFT/RIGHT in list view; verify order and selected-game retention.
+- [ ] Test all six library filters, including empty results, and confirm returning to All restores the full library.
+- [ ] Assign a physical key already used by another action; verify the two mappings swap and both actions still work.
+- [ ] Save a game profile with a custom key map, change the map, then apply the profile and verify the original mapping returns.
+- [ ] Enable the FPS counter; verify the overlay reports FPS and the current frame-skip mode without obscuring gameplay.
 - [ ] Open the game information screen; verify internal title, filename, format, file size, mapper, ROM/RAM capacities, playtime and header checksum status.
 - [ ] Test game information with valid `.gb` and `.gbc` ROMs, compressed `.gbz` files and a file with an unreadable or invalid header; confirm unavailable fields are handled cleanly.
 - [ ] A legally obtained Game Boy ROM loads.
