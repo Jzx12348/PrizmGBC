@@ -4,6 +4,7 @@ All notable user-facing changes to PrizmGBC are documented here. New development
 
 ## Unreleased · v1.4.0 development
 
+- Added four configurable interface accent colours: Mint, Cyan, Gold and Amber, selectable in Settings → System. The setting reuses a reserved settings byte, preserving the existing settings record size.
 - Fixed F5 Notes paging offsets when moving between 2 KB windows. The previous code could reset an offset and then make it negative, allowing later scrolling to access memory before the notes buffer.
 - Corrected F5 Notes filename conversion length and added regression coverage for games without a matching `.txt` file.
 - Fixed ROM-library search-handle cleanup: `FindFiles()` now closes a valid `Bfile_FindFirst` handle even when a file pattern has no matches, avoiding a possible handle leak during repeated library scans.
