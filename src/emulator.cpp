@@ -114,7 +114,8 @@ void emulator_type::run() {
 				screens[curScreen]->handleSelect();
 				break;
 			case KEY_CTRL_F1:
-				tryScreenChange(1);
+				if (curScreen == 0) screens[curScreen]->handleF1();
+				else tryScreenChange(1);
 				break;
 			case KEY_CTRL_F2:
 				tryScreenChange(2);
