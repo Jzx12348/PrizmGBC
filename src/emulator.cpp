@@ -413,7 +413,7 @@ void fillSaveStatePath(unsigned short* pFile) {
 		// Quick Resume uses a separate file and never overwrites manual slots.
 		char* extension = strrchr(filepath, '.');
 		if (extension) *extension = 0;
-		strcat(filepath, "pqu");
+		strcat(filepath, ".pqu");
 	} else {
 		filepath[strlen(filepath) - 2 - (cgb.isCGB ? 1 : 0)] = 0;
 		if (emulator.settings.saveSlot == 1) strcat(filepath, "p02");
