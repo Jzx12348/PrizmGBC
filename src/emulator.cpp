@@ -310,6 +310,11 @@ bool emulator_type::loadSettings() {
 			// v1.3.0 development builds using the previous default S/L save-state keys.
 			if (readSettings.version == 13 && len == sizeof(readSettings)) {
 				memcpy(&emulator.settings, &readSettings, sizeof(emulator_settings));
+				emulator.settings.performanceDisplayMode = readSettings.performanceDisplayMode ? 2 : 0;
+				int profileCount = emulator.settings.profileCount;
+				if (profileCount > 8) profileCount = 8;
+				for (int i = 0; i < profileCount; i++)
+					emulator.settings.profileValues[i][9] = emulator.settings.profileValues[i][9] ? 2 : 0;
 				// Update only the shipped defaults. Preserve any custom user bindings.
 				if (emulator.settings.keyMap[emu_button::STATE_SAVE] == 43)
 					emulator.settings.keyMap[emu_button::STATE_SAVE] = 59;
@@ -322,6 +327,7 @@ bool emulator_type::loadSettings() {
 			// v1.3.0 development builds before per-game profiles.
 			if (readSettings.version == 12 && len == v12Size) {
 				memcpy(&emulator.settings, &readSettings, v12Size);
+				emulator.settings.performanceDisplayMode = readSettings.performanceDisplayMode ? 2 : 0;
 				emulator.settings.profileCount = 0;
 				memset(emulator.settings.profileReserved, 0, sizeof(emulator.settings.profileReserved));
 				memset(emulator.settings.profileRoms, 0, sizeof(emulator.settings.profileRoms));
@@ -333,6 +339,7 @@ bool emulator_type::loadSettings() {
 			// v1.3.0 development builds before playtime tracking.
 			if (readSettings.version == 11 && len == v11Size) {
 				memcpy(&emulator.settings, &readSettings, v11Size);
+				emulator.settings.performanceDisplayMode = readSettings.performanceDisplayMode ? 2 : 0;
 				emulator.settings.playtimeCount = 0;
 				memset(emulator.settings.playtimeReserved, 0, sizeof(emulator.settings.playtimeReserved));
 				memset(emulator.settings.playtimeRoms, 0, sizeof(emulator.settings.playtimeRoms));
@@ -344,6 +351,7 @@ bool emulator_type::loadSettings() {
 			// Preserve v1.2.0 settings while introducing the persistent library view.
 			if (readSettings.version == 10 && len == v11Size) {
 				memcpy(&emulator.settings, &readSettings, v11Size);
+				emulator.settings.performanceDisplayMode = readSettings.performanceDisplayMode ? 2 : 0;
 				emulator.settings.libraryView = 0;
 				emulator.settings.playtimeCount = 0;
 				memset(emulator.settings.playtimeReserved, 0, sizeof(emulator.settings.playtimeReserved));
@@ -356,6 +364,7 @@ bool emulator_type::loadSettings() {
 			// Preserve v1.2.0 development settings from before selectable save slots.
 			if (readSettings.version == 9 && len == v9Size) {
 				memcpy(&emulator.settings, &readSettings, v9Size);
+				emulator.settings.performanceDisplayMode = readSettings.performanceDisplayMode ? 2 : 0;
 				emulator.settings.saveSlot = 0;
 				emulator.settings.libraryView = 0;
 				emulator.settings.playtimeCount = 0;
@@ -369,6 +378,7 @@ bool emulator_type::loadSettings() {
 			// Preserve v1.1.0 settings and favourites.
 			if (readSettings.version == 8 && len == v8Size) {
 				memcpy(&emulator.settings, &readSettings, v8Size);
+				emulator.settings.performanceDisplayMode = readSettings.performanceDisplayMode ? 2 : 0;
 				emulator.settings.recentCount = 0;
 				memset(emulator.settings.recentRoms, 0, sizeof(emulator.settings.recentRoms));
 				emulator.settings.sortMode = 0;
