@@ -6,7 +6,7 @@ Development builds are experimental. They may contain unfinished features, bugs 
 
 ## Current development focus
 
-The current v1.4.0 development build includes four accent colours, Quick Resume, F1 Quick Launch, the redesigned game information screen, six library filters, seven sort modes, safer control remapping, per-game control-profile persistence, a selectable Performance Display (Off, FPS or full FPS + frame-skip overlay), optimized FPS sampling, and the F5 / ROM-search stability fixes. The previously reported F5 / launcher regression appears resolved in physical testing; keep repeating the no-notes-file and launcher visibility checks.
+The current v1.4.0 development build includes four accent colours, Quick Resume, F1 Quick Launch, the redesigned game information screen, six library filters, seven sort modes, safer control remapping, per-game control-profile persistence, a selectable Performance Display (Off, FPS or full FPS + frame-skip overlay), optimized FPS sampling, a refined Settings layout, faster cached-library return after MENU, and the F5 / ROM-search stability fixes. The previously reported F5 / launcher regression appears resolved in physical testing; keep repeating the no-notes-file and launcher visibility checks.
 
 Save-state thumbnails and additional full interface themes remain under technical evaluation and are not included yet.
 
@@ -32,6 +32,10 @@ Do not treat an Actions build as a stable release. The official stable add-in is
 
 - [ ] Add-in appears in the calculator menu and launches.
 - [ ] Game library opens and navigation works.
+- [ ] Launch a game, press MENU, and time the return to the library. Repeat several times and confirm the ROM list returns without a full directory rescan or missing entries.
+- [ ] Repeat MENU exits with `.gb`, `.gbc` and `.gbz` games; confirm Quick Resume and battery-backed SRAM are still saved.
+- [ ] Navigate all five Settings tabs; confirm the selected tab, row highlight, option values and footer hints remain aligned.
+- [ ] In Settings → System, move through all seven options and confirm the last row remains inside the panel without touching the footer.
 - [ ] Test long ROM filenames in list and grid views; verify text truncates with an ellipsis and never overlaps the R/favourite markers or right-side panel.
 - [ ] Test the longest sort and filter labels, especially MOST PLAYED and GAME BOY COLOR; verify the labels remain separated.
 - [ ] Check the selected-game side panel with long filenames, Game Boy Color and compressed games, short and long playtimes, favourites and unplayed titles. No text should cross the panel edge or collide with another row.
