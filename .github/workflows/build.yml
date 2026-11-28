@@ -20,7 +20,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Jzx12348/PrizmSDK
-          ref: master
+          # Pin the SDK revision so builds remain reproducible.
+          ref: 87e84decdf823e17eca2c63a4e13af7187defdf5
           path: PrizmSDK
 
       - name: Check out PrizmGBC
