@@ -181,6 +181,18 @@ void screen_rom::sortFiles() {
 	}
 }
 
+void screen_rom::rebuildVisibleFiles() {
+	numVisibleFiles = 0;
+	unsigned char filter = emulator.settings.libraryFilter;
+	for (int i = 0; i < numFiles && numVisibleFiles < 64; i++) {
+		bool include = filter == 0 ||
+			(filter == 1 && findFavorite(files[fileIndex].path) >= 0) ||
+			(filter == 2 && findRecent(files[fileIndex].path) >= 0);
+		if (include) visibleIndices[numVisibleFiles++] = i;
+	}
+	if (selectedFile >= numVisibleFiles) selectedFile = numVisibleFiles > 0 ? numVisibleFiles - 1 : 0;
+}
+
 void screen_rom::discoverFiles() {
 	files = new foundFile[64];
 	numFiles = 0;
@@ -188,6 +200,7 @@ void screen_rom::discoverFiles() {
 	FindFiles("\\\\fls0\\*.gbc", files, numFiles);			// gameboy color
 	FindFiles("\\\\fls0\\*.gb", files, numFiles);			// gameboy
 	sortFiles();
+	rebuildVisibleFiles();
 	// TODO : These don't work on Prizm?
 	// FindFiles("\\\\fls0\\Games\\*.gb", files, numFiles);
 	// FindFiles("\\\\fls0\\ROMS\\*.gb", files, numFiles);
@@ -217,9 +230,9 @@ void screen_rom::drawGameDetails() {
 
 	unsigned char header[0x150];
 	int fileSize = 0;
-	bool valid = readGameHeader(files[selectedFile].path, header, fileSize);
+	bool valid = readGameHeader(files[visibleIndices[selectedFile]].path, header, fileSize);
 	Print(18, 60, "FILE", false, getUIAccentColor());
-	Print(18, 78, files[selectedFile].path, true, COLOR_WHITE);
+	Print(18, 78, files[visibleIndices[selectedFile]].path, true, COLOR_WHITE);
 	if (!valid) {
 		Print(18, 111, "HEADER UNAVAILABLE", true, COLOR_WHITE);
 		Print(18, 132, "The file could not be", false, COLOR_SILVER);
@@ -251,7 +264,7 @@ void screen_rom::drawGameDetails() {
 		Print(204, 174, (header[ROM_OFFSET_GBC] == 0x80 || header[ROM_OFFSET_GBC] == 0xC0) ?
 			"GAME BOY COLOR" : "GAME BOY / DMG", false, getUIAccentColor());
 
-		unsigned int playedSeconds = findPlaytime(files[selectedFile].path);
+		unsigned int playedSeconds = findPlaytime(files[visibleIndices[selectedFile]].path);
 		unsigned int playedMinutes = playedSeconds / 60;
 		char playtimeText[32];
 		if (playedMinutes >= 60) {
@@ -268,7 +281,7 @@ void screen_rom::drawGameDetails() {
 	footer.x1 = 0; footer.x2 = 383; footer.y1 = 192; footer.y2 = 215; footer.mode = 1;
 	Bdisp_AreaClr(&footer, 1, COLOR_BLACK);
 	Print(10, 198, "EXE BACK TO LIBRARY", false, COLOR_SILVER);
-	Print(178, 198, findFavorite(files[selectedFile].path) >= 0 ? "F3 UNFAVOURITE" : "F3 FAVOURITE", false, COLOR_YELLOW);
+	Print(178, 198, findFavorite(files[visibleIndices[selectedFile]].path) >= 0 ? "F3 UNFAVOURITE" : "F3 FAVOURITE", false, COLOR_YELLOW);
 	Print(292, 198, "F6 PLAY", false, getUIAccentColor());
 	DrawFrame(0);
 }
@@ -288,7 +301,7 @@ void screen_rom::drawFiles() {
 	Print(12, 5, "PRIZMGBC", true, COLOR_WHITE);
 	Print(12, 24, "GAME LIBRARY", false, getUIAccentColor());
 	char countText[24];
-	sprintf(countText, "%d GAMES", numFiles);
+	sprintf(countText, "%d GAMES", numVisibleFiles);
 	Print(286, 5, "v1.4.0", false, getUIAccentColor());
 	Print(300, 24, countText, false, COLOR_SILVER);
 
@@ -300,23 +313,26 @@ void screen_rom::drawFiles() {
 	detail.x1 = 261; detail.x2 = 376; detail.y1 = 52; detail.y2 = 181; detail.mode = 1;
 	Bdisp_AreaClr(&detail, 1, COLOR_BLACK);
 
-	if (!numFiles) {
-		Print(20, 82, "LIBRARY EMPTY", true, COLOR_WHITE);
-		Print(20, 103, "Add game files to the", false, COLOR_SILVER);
-		Print(20, 117, "calculator root folder.", false, COLOR_SILVER);
+	if (!numVisibleFiles) {
+		Print(20, 82, numFiles ? "NO MATCHING GAMES" : "LIBRARY EMPTY", true, COLOR_WHITE);
+		Print(20, 103, numFiles ? "Change Library Filter" : "Add game files to the", false, COLOR_SILVER);
+		Print(20, 117, numFiles ? "in Settings > System." : "calculator root folder.", false, COLOR_SILVER);
 		Print(20, 145, "GB  /  GBC  /  GBZ", false, getUIAccentColor());
 	} else {
-		const char* sortNames[] = { "SORT: NAME", "SORT: RECENT", "SORT: FAVOURITES", "SORT: PLAYTIME" };
+		const char* sortNames[] = { "NAME", "RECENT", "FAVOURITES", "PLAYTIME" };
+		const char* filterNames[] = { "ALL", "FAVOURITES", "RECENT" };
 		Print(16, 56, sortNames[emulator.settings.sortMode < 4 ? emulator.settings.sortMode : 0], false, getUIAccentColor());
+		Print(145, 56, filterNames[emulator.settings.libraryFilter < 3 ? emulator.settings.libraryFilter : 0], false, COLOR_SILVER);
 		if (!gridMode) {
 			int firstVisible = curScroll > 1 ? (curScroll + 14) / 16 : 0;
 			int lastVisible = (curScroll + 102) / 16 + 1;
 			if (lastVisible > numFiles) lastVisible = numFiles;
-			for (int i = firstVisible; i < lastVisible; i++) {
+			for (int i = firstVisible; i < lastVisible && i < numVisibleFiles; i++) {
+				int fileIndex = visibleIndices[i];
 				int curY = i * 16 - curScroll + 73;
 				if (curY >= 72 && curY < 176) {
-					bool isRecent = findRecent(files[i].path) >= 0;
-					bool isFavorite = findFavorite(files[i].path) >= 0;
+					bool isRecent = findRecent(files[fileIndex].path) >= 0;
+					bool isFavorite = findFavorite(files[fileIndex].path) >= 0;
 					if (i == selectedFile) {
 						display_fill selected;
 						selected.x1 = 10; selected.x2 = 251;
@@ -332,15 +348,16 @@ void screen_rom::drawFiles() {
 					char index[8];
 					sprintf(index, "%02d", i + 1);
 					Print(18, curY, index, false, COLOR_SILVER);
-					Print(43, curY, files[i].path, i == selectedFile, COLOR_WHITE);
+					Print(43, curY, files[fileIndex].path, i == selectedFile, COLOR_WHITE);
 					if (isRecent) Print(216, curY, "R", false, getUIAccentColor());
 					if (isFavorite) Print(232, curY, "*", true, COLOR_YELLOW);
 				}
 			}
 		} else {
 			for (int slot = 0; slot < 6; slot++) {
-				int fileIndex = curScroll + slot;
-				if (fileIndex >= numFiles) break;
+				int visibleIndex = curScroll + slot;
+				if (visibleIndex >= numVisibleFiles) break;
+				int fileIndex = visibleIndices[visibleIndex];
 				int column = slot % 2;
 				int row = slot / 2;
 				int x = 12 + column * 120;
@@ -372,10 +389,10 @@ void screen_rom::drawFiles() {
 
 		// Selected game details.
 		Print(270, 59, "SELECTED", false, getUIAccentColor());
-		Print(270, 82, files[selectedFile].path, true, COLOR_WHITE);
+		Print(270, 82, files[visibleIndices[selectedFile]].path, true, COLOR_WHITE);
 		Print(270, 112, "FORMAT", false, COLOR_SILVER);
 		const char* format = "GAME BOY";
-		const char* filename = files[selectedFile].path;
+		const char* filename = files[visibleIndices[selectedFile]].path;
 		int length = strlen(filename);
 		if (length >= 4 && (filename[length - 3] == 'g' || filename[length - 3] == 'G') &&
 			(filename[length - 2] == 'b' || filename[length - 2] == 'B') &&
@@ -385,13 +402,13 @@ void screen_rom::drawFiles() {
 			(filename[length - 1] == 'z' || filename[length - 1] == 'Z')) format = "COMPRESSED";
 		Print(270, 126, format, false, COLOR_WHITE);
 		Print(270, 151, "PLAYTIME", false, COLOR_SILVER);
-		unsigned int playedSeconds = findPlaytime(files[selectedFile].path);
+		unsigned int playedSeconds = findPlaytime(files[visibleIndices[selectedFile]].path);
 		char playedText[20];
 		if (playedSeconds >= 3600) sprintf(playedText, "%uH %uM", playedSeconds / 3600, (playedSeconds / 60) % 60);
 		else if (playedSeconds >= 60) sprintf(playedText, "%u MIN", playedSeconds / 60);
 		else strcpy(playedText, playedSeconds ? "UNDER 1 MIN" : "NOT PLAYED");
 		Print(270, 165, playedText, false, COLOR_WHITE);
-		Print(270, 180, findFavorite(files[selectedFile].path) >= 0 ? "FAVOURITE *" : "F3 TO FAVOURITE", false, COLOR_YELLOW);
+		Print(270, 180, findFavorite(files[visibleIndices[selectedFile]].path) >= 0 ? "FAVOURITE *" : "F3 TO FAVOURITE", false, COLOR_YELLOW);
 	}
 
 	// Consistent footer navigation.
@@ -442,8 +459,8 @@ void screen_rom::select() {
 
 	// if our selected file from settings is in the rom list
 	selectedFile = 0;
-	for (int i = 0; i < numFiles; i++) {
-		if (!strcmp(files[i].path, emulator.settings.selectedRom)) {
+	for (int i = 0; i < numVisibleFiles; i++) {
+		if (!strcmp(files[visibleIndices[i]].path, emulator.settings.selectedRom)) {
 			selectedFile = i;
 			if (wasLoaded) {
 				loadedFile = i;
@@ -452,18 +469,18 @@ void screen_rom::select() {
 		}
 	}
 	
-	if (numFiles) checkScroll();
+	if (numVisibleFiles) checkScroll();
 	drawFiles();
 }
 
 void screen_rom::deselect() {
-	if (numFiles) {
-		strcpy(emulator.settings.selectedRom, files[selectedFile].path);
+	if (numVisibleFiles) {
+		strcpy(emulator.settings.selectedRom, files[visibleIndices[selectedFile]].path);
 		if (selectedFile == loadedFile) {
 			char romFile[64];
 			unsigned short pFile[256];
 			strcpy(romFile, "\\\\fls0\\");
-			strcat(romFile, files[selectedFile].path);
+			strcat(romFile, files[visibleIndices[selectedFile]].path);
 			Bfile_StrToName_ncpy(pFile, (const char*) romFile, strlen(romFile) + 2);
 			mbc.romFile = Bfile_OpenFile_OS(pFile, READ, 0);
 		}
@@ -498,18 +515,18 @@ bool screen_rom::checkScroll() {
 }
 
 void screen_rom::handleUp() {
-	if (numFiles) {
+	if (numVisibleFiles) {
 		selectedFile = gridMode ? (selectedFile >= 2 ? selectedFile - 2 : selectedFile) :
-			(selectedFile + numFiles - 1) % numFiles;
+			(selectedFile + numVisibleFiles - 1) % numVisibleFiles;
 		checkScroll();
 		drawFiles();
 	}
 }
 
 void screen_rom::handleDown() {
-	if (numFiles) {
+	if (numVisibleFiles) {
 		if (gridMode) {
-			selectedFile = selectedFile + 2 < numFiles ? selectedFile + 2 : selectedFile;
+			selectedFile = selectedFile + 2 < numVisibleFiles ? selectedFile + 2 : selectedFile;
 		} else {
 			selectedFile = (selectedFile + 1) % numFiles;
 		}
@@ -520,20 +537,24 @@ void screen_rom::handleDown() {
 
 void screen_rom::changeSort(int direction) {
 	char selectedName[32] = { 0 };
-	if (numFiles && selectedFile >= 0 && selectedFile < numFiles) {
-		strcpy(selectedName, files[selectedFile].path);
+	if (numVisibleFiles && selectedFile >= 0 && selectedFile < numFiles) {
+		strcpy(selectedName, files[visibleIndices[selectedFile]].path);
 	}
 	emulator.settings.sortMode = (emulator.settings.sortMode + 4 + direction) % 4;
 	sortFiles();
 	selectedFile = 0;
-	for (int i = 0; i < numFiles; i++) {
-		if (!strcmp(files[i].path, selectedName)) {
+	rebuildVisibleFiles();
+	for (int i = 0; i < numVisibleFiles; i++) {
+		if (!strcmp(files[visibleIndices[i]].path, selectedName)) {
 			selectedFile = i;
 			break;
 		}
 	}
 	checkScroll();
 	emulator.saveSettings();
+	rebuildVisibleFiles();
+	selectedFile = 0;
+	checkScroll();
 	drawFiles();
 }
 
@@ -549,7 +570,7 @@ void screen_rom::handleLeft() {
 
 void screen_rom::handleRight() {
 	if (gridMode) {
-		if (numFiles && selectedFile % 2 == 0 && selectedFile + 1 < numFiles) selectedFile++;
+		if (numFiles && selectedFile % 2 == 0 && selectedFile + 1 < numVisibleFiles) selectedFile++;
 		checkScroll();
 		drawFiles();
 	} else {
@@ -558,15 +579,15 @@ void screen_rom::handleRight() {
 }
 
 void screen_rom::handleSelect() {
-	if (!numFiles) return;
+	if (!numVisibleFiles) return;
 	detailsMode = !detailsMode;
 	drawFiles();
 }
 
 int screen_rom::findFileIndex(const char* filename) const {
 	if (!filename || !filename[0]) return -1;
-	for (int i = 0; i < numFiles; i++) {
-		if (!strcmp(files[i].path, filename)) return i;
+	for (int i = 0; i < numVisibleFiles; i++) {
+		if (!strcmp(files[visibleIndices[i]].path, filename)) return i;
 	}
 	return -1;
 }
@@ -578,11 +599,16 @@ void screen_rom::handleF1() {
 
 	// Launch the most recently played ROM directly from the library.
 	int recentIndex = findFileIndex(emulator.settings.recentRoms[0]);
+	if (recentIndex < 0 && emulator.settings.libraryFilter != 0) {
+		emulator.settings.libraryFilter = 0;
+		rebuildVisibleFiles();
+		recentIndex = findFileIndex(emulator.settings.recentRoms[0]);
+	}
 	if (recentIndex < 0) return;
 
 	selectedFile = recentIndex;
 	checkScroll();
-	strcpy(emulator.settings.selectedRom, files[selectedFile].path);
+	strcpy(emulator.settings.selectedRom, files[visibleIndices[selectedFile]].path);
 	emulator.saveSettings();
 	emulator.tryScreenChange(6);
 }
@@ -598,9 +624,9 @@ void screen_rom::handleF4() {
 }
 
 void screen_rom::handleF3() {
-	if (!numFiles) return;
+	if (!numVisibleFiles) return;
 
-	const char* filename = files[selectedFile].path;
+	const char* filename = files[visibleIndices[selectedFile]].path;
 	int favorite = findFavorite(filename);
 	int count = emulator.settings.favoriteCount;
 	if (count > 8) count = 8;
