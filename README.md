@@ -166,10 +166,22 @@ Released. Includes game information pages, persistent grid/list layout, refined 
 
 In development. The first development cycle also includes regression fixes carried forward from v1.3.2 testing.
 
-- Four interface accent colours are implemented in the current development build; additional themes remain planned.
-- Configurable game controls.
-- Save-state previews, if technically practical.
-- Expanded performance statistics.
+**Implemented in the current development build**
+- Four interface accent colours: Mint, Cyan, Gold and Amber.
+- Quick Resume with a dedicated per-game autosave.
+- F1 Quick Launch for the most recently played game.
+- Persistent All, Favourites and Recently Played library filters.
+- Visible-row library rendering optimisation.
+
+**Remaining v1.4.0 development targets**
+- Additional interface themes and personalisation options beyond the four current accent colours.
+- Expanded configurable game controls and per-game control options.
+- Save-state previews, if technically practical within calculator memory and storage limits.
+- More library sorting and filtering options beyond the current three filters.
+- Expanded in-game performance statistics and diagnostics.
+- A reworked game information tab with clearer, more useful per-game details.
+
+These targets are planned work, not features promised in the current development build. Save-state previews will depend on technical feasibility on the fx-CG50.
 
 ### v1.5.0 · Game Library Evolution
 
