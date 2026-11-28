@@ -179,7 +179,7 @@ In development. The first development cycle also includes regression fixes carri
 - Save-state previews, if technically practical within calculator memory and storage limits.
 - More library sorting and filtering options beyond the current three filters.
 - Expanded in-game performance statistics and diagnostics.
-- A reworked game information tab with clearer, more useful per-game details.
+- A redesigned game information screen with a prominent game identity card, cartridge mapper and memory details, playtime, and ROM header-checksum status.
 
 These targets are planned work, not features promised in the current development build. Save-state previews will depend on technical feasibility on the fx-CG50.
 
