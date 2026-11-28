@@ -79,7 +79,7 @@ void screen_faq::loadFAQ() {
 	if (!extension) return;
 	strcpy(extension, ".txt");
 
-	Bfile_StrToName_ncpy(wFile, filename, strlen(filename) + 1);
+	Bfile_StrToName_ncpy(wFile, filename, strlen(filename) + 2);
 	faqHandle = Bfile_OpenFile_OS(wFile, READ, 0);
 	if (faqHandle < 0) {
 		return;
