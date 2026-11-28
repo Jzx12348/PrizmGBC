@@ -22,7 +22,7 @@ The project is primarily developed for the **Casio fx-CG50**. Compatibility and 
 - **Playtime tracking** and playtime-based sorting.
 - **Three-slot save-state manager** for the currently loaded game.
 - **F3 saves and F4 loads** the selected save-state slot, in the manager and during gameplay.
-- **Function-key shortcuts**: F1 launches the last played game, F2 Settings, F3 Favourite, F4 List/Grid, F5 Notes and F6 Play.
+- **Function-key shortcuts**: F1 returns to the library from other menus, F2 Settings, F3 Favourite, F4 List/Grid, F5 Notes and F6 Play. In v1.4.0 development, F1 also launches the last played game directly from the library.
 - **Categorised settings** for Performance, Display, Controls, Audio and System, with improved tab spacing.
 - **Configurable key mappings** and display modes including native 1×, 1.5× Fit and 2× Crop.
 - **Native calculator installation** through a .g3a add-in.
@@ -40,12 +40,12 @@ The project is primarily developed for the **Casio fx-CG50**. Compatibility and 
 - Six persistent library filters: All, Favourites, Recently Played, Unplayed, Game Boy Color and Compressed.
 - Seven library sort modes: Name A–Z, Recent, Favourites, Most Played, Name Z–A, Least Played and Unplayed First.
 - Control remapping swaps an existing duplicate physical-key binding automatically. Per-game profiles preserve custom key maps.
-- Expanded in-game performance overlay with live FPS and frame-skip mode.
+- Selectable performance display: Off, compact FPS-only counter or full FPS + frame-skip overlay. The FPS sample is updated every 30 frames, and display text is reformatted only when its values change.
 - Visible-row library rendering optimisation.
 - Reworked the main library's selected-game side panel with width-aware text fitting, shorter status labels and clear separators. Long filenames and detail-screen metadata are truncated safely instead of colliding with adjacent content.
 - F5 Notes paging/path fixes and ROM search-handle cleanup. The earlier launcher regression appears resolved in physical testing and remains in the regression checklist.
 
-Save-state thumbnails and additional full interface themes remain under evaluation. They are not included in the current development build.
+The Performance Display setting is available under Settings → System. `FS` means frame skip: `FS:AUTO` indicates automatic frame skipping, while `FS:n` reports the configured fixed frame-skip value. Save-state thumbnails and additional full interface themes remain exploratory and are not included in the current development build.
 
 ## v1.3.1 patch
 
@@ -80,7 +80,7 @@ The default mappings are listed below. They can be changed in the in-emulator Co
 | Increase volume | + |
 | Decrease volume | - |
 
-In the game library, **F1** launches the most recently played game and restores its dedicated Quick Resume state when available. From other menus, **F1** returns to the library. **F5** opens the selected game's matching `.txt` notes file; during gameplay, **F5** retains its Game Boy Select mapping.
+In the v1.4.0 development build, **F1** launches the most recently played game from the library and restores its dedicated Quick Resume state when available. From other menus, **F1** returns to the library. **F5** opens the selected game's matching `.txt` notes file; during gameplay, **F5** retains its Game Boy Select mapping.
 
 The **MENU** key exits the current game to the emulator menu. Press MENU again to return to the calculator's main system.
 
