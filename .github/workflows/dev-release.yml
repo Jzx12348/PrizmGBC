@@ -80,9 +80,9 @@ jobs:
             - **Library layout polish:** Reworks the selected-game side panel and adds width-aware text fitting across list, grid, filter labels and game information.
             - **Interface personalisation:** Four selectable accent colours: Mint, Cyan, Gold and Amber.
             - **Library performance:** List rendering now processes only visible rows, reducing unnecessary off-screen work.
-            - **Settings redesign:** Clearer category labels, a structured options panel, improved row spacing and a more readable seven-option System category.
-            - **Faster MENU return:** The ROM library is retained in memory across gameplay screen changes, avoiding repeated scans for `.gbz`, `.gbc` and `.gb` files. Quick Resume also skips a redundant gameplay redraw immediately before returning to the library.
-            - **Save-state previews:** Each manual slot can store an 80 × 72 thumbnail and its captured 64-colour palette in a separate per-game `.pv1`, `.pv2` or `.pv3` companion file. Preview data is independent of the save-state format and Quick Resume.
+            - **Settings redesign:** Clearer category labels, a two-column System page with all eight options, improved label/value alignment and immediate theme/accent persistence.
+            - **Faster MENU return:** The ROM library is retained in memory across gameplay screen changes, avoiding repeated scans and unnecessary sorting. Redundant full-screen redraws are removed, and save-state data is staged in a reusable buffer and written in bounded 16 KB chunks to reduce flash I/O overhead.
+            - **Save-state previews:** Each manual slot stores its own 80 × 72 thumbnail and captured 64-colour palette in a separate per-game `.pv1`, `.pv2` or `.pv3` companion file. The latest complete gameplay frame is captured for in-game F3 saves as well as MENU exits; stored slot previews remain independent of Quick Resume.
             - **F5 Notes and library stability:** Includes notes paging and path fixes plus ROM search-handle cleanup. The previously reported F5 / launcher regression appears resolved in physical-calculator testing and remains in the regression checklist.
 
             ## v1.4.0 development roadmap
