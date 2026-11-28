@@ -6,9 +6,9 @@ Development builds are experimental. They may contain unfinished features, bugs 
 
 ## Current development focus
 
-The current v1.4.0 development build includes four accent colours, Quick Resume, F1 Quick Launch, the redesigned game information screen, six library filters, seven sort modes, safer control remapping, per-game control-profile persistence, a selectable Performance Display (Off, FPS or full FPS + frame-skip overlay), optimized FPS sampling, a refined Settings layout, faster cached-library return after MENU, persistent per-slot save-state previews, and the F5 / ROM-search stability fixes. The previously reported F5 / launcher regression appears resolved in physical testing; keep repeating the no-notes-file and launcher visibility checks.
+The current v1.4.0 development build includes four complete interface themes (Graphite, OLED, Classic and Paper) with independent accent colours, Quick Resume, F1 Quick Launch, the redesigned game information screen, six library filters, seven sort modes, safer control remapping, per-game control-profile persistence, a selectable Performance Display (Off, FPS or full FPS + frame-skip overlay), optimized FPS sampling, a refined Settings layout, faster cached-library return after MENU, persistent per-slot save-state previews, and the F5 / ROM-search stability fixes. The previously reported F5 / launcher regression appears resolved in physical testing; keep repeating the no-notes-file and launcher visibility checks.
 
-Additional full interface themes remain under technical evaluation. Save-state previews are implemented in the current development source and need physical-calculator testing.
+All planned v1.4.0 features are implemented in the current development source. The four themes and the v1.5 settings migration need physical-calculator testing.
 
 ## Where to find development builds
 
@@ -40,7 +40,11 @@ Do not treat an Actions build as a stable release. The official stable add-in is
 - [ ] Launch a game, press MENU, and time the return to the library. Repeat several times and confirm the ROM list returns without a full directory rescan or missing entries.
 - [ ] Repeat MENU exits with `.gb`, `.gbc` and `.gbz` games; confirm Quick Resume and battery-backed SRAM are still saved.
 - [ ] Navigate all five Settings tabs; confirm the selected tab, row highlight, option values and footer hints remain aligned.
-- [ ] In Settings → System, move through all seven options and confirm the last row remains inside the panel without touching the footer.
+- [ ] Cycle through Graphite, OLED, Classic and Paper. Check the library, Settings, Game Information, Save State Manager and Notes screens for readable text, visible borders and consistent panels.
+- [ ] Change the accent colour independently under each theme; verify the accent changes without replacing the selected theme palette.
+- [ ] Restart the add-in after selecting each theme and confirm the theme and accent preferences persist.
+- [ ] Upgrade from a v1.4.0 development build with settings version 15; confirm it defaults to Graphite while preserving other preferences, library data, profiles and key mappings.
+- [ ] In Settings → System, move through all eight options and confirm the last row remains inside the panel without touching the footer.
 - [ ] Test long ROM filenames in list and grid views; verify text truncates with an ellipsis and never overlaps the R/favourite markers or right-side panel.
 - [ ] Test the longest sort and filter labels, especially MOST PLAYED and GAME BOY COLOR; verify the labels remain separated.
 - [ ] Check the selected-game side panel with long filenames, Game Boy Color and compressed games, short and long playtimes, favourites and unplayed titles. No text should cross the panel edge or collide with another row.
