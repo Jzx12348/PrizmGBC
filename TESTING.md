@@ -8,7 +8,7 @@ Development builds are experimental. They may contain unfinished features, bugs 
 
 The v1.4.0 development cycle currently includes four interface accent colours, library filters, F1 Quick Launch, per-game Quick Resume autosaves, visible-row library rendering and the F5 / ROM-search stability fixes. The previously reported F5 / launcher regression appears resolved in the latest physical-calculator testing. Please keep repeating the no-notes-file test and launcher visibility check while testing new builds.
 
-Further v1.4.0 targets include expanded game-control configuration, more library sorting and filtering, broader performance statistics, a reworked game information tab and save-state previews if technically practical. These are not all present in the current build. Add focused tests as each feature is implemented; save-state previews must be evaluated against calculator memory and storage limits.
+The current development build now includes six library filters, seven sort modes, safer key remapping with duplicate-key swapping, per-game profile key-map persistence and an expanded FPS/frame-skip overlay. Save-state thumbnails and additional full interface themes remain under technical evaluation; they are not included yet.
 
 ## Where to find development builds
 
