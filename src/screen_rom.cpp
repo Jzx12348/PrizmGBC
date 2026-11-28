@@ -19,12 +19,13 @@ static void FindFiles(const char* path, foundFile* toArray, int& numFound) {
 	Bfile_StrToName_ncpy(filter, path, 0x50); // Overkill
 
 	ret = Bfile_FindFirst((const char*)filter, &handle, (char*)found, &info);
-	if (ret != 0) return;
 
+	// Always close a valid search handle, including when no files match.
+	// Repeated library scans must not leak calculator file-search handles.
 	while (ret == 0 && numFound < 64) {
 		Bfile_NameToStr_ncpy(toArray[numFound++].path, found, 32);
 		ret = Bfile_FindNext(handle, (char*)found, (char*)&info);
-	};
+	}
 
 	if (handle >= 0) Bfile_FindClose(handle);
 }
