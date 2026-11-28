@@ -426,8 +426,8 @@ void screen_rom::drawFiles() {
 	} else {
 		const char* sortNames[] = { "NAME A-Z", "RECENT", "FAVOURITES", "MOST PLAYED", "NAME Z-A", "LEAST PLAYED", "UNPLAYED" };
 		const char* filterNames[] = { "ALL", "FAVOURITES", "RECENT", "UNPLAYED", "GAME BOY COLOR", "COMPRESSED" };
-		Print(16, 56, sortNames[emulator.settings.sortMode < 7 ? emulator.settings.sortMode : 0], false, getUIAccentColor());
-		Print(145, 56, filterNames[emulator.settings.libraryFilter < 6 ? emulator.settings.libraryFilter : 0], false, COLOR_SILVER);
+		printFitted(16, 56, sortNames[emulator.settings.sortMode < 7 ? emulator.settings.sortMode : 0], 112, false, getUIAccentColor());
+		printFitted(145, 56, filterNames[emulator.settings.libraryFilter < 6 ? emulator.settings.libraryFilter : 0], 104, false, COLOR_SILVER);
 		if (!gridMode) {
 			int firstVisible = curScroll > 1 ? (curScroll + 14) / 16 : 0;
 			int lastVisible = (curScroll + 102) / 16 + 1;
@@ -453,7 +453,7 @@ void screen_rom::drawFiles() {
 					char index[8];
 					sprintf(index, "%02d", i + 1);
 					Print(18, curY, index, false, COLOR_SILVER);
-					Print(43, curY, files[fileIndex].path, i == selectedFile, COLOR_WHITE);
+					printFitted(43, curY, files[fileIndex].path, 164, i == selectedFile, COLOR_WHITE);
 					if (isRecent) Print(216, curY, "R", false, getUIAccentColor());
 					if (isFavorite) Print(232, curY, "*", true, COLOR_YELLOW);
 				}
@@ -477,17 +477,10 @@ void screen_rom::drawFiles() {
 					marker.y1 = y; marker.y2 = y + 29; marker.mode = 1;
 					Bdisp_AreaClr(&marker, 1, getUIAccentColor());
 				}
-				char label[20];
-				int length = strlen(files[fileIndex].path);
-				if (length > 15) {
-					memcpy(label, files[fileIndex].path, 12);
-					strcpy(label + 12, "...");
-				} else {
-					strcpy(label, files[fileIndex].path);
-				}
-				Print(x + 8, y + 6, label, visibleIndex == selectedFile, COLOR_WHITE);
+				printFitted(x + 8, y + 6, files[fileIndex].path, 96,
+					visibleIndex == selectedFile, COLOR_WHITE);
 				Print(x + 8, y + 19, findFavorite(files[fileIndex].path) >= 0 ? "FAVOURITE" :
-					(findRecent(files[fileIndex].path) >= 0 ? "RECENTLY PLAYED" : "GAME FILE"),
+					(findRecent(files[fileIndex].path) >= 0 ? "RECENT" : "GAME FILE"),
 					false, COLOR_SILVER);
 			}
 		}
