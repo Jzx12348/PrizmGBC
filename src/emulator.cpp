@@ -187,7 +187,7 @@ bool emulator_type::saveGameProfile(const char* filename) {
 	values[6] = settings.obj1ColorPalette;
 	values[7] = settings.obj2ColorPalette;
 	values[8] = settings.sound;
-	values[9] = settings.fpsCounter;
+	values[9] = settings.performanceDisplayMode;
 	values[10] = settings.saveSlot;
 	for (int i = 0; i < emu_button::MAX; i++) values[11 + i] = settings.keyMap[i];
 	settings.profileCount = count;
@@ -212,7 +212,7 @@ bool emulator_type::applyGameProfile(const char* filename) {
 		settings.obj1ColorPalette = values[6] < numPalettes() ? values[6] : 0;
 		settings.obj2ColorPalette = values[7] < numPalettes() ? values[7] : 0;
 		settings.sound = values[8] ? 1 : 0;
-		settings.fpsCounter = values[9] ? 1 : 0;
+		settings.performanceDisplayMode = values[9] <= 2 ? values[9] : 2;
 		settings.saveSlot = values[10] < 3 ? values[10] : 0;
 		for (int i = 0; i < emu_button::MAX; i++) settings.keyMap[i] = values[11 + i];
 		saveSettings();
@@ -238,7 +238,7 @@ void emulator_type::defaultSettings() {
 	settings.clampSpeed = true;
 	settings.useCGBColors = true;
 	settings.sound = false;
-	settings.fpsCounter = true;
+	settings.performanceDisplayMode = 2;
 	settings.favoriteCount = 0;
 	memset(settings.favoriteRoms, 0, sizeof(settings.favoriteRoms));
 	settings.recentCount = 0;
@@ -289,6 +289,15 @@ bool emulator_type::loadSettings() {
 			!MCSGetData1(0, len, &readSettings)) {
 			if (readSettings.version == SETTINGS_VERSION && len == sizeof(readSettings)) {
 				memcpy(&emulator.settings, &readSettings, sizeof(emulator_settings));
+				return true;
+			}
+
+			// v1.4.0 settings: upgrade the former FPS on/off toggle to display modes.
+			// Existing ON users retain the full FPS + frame-skip overlay; OFF stays OFF.
+			if (readSettings.version == 14 && len == sizeof(readSettings)) {
+				memcpy(&emulator.settings, &readSettings, sizeof(emulator_settings));
+				emulator.settings.performanceDisplayMode = readSettings.performanceDisplayMode ? 2 : 0;
+				emulator.settings.version = SETTINGS_VERSION;
 				return true;
 			}
 
