@@ -480,11 +480,15 @@ static void fillSavePreviewPath(unsigned short* pFile, int slot) {
 
 bool emulator_type::saveStatePreview(int slot) {
 	if (slot < 0 || slot > 2 || !settings.selectedRom[0]) return false;
-	if (!pausePreviewRom[0] || strcmp(pausePreviewRom, settings.selectedRom)) return false;
-	if (!pausePreviewCaptured && !pausePreviewValid) return false;
-
 	unsigned short pFile[256];
 	fillSavePreviewPath(pFile, slot);
+	if (!pausePreviewRom[0] || strcmp(pausePreviewRom, settings.selectedRom) ||
+		(!pausePreviewCaptured && !pausePreviewValid)) {
+		// An in-game F3 save may have no fresh screenshot. Remove an older
+		// thumbnail rather than leaving a preview that no longer matches the state.
+		Bfile_DeleteEntry(pFile);
+		return false;
+	}
 	int size = sizeof(pausePreview) + sizeof(pausePreviewPalette) + 1;
 	int handle = Bfile_OpenFile_OS(pFile, WRITE, 0);
 	if (handle < 0) {
