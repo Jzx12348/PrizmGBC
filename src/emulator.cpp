@@ -409,10 +409,17 @@ void fillSaveStatePath(unsigned short* pFile) {
 	char filepath[256];
 	strcpy(filepath, "\\\\fls0\\");
 	strcat(filepath, emulator.settings.selectedRom);
-	filepath[strlen(filepath) - 2 - (cgb.isCGB ? 1 : 0)] = 0;
-	if (emulator.settings.saveSlot == 1) strcat(filepath, "p02");
-	else if (emulator.settings.saveSlot >= 2) strcat(filepath, "p03");
-	else strcat(filepath, "prz");
+	if (emulator.settings.saveSlot == 3) {
+		// Quick Resume uses a separate file and never overwrites manual slots.
+		char* extension = strrchr(filepath, '.');
+		if (extension) *extension = 0;
+		strcat(filepath, "pqu");
+	} else {
+		filepath[strlen(filepath) - 2 - (cgb.isCGB ? 1 : 0)] = 0;
+		if (emulator.settings.saveSlot == 1) strcat(filepath, "p02");
+		else if (emulator.settings.saveSlot >= 2) strcat(filepath, "p03");
+		else strcat(filepath, "prz");
+	}
 
 	Bfile_StrToName_ncpy(pFile, (const char*)filepath, strlen(filepath) + 2);
 }
@@ -483,6 +490,21 @@ static void CompatSwaps() {
 		EndianSwap(cgb.dmaLeft);
 		EndianSwap(cgb.curPalTarget);
 	}
+}
+
+void emulator_type::saveQuickState() {
+	unsigned char previousSlot = settings.saveSlot;
+	settings.saveSlot = 3;
+	saveState();
+	settings.saveSlot = previousSlot;
+}
+
+bool emulator_type::loadQuickState() {
+	unsigned char previousSlot = settings.saveSlot;
+	settings.saveSlot = 3;
+	bool loaded = loadState();
+	settings.saveSlot = previousSlot;
+	return loaded;
 }
 
 void emulator_type::saveState() {
