@@ -45,6 +45,9 @@ const char* getUIAccentName() {
 void emulator_type::startUp() {
 	curScreen = 0;
 	pausePreviewValid = false;
+	pausePreviewCaptured = false;
+	pausePreviewCGB = false;
+	pausePreviewRom[0] = 0;
 
 	if (!loadSettings()) {
 		defaultSettings();
@@ -463,6 +466,63 @@ bool emulator_type::hasSaveState(int slot) {
 	return true;
 }
 
+static void fillSavePreviewPath(unsigned short* pFile, int slot) {
+	char filepath[256];
+	strcpy(filepath, "\\\\fls0\\");
+	strcat(filepath, emulator.settings.selectedRom);
+	char* extension = strrchr(filepath, '.');
+	if (extension) *extension = 0;
+	char suffix[8];
+	sprintf(suffix, ".pv%d", slot + 1);
+	strcat(filepath, suffix);
+	Bfile_StrToName_ncpy(pFile, filepath, strlen(filepath) + 2);
+}
+
+bool emulator_type::saveStatePreview(int slot) {
+	if (slot < 0 || slot > 2 || !settings.selectedRom[0]) return false;
+	if (!pausePreviewRom[0] || strcmp(pausePreviewRom, settings.selectedRom)) return false;
+	if (!pausePreviewCaptured && !pausePreviewValid) return false;
+
+	unsigned short pFile[256];
+	fillSavePreviewPath(pFile, slot);
+	int size = sizeof(pausePreview) + 1;
+	int handle = Bfile_OpenFile_OS(pFile, WRITE, 0);
+	if (handle < 0) {
+		if (Bfile_CreateEntry_OS(pFile, CREATEMODE_FILE, (size_t*)&size)) return false;
+		handle = Bfile_OpenFile_OS(pFile, WRITE, 0);
+		if (handle < 0) return false;
+	}
+
+	unsigned char format = pausePreviewCGB ? 1 : 0;
+	Bfile_WriteFile_OS(handle, &format, 1);
+	Bfile_WriteFile_OS(handle, pausePreview, sizeof(pausePreview));
+	Bfile_CloseFile_OS(handle);
+	return true;
+}
+
+bool emulator_type::loadSaveStatePreview(int slot) {
+	if (slot < 0 || slot > 2 || !settings.selectedRom[0]) return false;
+	unsigned short pFile[256];
+	fillSavePreviewPath(pFile, slot);
+	int handle = Bfile_OpenFile_OS(pFile, READ, 0);
+	if (handle < 0) return false;
+	if (Bfile_GetFileSize_OS(handle) != (int)sizeof(pausePreview) + 1) {
+		Bfile_CloseFile_OS(handle);
+		return false;
+	}
+
+	unsigned char format = 0;
+	Bfile_ReadFile_OS(handle, &format, 1, -1);
+	Bfile_ReadFile_OS(handle, pausePreview, sizeof(pausePreview), -1);
+	Bfile_CloseFile_OS(handle);
+	pausePreviewCGB = format != 0;
+	pausePreviewCaptured = false;
+	pausePreviewValid = true;
+	strncpy(pausePreviewRom, settings.selectedRom, sizeof(pausePreviewRom) - 1);
+	pausePreviewRom[sizeof(pausePreviewRom) - 1] = 0;
+	return true;
+}
+
 // removing this for now... tend to want the sram to stick around..
 #define SAVE_STATE_SRAM 0
 
@@ -610,6 +670,9 @@ void emulator_type::saveState(bool refreshScreen) {
 
 	CompatSwaps();
 
+	// Manual slots get a small companion thumbnail. Quick Resume remains a
+	// separate state file and does not create or overwrite manual previews.
+	if (settings.saveSlot < 3) saveStatePreview(settings.saveSlot);
 
 	mbcFileUpdate();
 
