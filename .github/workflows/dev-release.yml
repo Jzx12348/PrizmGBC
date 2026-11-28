@@ -87,7 +87,7 @@ jobs:
 
             ## v1.4.0 development roadmap
 
-            - **Full interface themes:** Graphite, OLED, Classic and Paper, each with its own canvas, header, panel, card, border, text and warning palette. Mint, Cyan, Gold and Amber accents remain independently configurable. Theme selection is persistent and v1.5 settings migrate to Graphite by default.
+            - **Full interface themes:** Graphite, OLED, Classic and Paper, each with its own canvas, header, panel, card, border, text and warning palette. Mint, Cyan, Gold and Amber accents remain independently configurable. Theme selection is persistent and version-15 settings migrate to Graphite by default.
 
             ## Testing notes
 
