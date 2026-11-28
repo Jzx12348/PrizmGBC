@@ -163,12 +163,75 @@ void screen_settings::drawOptions() {
 	for (int row = 0; row < count; row++) {
 		int index = categoryOptionIndex(curCategory, row);
 		if (index < 0) continue;
-		// System has seven entries; use a compact but even 13 px rhythm while
-		// keeping the other categories more spacious.
-		int rowSpacing = curCategory == CATEGORY_SYSTEM ? 11 : 18;
-		int y = (curCategory == CATEGORY_SYSTEM ? 98 : 100) + row * rowSpacing;
 		bool selected = row == curOption;
 
+		// The System page has eight actions. Use a balanced two-column layout
+		// rather than squeezing eight rows into the same narrow vertical list.
+		if (curCategory == CATEGORY_SYSTEM) {
+			int column = row >= 4 ? 1 : 0;
+			int localRow = row % 4;
+			int x1 = column ? 196 : 11;
+			int x2 = column ? 372 : 187;
+			int labelX = column ? 204 : 20;
+			int valueRight = column ? 364 : 179;
+			int y = 101 + localRow * 21;
+
+			if (selected) {
+				display_fill highlight;
+				highlight.x1 = x1; highlight.x2 = x2;
+				highlight.y1 = y - 3; highlight.y2 = y + 14; highlight.mode = 1;
+				Bdisp_AreaClr(&highlight, 1, getUISelectionColor());
+				display_fill marker;
+				marker.x1 = x1; marker.x2 = x1 + 3;
+				marker.y1 = y - 3; marker.y2 = y + 14; marker.mode = 1;
+				Bdisp_AreaClr(&marker, 1, getUIAccentColor());
+			}
+
+			Print(labelX, y, options[index].name, selected,
+				options[index].disabled ? getUISecondaryTextColor() : getUITextColor());
+
+			const char* value = "";
+			char valueBuffer[32];
+			switch (options[index].type) {
+				case 5: {
+					unsigned char slot = *((unsigned char*)options[index].addr);
+					sprintf(valueBuffer, "SLOT %d", (slot < 3 ? slot : 0) + 1);
+					value = valueBuffer;
+					break;
+				}
+				case 6: value = "SAVE"; break;
+				case 7:
+					value = emulator.hasGameProfile(emulator.settings.selectedRom) ? "AVAILABLE" : "NONE";
+					break;
+				case 8: value = "OPEN"; break;
+				case 9: value = getUIAccentName(); break;
+				case 10: {
+					const char* filters[] = { "ALL", "FAVOURITES", "RECENT", "UNPLAYED", "GAME BOY COLOR", "COMPRESSED" };
+					unsigned char filter = emulator.settings.libraryFilter;
+					value = filters[filter < 6 ? filter : 0];
+					break;
+				}
+				case 11: {
+					const char* modes[] = { "OFF", "FPS", "OVERLAY" };
+					unsigned char mode = emulator.settings.performanceDisplayMode;
+					value = modes[mode < 3 ? mode : 0];
+					break;
+				}
+				case 12: value = getUIThemeName(); break;
+			}
+			int valueWidth = PrintWidth(value);
+			Print(valueRight - valueWidth, y, value, selected,
+				options[index].disabled ? getUISecondaryTextColor() : getUIAccentColor());
+			if (options[index].type == 9) {
+				display_fill swatch;
+				swatch.x1 = valueRight - 13; swatch.x2 = valueRight;
+				swatch.y1 = y - 1; swatch.y2 = y + 11; swatch.mode = 1;
+				Bdisp_AreaClr(&swatch, 1, getUIAccentColor());
+			}
+			continue;
+		}
+
+		int y = 100 + row * 18;
 		if (selected) {
 			display_fill highlight;
 			highlight.x1 = 11; highlight.x2 = 372;
@@ -214,35 +277,6 @@ void screen_settings::drawOptions() {
 			unsigned char opt = *((unsigned char*)options[index].addr);
 			const char* modes[] = { "1X", "FIT 1.5X", "2X CROP" };
 			Print(286, y, modes[opt < emu_scale::MAX ? opt : 0], selected, getUIAccentColor());
-		} else if (options[index].type == 5) {
-			unsigned char slot = *((unsigned char*)options[index].addr);
-			char slotText[12];
-			sprintf(slotText, "SLOT %d", (slot < 3 ? slot : 0) + 1);
-			Print(300, y, slotText, selected, getUIAccentColor());
-		}
-		else if (options[index].type == 6) {
-			Print(300, y, "SAVE", selected, getUIAccentColor());
-		} else if (options[index].type == 7) {
-			Print(270, y, emulator.hasGameProfile(emulator.settings.selectedRom) ? "AVAILABLE" : "NONE",
-				selected, options[index].disabled ? getUISecondaryTextColor() : getUIAccentColor());
-		} else if (options[index].type == 8) {
-			Print(300, y, "OPEN", selected, getUIAccentColor());
-		} else if (options[index].type == 9) {
-			Print(285, y, getUIAccentName(), selected, getUIAccentColor());
-			display_fill swatch;
-			swatch.x1 = 350; swatch.x2 = 366; swatch.y1 = y - 1; swatch.y2 = y + 11; swatch.mode = 1;
-			Bdisp_AreaClr(&swatch, 1, getUIAccentColor());
-		} else if (options[index].type == 10) {
-			const char* filters[] = { "ALL", "FAVOURITES", "RECENT", "UNPLAYED", "GAME BOY COLOR", "COMPRESSED" };
-			unsigned char filter = emulator.settings.libraryFilter;
-			Print(258, y, filters[filter < 6 ? filter : 0], selected, getUIAccentColor());
-		} else if (options[index].type == 11) {
-			const char* modes[] = { "OFF", "FPS", "OVERLAY" };
-			unsigned char mode = emulator.settings.performanceDisplayMode;
-			Print(286, y, modes[mode < 3 ? mode : 0], selected, getUIAccentColor());
-		}
-		else if (options[index].type == 12) {
-			Print(260, y, getUIThemeName(), selected, getUIAccentColor());
 		}
 	}
 
