@@ -186,8 +186,8 @@ void screen_rom::rebuildVisibleFiles() {
 	unsigned char filter = emulator.settings.libraryFilter;
 	for (int i = 0; i < numFiles && numVisibleFiles < 64; i++) {
 		bool include = filter == 0 ||
-			(filter == 1 && findFavorite(files[fileIndex].path) >= 0) ||
-			(filter == 2 && findRecent(files[fileIndex].path) >= 0);
+			(filter == 1 && findFavorite(files[i].path) >= 0) ||
+			(filter == 2 && findRecent(files[i].path) >= 0);
 		if (include) visibleIndices[numVisibleFiles++] = i;
 	}
 	if (selectedFile >= numVisibleFiles) selectedFile = numVisibleFiles > 0 ? numVisibleFiles - 1 : 0;
@@ -326,7 +326,7 @@ void screen_rom::drawFiles() {
 		if (!gridMode) {
 			int firstVisible = curScroll > 1 ? (curScroll + 14) / 16 : 0;
 			int lastVisible = (curScroll + 102) / 16 + 1;
-			if (lastVisible > numFiles) lastVisible = numFiles;
+			if (lastVisible > numVisibleFiles) lastVisible = numVisibleFiles;
 			for (int i = firstVisible; i < lastVisible && i < numVisibleFiles; i++) {
 				int fileIndex = visibleIndices[i];
 				int curY = i * 16 - curScroll + 73;
@@ -365,8 +365,8 @@ void screen_rom::drawFiles() {
 				display_fill tile;
 				tile.x1 = x; tile.x2 = x + 113;
 				tile.y1 = y; tile.y2 = y + 29; tile.mode = 1;
-				Bdisp_AreaClr(&tile, 1, fileIndex == selectedFile ? getUISelectionColor() : COLOR_BLACK);
-				if (fileIndex == selectedFile) {
+				Bdisp_AreaClr(&tile, 1, visibleIndex == selectedFile ? getUISelectionColor() : COLOR_BLACK);
+				if (visibleIndex == selectedFile) {
 					display_fill marker;
 					marker.x1 = x; marker.x2 = x + 3;
 					marker.y1 = y; marker.y2 = y + 29; marker.mode = 1;
@@ -380,7 +380,7 @@ void screen_rom::drawFiles() {
 				} else {
 					strcpy(label, files[fileIndex].path);
 				}
-				Print(x + 8, y + 6, label, fileIndex == selectedFile, COLOR_WHITE);
+				Print(x + 8, y + 6, label, visibleIndex == selectedFile, COLOR_WHITE);
 				Print(x + 8, y + 19, findFavorite(files[fileIndex].path) >= 0 ? "FAVOURITE" :
 					(findRecent(files[fileIndex].path) >= 0 ? "RECENTLY PLAYED" : "GAME FILE"),
 					false, COLOR_SILVER);
@@ -432,6 +432,7 @@ void screen_rom::drawFiles() {
 void screen_rom::setup() {
 	files = NULL;
 	numFiles = 0;
+	numVisibleFiles = 0;
 	selectedFile = 0;
 	loadedFile = -1;
 	curScroll = 0;
@@ -528,7 +529,7 @@ void screen_rom::handleDown() {
 		if (gridMode) {
 			selectedFile = selectedFile + 2 < numVisibleFiles ? selectedFile + 2 : selectedFile;
 		} else {
-			selectedFile = (selectedFile + 1) % numFiles;
+			selectedFile = (selectedFile + 1) % numVisibleFiles;
 		}
 		checkScroll();
 		drawFiles();
@@ -537,7 +538,7 @@ void screen_rom::handleDown() {
 
 void screen_rom::changeSort(int direction) {
 	char selectedName[32] = { 0 };
-	if (numVisibleFiles && selectedFile >= 0 && selectedFile < numFiles) {
+	if (numVisibleFiles && selectedFile >= 0 && selectedFile < numVisibleFiles) {
 		strcpy(selectedName, files[visibleIndices[selectedFile]].path);
 	}
 	emulator.settings.sortMode = (emulator.settings.sortMode + 4 + direction) % 4;
@@ -553,14 +554,13 @@ void screen_rom::changeSort(int direction) {
 	checkScroll();
 	emulator.saveSettings();
 	rebuildVisibleFiles();
-	selectedFile = 0;
 	checkScroll();
 	drawFiles();
 }
 
 void screen_rom::handleLeft() {
 	if (gridMode) {
-		if (numFiles && selectedFile % 2 == 1) selectedFile--;
+		if (numVisibleFiles && selectedFile % 2 == 1) selectedFile--;
 		checkScroll();
 		drawFiles();
 	} else {
@@ -570,7 +570,7 @@ void screen_rom::handleLeft() {
 
 void screen_rom::handleRight() {
 	if (gridMode) {
-		if (numFiles && selectedFile % 2 == 0 && selectedFile + 1 < numVisibleFiles) selectedFile++;
+		if (numVisibleFiles && selectedFile % 2 == 0 && selectedFile + 1 < numVisibleFiles) selectedFile++;
 		checkScroll();
 		drawFiles();
 	} else {
