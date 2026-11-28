@@ -44,7 +44,7 @@ unsigned short getUIHeaderColor() {
 	switch (emulator.settings.uiTheme) {
 		case 1: return uiRGB565(0, 0, 0);
 		case 2: return uiRGB565(5, 20, 11);
-		case 3: return uiRGB565(36, 48, 42);
+		case 3: return uiRGB565(245, 244, 226);
 		default: return COLOR_BLACK;
 	}
 }
@@ -103,6 +103,14 @@ unsigned short getUIWarningColor() {
 }
 
 unsigned short getUIAccentColor() {
+	if (emulator.settings.uiTheme == 3) {
+		switch (emulator.settings.uiAccent) {
+			case 1: return uiRGB565(0, 105, 130);
+			case 2: return uiRGB565(135, 91, 0);
+			case 3: return uiRGB565(151, 65, 24);
+			default: return uiRGB565(36, 111, 62);
+		}
+	}
 	switch (emulator.settings.uiAccent) {
 		case 1: return COLOR_LIGHTCYAN;
 		case 2: return COLOR_YELLOW;
@@ -112,6 +120,14 @@ unsigned short getUIAccentColor() {
 }
 
 unsigned short getUISelectionColor() {
+	if (emulator.settings.uiTheme == 3) {
+		switch (emulator.settings.uiAccent) {
+			case 1: return uiRGB565(185, 222, 230);
+			case 2: return uiRGB565(236, 220, 166);
+			case 3: return uiRGB565(235, 204, 184);
+			default: return uiRGB565(190, 220, 194);
+		}
+	}
 	switch (emulator.settings.uiAccent) {
 		case 1: return COLOR_DARKCYAN;
 		case 2: return COLOR_BROWN;
