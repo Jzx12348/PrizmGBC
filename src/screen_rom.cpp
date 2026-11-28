@@ -212,6 +212,58 @@ void screen_rom::drawGameDetails() {
 	ResolveBG(bg_menu);
 	EnableStatusArea(3);
 
+	const char* filename = files[visibleIndices[selectedFile]].path;
+	unsigned char header[0x150];
+	int fileSize = 0;
+	bool valid = readGameHeader(filename, header, fileSize);
+
+	const char* format = "GAME BOY";
+	int length = strlen(filename);
+	if (length >= 4 && (filename[length - 3] == 'g' || filename[length - 3] == 'G') &&
+		(filename[length - 2] == 'b' || filename[length - 2] == 'B') &&
+		(filename[length - 1] == 'c' || filename[length - 1] == 'C')) {
+		format = "GAME BOY COLOR";
+	} else if (length >= 4 && (filename[length - 3] == 'g' || filename[length - 3] == 'G') &&
+		(filename[length - 2] == 'b' || filename[length - 2] == 'B') &&
+		(filename[length - 1] == 'z' || filename[length - 1] == 'Z')) {
+		format = "COMPRESSED";
+	}
+
+	char title[17];
+	strcpy(title, "HEADER UNAVAILABLE");
+	bool checksumValid = false;
+	if (valid) {
+		int titleLength = 0;
+		for (int i = 0; i < 16; i++) {
+			unsigned char ch = header[ROM_OFFSET_NAME + i];
+			if (ch == 0 || ch == 0x80 || ch == 0xC0) break;
+			if (ch < 32 || ch > 126) ch = '?';
+			title[titleLength++] = (char)ch;
+		}
+		title[titleLength] = 0;
+		if (!titleLength) strcpy(title, "UNTITLED");
+
+		unsigned char checksum = 0;
+		for (int i = 0x134; i <= 0x14C; i++) checksum = (unsigned char)(checksum - header[i] - 1);
+		checksumValid = checksum == header[0x14D];
+	}
+
+	unsigned int playedSeconds = findPlaytime(filename);
+	unsigned int playedMinutes = playedSeconds / 60;
+	char playtimeText[24];
+	if (playedMinutes >= 60) {
+		sprintf(playtimeText, "%uH %uM", playedMinutes / 60, playedMinutes % 60);
+	} else if (playedMinutes > 0) {
+		sprintf(playtimeText, "%u MIN", playedMinutes);
+	} else {
+		strcpy(playtimeText, playedSeconds ? "UNDER 1 MIN" : "NOT PLAYED");
+	}
+
+	char fileSizeText[24];
+	if (valid) sprintf(fileSizeText, "%d KB", fileSize / 1024);
+	else strcpy(fileSizeText, "UNAVAILABLE");
+
+	// Application header and accent rule.
 	display_fill headerBar;
 	headerBar.x1 = 0; headerBar.x2 = 383; headerBar.y1 = 0; headerBar.y2 = 43; headerBar.mode = 1;
 	Bdisp_AreaClr(&headerBar, 1, COLOR_BLACK);
@@ -222,71 +274,55 @@ void screen_rom::drawGameDetails() {
 	Print(12, 24, "GAME INFORMATION", false, getUIAccentColor());
 	Print(300, 5, "v1.4.0", false, getUIAccentColor());
 
-	display_fill leftPanel;
-	leftPanel.x1 = 8; leftPanel.x2 = 187; leftPanel.y1 = 53; leftPanel.y2 = 185; leftPanel.mode = 1;
-	Bdisp_AreaClr(&leftPanel, 1, COLOR_DARKGRAY);
-	display_fill rightPanel;
-	rightPanel.x1 = 194; rightPanel.x2 = 375; rightPanel.y1 = 53; rightPanel.y2 = 185; rightPanel.mode = 1;
-	Bdisp_AreaClr(&rightPanel, 1, COLOR_BLACK);
+	// Game identity card.
+	display_fill identity;
+	identity.x1 = 8; identity.x2 = 375; identity.y1 = 52; identity.y2 = 99; identity.mode = 1;
+	Bdisp_AreaClr(&identity, 1, COLOR_DARKGRAY);
+	Print(18, 58, valid ? "INTERNAL GAME TITLE" : "GAME FILE", false, getUIAccentColor());
+	Print(18, 74, title, true, COLOR_WHITE);
+	Print(18, 88, filename, false, COLOR_SILVER);
+	Print(275, 60, format, true, getUIAccentColor());
+	Print(275, 79, fileSizeText, false, COLOR_WHITE);
 
-	unsigned char header[0x150];
-	int fileSize = 0;
-	bool valid = readGameHeader(files[visibleIndices[selectedFile]].path, header, fileSize);
-	Print(18, 60, "FILE", false, getUIAccentColor());
-	Print(18, 78, files[visibleIndices[selectedFile]].path, true, COLOR_WHITE);
-	if (!valid) {
-		Print(18, 111, "HEADER UNAVAILABLE", true, COLOR_WHITE);
-		Print(18, 132, "The file could not be", false, COLOR_SILVER);
-		Print(18, 146, "read as a valid ROM.", false, COLOR_SILVER);
+	// Technical cartridge information.
+	display_fill technical;
+	technical.x1 = 8; technical.x2 = 187; technical.y1 = 106; technical.y2 = 183; technical.mode = 1;
+	Bdisp_AreaClr(&technical, 1, COLOR_BLACK);
+	Print(17, 111, "CARTRIDGE", false, getUIAccentColor());
+	if (valid) {
+		Print(17, 128, "MAPPER", false, COLOR_SILVER);
+		Print(17, 141, cartridgeTypeName(header[ROM_OFFSET_TYPE]), true, COLOR_WHITE);
+		Print(17, 158, "ROM / RAM", false, COLOR_SILVER);
+		char memoryText[32];
+		sprintf(memoryText, "%s / %s", romSizeName(header[ROM_OFFSET_ROM_SIZE]),
+			ramSizeName(header[ROM_OFFSET_RAM_SIZE]));
+		Print(17, 171, memoryText, false, COLOR_WHITE);
 	} else {
-		char title[17];
-		int titleLength = 0;
-		for (int i = 0; i < 16; i++) {
-			unsigned char ch = header[ROM_OFFSET_NAME + i];
-			if (ch == 0 || ch == 0x80 || ch == 0xC0) break;
-			if (ch < 32 || ch > 126) ch = '?';
-			title[titleLength++] = (char)ch;
-		}
-		title[titleLength] = 0;
-		if (!titleLength) strcpy(title, "UNTITLED");
-		Print(18, 105, "INTERNAL TITLE", false, COLOR_SILVER);
-		Print(18, 120, title, true, COLOR_WHITE);
-		Print(18, 148, "FILE SIZE", false, COLOR_SILVER);
-		char sizeText[24];
-		sprintf(sizeText, "%d KB", fileSize / 1024);
-		Print(18, 164, sizeText, false, COLOR_WHITE);
-
-		Print(204, 60, "CARTRIDGE", false, getUIAccentColor());
-		Print(204, 78, cartridgeTypeName(header[ROM_OFFSET_TYPE]), true, COLOR_WHITE);
-		Print(204, 101, "ROM CAPACITY", false, COLOR_SILVER);
-		Print(204, 116, romSizeName(header[ROM_OFFSET_ROM_SIZE]), false, COLOR_WHITE);
-		Print(204, 139, "RAM CAPACITY", false, COLOR_SILVER);
-		Print(204, 154, ramSizeName(header[ROM_OFFSET_RAM_SIZE]), false, COLOR_WHITE);
-		Print(204, 174, (header[ROM_OFFSET_GBC] == 0x80 || header[ROM_OFFSET_GBC] == 0xC0) ?
-			"GAME BOY COLOR" : "GAME BOY / DMG", false, getUIAccentColor());
-
-		unsigned int playedSeconds = findPlaytime(files[visibleIndices[selectedFile]].path);
-		unsigned int playedMinutes = playedSeconds / 60;
-		char playtimeText[32];
-		if (playedMinutes >= 60) {
-			sprintf(playtimeText, "PLAYED: %uH %uM", playedMinutes / 60, playedMinutes % 60);
-		} else if (playedMinutes > 0) {
-			sprintf(playtimeText, "PLAYED: %u MIN", playedMinutes);
-		} else {
-			strcpy(playtimeText, playedSeconds ? "PLAYED: UNDER 1 MIN" : "NOT PLAYED YET");
-		}
-		Print(18, 178, playtimeText, false, COLOR_YELLOW);
+		Print(17, 137, "ROM HEADER COULD", false, COLOR_WHITE);
+		Print(17, 151, "NOT BE READ", false, COLOR_WHITE);
 	}
 
+	// Personal library information.
+	display_fill library;
+	library.x1 = 194; library.x2 = 375; library.y1 = 106; library.y2 = 183; library.mode = 1;
+	Bdisp_AreaClr(&library, 1, COLOR_DARKGRAY);
+	Print(204, 111, "YOUR LIBRARY", false, getUIAccentColor());
+	Print(204, 128, "PLAYTIME", false, COLOR_SILVER);
+	Print(204, 141, playtimeText, true, COLOR_WHITE);
+	Print(204, 158, "HEADER CHECK", false, COLOR_SILVER);
+	Print(204, 171, valid ? (checksumValid ? "CHECKSUM OK" : "CHECKSUM MISMATCH") : "UNAVAILABLE",
+		true, valid && checksumValid ? getUIAccentColor() : COLOR_YELLOW);
+	if (findFavorite(filename) >= 0) Print(330, 111, "FAV *", true, COLOR_YELLOW);
+
+	// Function-key actions stay aligned with the physical keyboard.
 	display_fill footer;
 	footer.x1 = 0; footer.x2 = 383; footer.y1 = 192; footer.y2 = 215; footer.mode = 1;
 	Bdisp_AreaClr(&footer, 1, COLOR_BLACK);
-	Print(10, 198, "EXE BACK TO LIBRARY", false, COLOR_SILVER);
-	Print(178, 198, findFavorite(files[visibleIndices[selectedFile]].path) >= 0 ? "F3 UNFAVOURITE" : "F3 FAVOURITE", false, COLOR_YELLOW);
-	Print(292, 198, "F6 PLAY", false, getUIAccentColor());
+	Print(10, 198, "EXE BACK", false, COLOR_SILVER);
+	Print(143, 198, findFavorite(filename) >= 0 ? "F3 UNFAVOURITE" : "F3 FAVOURITE", false, COLOR_YELLOW);
+	Print(300, 198, "F6 PLAY", false, getUIAccentColor());
 	DrawFrame(0);
 }
-
 void screen_rom::drawFiles() {
 	if (detailsMode) { drawGameDetails(); return; }
 	ResolveBG(bg_menu);
