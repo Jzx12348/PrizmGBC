@@ -15,6 +15,11 @@ bool screen_savestate::hasActiveGame() {
 
 void screen_savestate::select() {
 	selectedSlot = emulator.settings.saveSlot < 3 ? emulator.settings.saveSlot : 0;
+	if (!emulator.loadSaveStatePreview(selectedSlot)) {
+		emulator.pausePreviewValid = emulator.pausePreviewCaptured &&
+			emulator.pausePreviewRom[0] &&
+			!strcmp(emulator.pausePreviewRom, emulator.settings.selectedRom);
+	}
 	draw();
 }
 
@@ -50,7 +55,7 @@ void screen_savestate::draw() {
 		int y = 119 + i * 19;
 		if (i == selectedSlot) {
 			display_fill highlight;
-			highlight.x1 = 15; highlight.x2 = 368; highlight.y1 = y - 3; highlight.y2 = y + 13; highlight.mode = 1;
+			highlight.x1 = 15; highlight.x2 = 258; highlight.y1 = y - 3; highlight.y2 = y + 13; highlight.mode = 1;
 			Bdisp_AreaClr(&highlight, 1, COLOR_BLACK);
 			display_fill marker;
 			marker.x1 = 15; marker.x2 = 18; marker.y1 = y - 3; marker.y2 = y + 13; marker.mode = 1;
@@ -60,8 +65,16 @@ void screen_savestate::draw() {
 		sprintf(slotText, "SLOT %d", i + 1);
 		Print(25, y, slotText, i == selectedSlot, COLOR_WHITE);
 		bool saved = active && emulator.hasSaveState(i);
-		Print(285, y, saved ? "SAVED" : (active ? "EMPTY" : "N/A"), false,
+		Print(205, y, saved ? "SAVED" : (active ? "EMPTY" : "N/A"), false,
 			saved ? getUIAccentColor() : COLOR_SILVER);
+	}
+
+	Print(280, 62, "SLOT PREVIEW", false, getUIAccentColor());
+	if (emulator.pausePreviewValid &&
+		!strcmp(emulator.pausePreviewRom, emulator.settings.selectedRom)) {
+		DrawPausePreview(280, 76);
+	} else {
+		Print(294, 108, "NO PREVIEW", false, COLOR_SILVER);
 	}
 
 	display_fill footer;
@@ -77,11 +90,21 @@ void screen_savestate::draw() {
 
 void screen_savestate::handleUp() {
 	selectedSlot = (selectedSlot + 2) % 3;
+	if (!emulator.loadSaveStatePreview(selectedSlot)) {
+		emulator.pausePreviewValid = emulator.pausePreviewCaptured &&
+			emulator.pausePreviewRom[0] &&
+			!strcmp(emulator.pausePreviewRom, emulator.settings.selectedRom);
+	}
 	draw();
 }
 
 void screen_savestate::handleDown() {
 	selectedSlot = (selectedSlot + 1) % 3;
+	if (!emulator.loadSaveStatePreview(selectedSlot)) {
+		emulator.pausePreviewValid = emulator.pausePreviewCaptured &&
+			emulator.pausePreviewRom[0] &&
+			!strcmp(emulator.pausePreviewRom, emulator.settings.selectedRom);
+	}
 	draw();
 }
 
