@@ -8,7 +8,8 @@ All notable user-facing changes to PrizmGBC are documented here. New development
 - **Collections UI:** Added the OPTN collection manager with create, rename, assign/unassign, delete and collection-view actions.
 - **Search:** Added ALPHA search across ROM filenames and readable internal Game Boy titles. Search combines with built-in filters and active collections; selection is retained when possible.
 - **GBZ metadata:** Read the preserved raw 0x180-byte header at the start of `.gbz` containers, allowing title and cartridge metadata to be searched and displayed safely.
-- **Next:** Add parser/storage regression tests, verify persistence and recovery on hardware, refine the collection UI and add collection labels to Game Information where practical.
+- **Tests:** Added a host-side regression harness that exercises the actual storage implementation with a fake Bfile layer; CI now covers collection CRUD, multi-membership, dual-slot recovery, partial writes, malformed files and capacity limits.
+- **Next:** Run physical fx-CG50 persistence and UI tests, refine collection navigation and add collection labels to Game Information where practical.
 
 ## v1.4.0 - 2026-11-29
 
