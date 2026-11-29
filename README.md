@@ -2,7 +2,7 @@
 
 <p align="center"><img src="PrizmGBC-logo.svg" alt="PrizmGBC logo" width="420"></p>
 <p align="center"><strong>A Game Boy and Game Boy Color emulator for the Casio fx-CG50.</strong><br>Built for the calculator and distributed as a native <code>.g3a</code> add-in.</p>
-<p align="center"><a href="https://github.com/Jzx12348/PrizmGBC/releases/latest"><strong>Latest stable release: v1.3.2</strong></a> · <a href="https://jzx12348.github.io/PrizmGBC/">Project website</a> · <a href="https://github.com/Jzx12348/PrizmGBC/releases">All releases</a></p>
+<p align="center"><a href="https://github.com/Jzx12348/PrizmGBC/releases/latest"><strong>Latest stable release: v1.4.0</strong></a> · <a href="https://jzx12348.github.io/PrizmGBC/">Project website</a> · <a href="https://github.com/Jzx12348/PrizmGBC/releases">All releases</a></p>
 
 ---
 
@@ -10,9 +10,9 @@
 
 PrizmGBC is a community-developed fork of [Prizoop](https://github.com/tswilliamson/prizoop), bringing classic handheld gaming to Casio Prizm graphing calculators.
 
-The project is primarily developed for the **Casio fx-CG50**. Compatibility and performance can vary between games, calculator models and OS versions. The current stable release remains v1.3.2 while v1.4.0 is prepared.
+The project is primarily developed for the **Casio fx-CG50**. Compatibility and performance can vary between games, calculator models and OS versions. The current stable release is v1.4.0, published November 29, 2026.
 
-## Current stable features · v1.3.2
+## Current stable features · v1.4.0
 
 - **Game Boy and Game Boy Color support** for .gb and .gbc ROMs, plus inherited .gbz support.
 - **Redesigned game library** with persistent grid/list layouts and improved navigation.
@@ -31,7 +31,7 @@ The project is primarily developed for the **Casio fx-CG50**. Compatibility and 
 
 - **F5 NOTES safety:** Hardened notes-file loading and rendering with validated offsets, a null-terminated read buffer and bounds-checked line rendering.
 
-## v1.4.0 development
+## v1.4.0 release highlights
 
 - Four interface themes: Graphite, OLED, Classic and Paper, with independently configurable Mint, Cyan, Gold or Amber accents.
 - Quick Resume with a dedicated per-game automatic state file, separate from the three manual save slots.
@@ -187,15 +187,30 @@ In development. The current development build contains the v1.4.0 feature set li
 - Reworked selected-game side panel and width-aware text fitting across list, grid, filter labels and game information.
 - F5 Notes paging/path fixes and ROM search-handle cleanup. The earlier launcher regression appears resolved in physical testing and remains in the regression checklist.
 
-**v1.4.0 roadmap status**
-All planned v1.4.0 features are implemented. The development build has been tested on physical fx-CG50 hardware. Stable publication is being held pending clarification of redistribution rights for inherited upstream code.
+**v1.4.0 release status**
+Published as the stable release on November 29, 2026. The release includes the completed feature set described above and a Windows `.gbz` compressor with a separately licensed ZX7 dependency.
 
 ### v1.5.0 · Game Library Evolution
 
-- Improved game organisation.
-- Custom game categories and collections.
-- More game metadata.
-- Enhanced search.
+The next release focuses on making larger ROM libraries easier to browse, classify and maintain. The scope is deliberately limited to library management rather than emulator-core changes.
+
+**Planned deliverables**
+- **Custom collections:** Create, rename and delete named collections, then add or remove games without moving or renaming ROM files.
+- **Collection membership:** Support a game appearing in more than one collection. Keep built-in views such as All, Favourites and Recently Played separate from user collections.
+- **Enhanced search:** Search by ROM filename and internal Game Boy title, with clear empty-result handling and a quick way to clear the query.
+- **Richer game details:** Show available metadata consistently, including internal title, format, mapper, ROM/RAM size, file size, playtime and user-assigned collection labels. Missing or invalid ROM headers must remain safe to display.
+- **Persistent library data:** Store user-created collection data separately from the fixed-size settings record, validate it on load, and recover safely from missing, truncated or unknown-version data.
+- **Navigation polish:** Keep the selected game stable when changing collections, filters or search terms; provide clear collection/search status in both list and grid layouts.
+
+**Acceptance criteria**
+- Existing v1.4.0 settings, favourites, playtime, profiles, save states and Quick Resume survive upgrade unchanged.
+- Collection changes persist after exiting and relaunching the add-in.
+- Deleting a collection never deletes a ROM or its save data.
+- Search and collection filters work together predictably and handle zero matches.
+- The library remains responsive with the 64-entry scan limit and fits the fx-CG50 screen without text overlap.
+- A damaged or unsupported library-data file cannot prevent the emulator from starting or loading games.
+
+Implementation will be staged: first a versioned library-data store and validation, then collection management, then search and metadata integration.
 
 ### v1.6.0 · Save System
 
@@ -248,7 +263,7 @@ PrizmGBC is open to community bug reports, feature ideas, compatibility testing 
 - **[Submit a game compatibility report](https://github.com/Jzx12348/PrizmGBC/issues/new?template=compatibility_report.yml):** record how a game performs on a specific build and calculator.
 - **[Contribution guide](CONTRIBUTING.md):** learn how to propose code, documentation and testing changes.
 - **[Compatibility tracker](COMPATIBILITY.md):** review community game test results.
-- **[v1.4.0 development pre-release](https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.4.0-development):** download the latest experimental calculator build.
+- **[v1.5.0 development pre-release](https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.5.0-development):** download the latest experimental calculator build.
 - **[Development testing programme](TESTING.md):** follow the test checklist and submit feedback.
 - **[Changelog](CHANGELOG.md):** follow user-facing changes across releases.
 
