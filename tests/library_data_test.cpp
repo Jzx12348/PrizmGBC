@@ -1,0 +1,165 @@
+#include <cstdio>
+#include <cstring>
+#include <cstdlib>
+#include <cstddef>
+
+#define LIBRARY_DATA_TEST
+#include "library_data_test_platform.h"
+
+static unsigned char fakeFiles[2][4096];
+static size_t fakeSizes[2];
+static bool fakeExists[2];
+static int failWriteAfter = -1;
+
+static int pathIndex(const unsigned short* path) {
+	char name[256] = { 0 };
+	for (int i = 0; i < 255 && path[i]; i++) name[i] = (char)path[i];
+	if (strstr(name, "PRIZM1A.DAT")) return 0;
+	if (strstr(name, "PRIZM1B.DAT")) return 1;
+	return -1;
+}
+
+int Bfile_CloseFile_OS(int handle) { return (handle >= 0 && handle < 2) ? 0 : -1; }
+
+int Bfile_CreateEntry_OS(const unsigned short* filename, int mode, size_t* size) {
+	int index = pathIndex(filename);
+	if (index < 0 || !size || *size > sizeof(fakeFiles[index])) return -1;
+	memset(fakeFiles[index], 0, sizeof(fakeFiles[index]));
+	fakeSizes[index] = *size;
+	fakeExists[index] = true;
+	return 0;
+}
+
+int Bfile_DeleteEntry(const unsigned short* filename) {
+	int index = pathIndex(filename);
+	if (index < 0) return -1;
+	fakeExists[index] = false;
+	fakeSizes[index] = 0;
+	memset(fakeFiles[index], 0, sizeof(fakeFiles[index]));
+	return 0;
+}
+
+int Bfile_GetFileSize_OS(int handle) {
+	return handle >= 0 && handle < 2 && fakeExists[handle] ? (int)fakeSizes[handle] : -1;
+}
+
+int Bfile_OpenFile_OS(const unsigned short* filename, int mode, int nullValue) {
+	int index = pathIndex(filename);
+	return index >= 0 && fakeExists[index] ? index : -1;
+}
+
+int Bfile_ReadFile_OS(int handle, void* buffer, int size, int readPosition) {
+	if (handle < 0 || handle >= 2 || !fakeExists[handle] || !buffer || size < 0) return -1;
+	int offset = readPosition < 0 ? 0 : readPosition;
+	if ((size_t)offset >= fakeSizes[handle]) return 0;
+	size_t available = fakeSizes[handle] - (size_t)offset;
+	size_t count = (size_t)size < available ? (size_t)size : available;
+	memcpy(buffer, fakeFiles[handle] + offset, count);
+	return (int)count;
+}
+
+int Bfile_WriteFile_OS(int handle, const void* buffer, int size) {
+	if (handle < 0 || handle >= 2 || !fakeExists[handle] || !buffer || size < 0) return -1;
+	size_t count = (size_t)size;
+	if (failWriteAfter >= 0 && count > (size_t)failWriteAfter) count = (size_t)failWriteAfter;
+	if (count > fakeSizes[handle]) count = fakeSizes[handle];
+	memcpy(fakeFiles[handle], buffer, count);
+	return (int)count;
+}
+
+void Bfile_StrToName_ncpy(unsigned short* destination, const char* source, size_t length) {
+	if (!destination || !source) return;
+	for (size_t i = 0; i < length && i < 255; i++) {
+		destination[i] = (unsigned char)source[i];
+		if (!source[i]) break;
+	}
+	destination[255] = 0;
+}
+
+#include "../src/library_data.cpp"
+
+static int failures = 0;
+static void check(bool condition, const char* message) {
+	if (!condition) {
+		std::fprintf(stderr, "FAIL: %s\n", message);
+		failures++;
+	}
+}
+
+static void resetStore() {
+	memset(fakeFiles, 0, sizeof(fakeFiles));
+	memset(fakeSizes, 0, sizeof(fakeSizes));
+	memset(fakeExists, 0, sizeof(fakeExists));
+	failWriteAfter = -1;
+	libraryDataLoad();
+}
+
+int main() {
+	resetStore();
+	check(libraryDataCollectionCount() == 0, "empty store starts with zero collections");
+	check(libraryDataCreateCollection("Adventure"), "create first collection");
+	check(libraryDataCreateCollection("Puzzle"), "create second collection");
+	check(!libraryDataCreateCollection("adventure"), "collection names are unique case-insensitively");
+	check(libraryDataCollectionCount() == 2, "collection count after create");
+
+	check(libraryDataSetMembership("GAME1.GB", 0, true), "assign first collection");
+	check(libraryDataSetMembership("GAME1.GB", 1, true), "assign second collection");
+	check(libraryDataCollectionMask("GAME1.GB") == 3, "one game can belong to two collections");
+	check(libraryDataSetMembership("GAME1.GB", 0, false), "remove only first membership");
+	check(libraryDataCollectionMask("GAME1.GB") == 2, "second membership remains");
+
+	check(libraryDataRenameCollection(1, "Arcade"), "rename collection");
+	check(std::strcmp(libraryDataCollectionName(1), "Arcade") == 0, "renamed collection name");
+	check(libraryDataDeleteCollection(0), "delete first collection");
+	check(libraryDataCollectionCount() == 1, "delete shifts remaining collection");
+	check(libraryDataCollectionMask("GAME1.GB") == 1, "membership bit shifts with collection deletion");
+
+	libraryDataLoad();
+	check(libraryDataCollectionCount() == 1, "data survives reload");
+	check(std::strcmp(libraryDataCollectionName(0), "Arcade") == 0, "renamed data survives reload");
+
+	resetStore();
+	check(libraryDataCreateCollection("One"), "dual-slot: create generation one");
+	check(libraryDataCreateCollection("Two"), "dual-slot: create generation two");
+	check(libraryDataCreateCollection("Three"), "dual-slot: create generation three");
+	check(libraryDataLoad(), "dual-slot: newest valid copy loads");
+	check(libraryDataCollectionCount() == 3, "dual-slot: newest generation selected");
+	fakeFiles[0][fakeSizes[0] - 1] ^= 0x5A;
+	check(libraryDataLoad(), "dual-slot: recover from corrupt newest copy");
+	check(libraryDataCollectionCount() == 2, "dual-slot: previous valid copy is retained");
+
+	resetStore();
+	check(libraryDataCreateCollection("Safe"), "write-failure: create baseline");
+	failWriteAfter = 5;
+	check(!libraryDataCreateCollection("Interrupted"), "write-failure: partial write rejected");
+	failWriteAfter = -1;
+	check(libraryDataCollectionCount() == 1, "write-failure: previous data remains");
+	check(libraryDataCreateCollection("Recovered"), "write-failure: later write succeeds");
+
+	resetStore();
+	check(libraryDataCreateCollection("Valid"), "corruption: create data");
+	fakeFiles[0][4] = 99;
+	check(!libraryDataLoad(), "unsupported version rejected");
+	check(libraryDataCollectionCount() == 0, "unsupported version safely becomes empty");
+
+	resetStore();
+	check(libraryDataCreateCollection("A"), "capacity: create collection");
+	for (int i = 0; i < 64; i++) {
+		char filename[32];
+		std::sprintf(filename, "ROM%02d.GB", i);
+		check(libraryDataSetMembership(filename, 0, true), "capacity: add membership");
+	}
+	check(!libraryDataSetMembership("ROM64.GB", 0, true), "capacity: 65th membership rejected");
+	check(libraryDataCollectionMask("ROM63.GB") == 1, "capacity: final membership remains readable");
+
+	resetStore();
+	check(!libraryDataCreateCollection("12345678901234567"), "17-character collection name rejected");
+	check(libraryDataCreateCollection("1234567890123456"), "16-character collection name accepted");
+
+	if (failures) {
+		std::fprintf(stderr, "%d library-data tests failed.\n", failures);
+		return 1;
+	}
+	std::puts("All library-data storage tests passed.");
+	return 0;
+}
