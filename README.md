@@ -132,7 +132,7 @@ The exact toolchain and SDK components must match the Makefile's expectations. A
 
 ### Visual Studio project
 
-The optional Visual Studio solution is located at <code>proj/PrizmGBC.sln</code>. It contains the calculator project and the separate <code>comp-gb</code> ROM compression utility. The legacy <code>comp-gb</code> utility expects the external <code>prizm-zx7/zx7.inl</code> dependency in a sibling directory; that dependency is not bundled, and the utility is not required to build or run the emulator. Existing <code>.gbz</code> ROM support remains part of the emulator. The primary supported release build remains the PrizmSDK Makefile workflow used by GitHub Actions.
+The optional Visual Studio solution is located at <code>proj/PrizmGBC.sln</code>. It contains the calculator project and the separate <code>comp-gb</code> ROM compression utility. The compressor is a standalone Windows command-line tool that creates emulator-compatible <code>.gbz</code> files from <code>.gb</code> and <code>.gbc</code> ROMs. It uses the separately licensed ZX7 implementation included under <code>comp-gb/zx7/</code>; its copyright and BSD 3-Clause terms are preserved in that directory. Build the <code>comp-gb</code> project in Visual Studio, then run <code>comp-gb.exe game.gb</code> or drag a ROM file onto the executable. The output is written beside the source ROM with a <code>.gbz</code> extension. The utility is optional and is not required to build or run the emulator. The primary supported calculator release build remains the PrizmSDK Makefile workflow used by GitHub Actions.
 
 ### If the build fails
 
@@ -154,7 +154,7 @@ To clean generated output before rebuilding, run rebuild.bat followed by make-De
 | <code>src/asm/</code> | SH-family assembly routines used by the calculator build |
 | <code>src/bg_compressed.cpp</code> | Embedded compressed display backgrounds |
 | <code>proj/PrizmGBC.sln</code> | Optional Visual Studio solution |
-| <code>comp-gb/</code> | Source for the optional .gbz ROM compression utility |
+| <code>comp-gb/</code> | Standalone .gbz compressor and its ZX7 dependency/license |
 | <code>assets/upstream-backgrounds/</code> | Archived source bitmaps; not required by the current build |
 | <code>docs/legacy-performance-notes.txt</code> | Archived historical development notes |
 | <code>Makefile</code> | PrizmSDK build rules and .g3a packaging |
