@@ -212,7 +212,7 @@ The next release focuses on making larger ROM libraries easier to browse, classi
 
 **Initial capacity:** up to 8 collections, 64 game-membership records, 16-character ASCII collection names and filenames within the current library's 31-character limit.
 
-Next steps are storage regression tests, on-device recovery testing, UI refinement and testing collection labels in Game Information.
+Next steps are physical fx-CG50 persistence and UI testing, further recovery tests, and collection labels in Game Information.
 
 ### v1.6.0 · Save System
 
