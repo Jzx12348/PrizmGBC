@@ -17,6 +17,8 @@ struct screen_rom : public emulator_screen {
 	bool gridMode;
 	bool detailsMode;
 	bool hadLoadedRom;
+	int activeCollection;
+	char searchQuery[32];
 
 	virtual void setup() override;
 	virtual void select() override;
@@ -31,6 +33,8 @@ struct screen_rom : public emulator_screen {
 	virtual void handleF1() override;
 	virtual void handleF3() override;
 	virtual void handleF4() override;
+	void handleSearch();
+	void handleCollections();
 
 private:
 	void discoverFiles();
@@ -40,6 +44,8 @@ private:
 	void drawFiles();
 	void printFitted(int x, int y, const char* value, int maxWidth, bool selected, unsigned short color);
 	void drawGameDetails();
+	bool matchesSearch(const char* filename) const;
+	bool editText(char* value, int capacity, const char* heading);
 	int findFileIndex(const char* filename) const;
 	bool checkScroll();
 };
