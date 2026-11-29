@@ -1,4 +1,8 @@
+#ifdef LIBRARY_DATA_TEST
+#include "../tests/library_data_test_platform.h"
+#else
 #include "platform.h"
+#endif
 #include "library_data.h"
 
 #define LIBRARY_DATA_VERSION 1
