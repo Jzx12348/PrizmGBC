@@ -210,7 +210,11 @@ The next release focuses on making larger ROM libraries easier to browse, classi
 - The library remains responsive with the 64-entry scan limit and fits the fx-CG50 screen without text overlap.
 - A damaged or unsupported library-data file cannot prevent the emulator from starting or loading games.
 
-Implementation will be staged: first a versioned library-data store and validation, then collection management, then search and metadata integration.
+**Implementation status:** The initial storage layer is now in the codebase. It uses a PGCL signature, version byte, generation counter, CRC-32 validation and two alternating files. Initial collection CRUD and multi-collection membership APIs are implemented, but are not yet connected to the library UI. Parser regression tests and physical calculator persistence testing are still required.
+
+**Initial capacity:** up to 8 collections, 64 game-membership records, 16-character collection names and filenames within the current library's 31-character limit.
+
+Next steps are storage regression tests, on-device recovery testing, collection UI integration, then filename and internal-title search.
 
 ### v1.6.0 · Save System
 
