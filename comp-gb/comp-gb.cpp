@@ -1,179 +1,205 @@
+// PrizmGBC GBZ compressor
+// Independently implemented container writer using the separately licensed ZX7 codec.
+// Usage: comp-gb input.gb [output.gbz]
+//        comp-gb -o output.gbz input.gbc
 
-#include <Windows.h>
-#include <ShObjIdl.h>
-#include <atlbase.h>
-#include <atlconv.h>
-#include <Shlobj.h>
+#include <algorithm>
+#include <cctype>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <fstream>
+#include <iostream>
+#include <string>
+#include <vector>
+#include "zx7/zx7.h"
 
-#include "../../prizm-zx7/zx7.inl"
+namespace {
+const std::size_t kHeaderSize = 0x180;
+const std::size_t kPageSize = 4096;
+const std::size_t kOverlapSize = 2;
+const std::size_t kEncodedPageSize = kPageSize + kOverlapSize;
+const std::size_t kMaximumRomSize = 4u * 1024u * 1024u;
+const unsigned int kCompressionLimit = 3700;
 
-bool FileOpen(char* intoPath)
-{
-	HRESULT hr;
-	CComPtr<IFileOpenDialog> pDlg;
-	COMDLG_FILTERSPEC aFileTypes[] = {
-		{ L"Gameboy/ Gameboy Color ROM files", L"*.gb;*.gbc" },
-	};
-
-	// Create the file-open dialog COM object.
-	hr = pDlg.CoCreateInstance ( __uuidof(FileOpenDialog) );
-
-	if (FAILED(hr))
-		return false;
-
-	// Set the dialog's caption text and the available file types.
-	// NOTE: Error handling omitted here for clarity.
-	pDlg->SetFileTypes ( _countof(aFileTypes), aFileTypes );
-	pDlg->SetTitle ( L"Select ROM file to compress" );
-
-	// Show the dialog.
-	hr = pDlg->Show ( NULL );
-	// If the user chose a file, show a message box with the
-	// full path to the file.
-	if ( SUCCEEDED(hr) )
-	{
-		CComPtr<IShellItem> pItem;
-
-		hr = pDlg->GetResult ( &pItem );
-
-		if ( SUCCEEDED(hr) )
-		{
-			LPOLESTR pwsz = NULL;
-
-			hr = pItem->GetDisplayName ( SIGDN_FILESYSPATH, &pwsz );
-
-			if ( SUCCEEDED(hr) )
-			{
-				USES_CONVERSION;
-				LPCSTR szText = OLE2CA(pwsz);
-				strcpy_s(intoPath, 512, szText);
-				CoTaskMemFree ( pwsz );
-				return true;
-			}
-		}
-	}
-
-	return false;
+bool writeU16BE(std::ostream& out, unsigned int value) {
+    const char bytes[2] = { static_cast<char>((value >> 8) & 0xFF),
+                            static_cast<char>(value & 0xFF) };
+    out.write(bytes, sizeof(bytes));
+    return static_cast<bool>(out);
 }
 
-unsigned int EndianSwapShort(unsigned int v) {
-	return (v >> 8) | ((v & 0xFF) << 8);
+bool hasSupportedExtension(const std::string& path) {
+    const std::string::size_type dot = path.find_last_of('.');
+    if (dot == std::string::npos) return false;
+    std::string extension = path.substr(dot);
+    std::transform(extension.begin(), extension.end(), extension.begin(),
+        [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return extension == ".gb" || extension == ".gbc";
 }
 
-int CALLBACK WinMain(
-	_In_ HINSTANCE hInstance,
-	_In_ HINSTANCE hPrevInstance,
-	_In_ LPSTR     lpCmdLine,
-	_In_ int       nCmdShow
-	) {
+void printUsage(const char* executable) {
+    std::cout << "PrizmGBC GBZ ROM compressor\n"
+              << "Usage: " << executable << " input.gb [output.gbz]\n"
+              << "       " << executable << " -o output.gbz input.gbc\n";
+}
+}
 
-	CoInitialize(NULL);
+int main(int argc, char** argv) {
+    if (argc == 2 && (!std::strcmp(argv[1], "--help") ||
+                      !std::strcmp(argv[1], "-h"))) {
+        printUsage(argv[0]);
+        return 0;
+    }
 
-	char path[512];
-	if (FileOpen(path)) {
-		OutputDebugString(path);
-		OutputDebugString("\n");
+    std::string inputPath, outputPath;
+    if (argc == 2) {
+        inputPath = argv[1];
+    } else if (argc == 3 && std::strcmp(argv[1], "-o")) {
+        inputPath = argv[1];
+        outputPath = argv[2];
+    } else if (argc == 4 && !std::strcmp(argv[1], "-o")) {
+        outputPath = argv[2];
+        inputPath = argv[3];
+    } else {
+        printUsage(argv[0]);
+        return 2;
+    }
 
-		// compressed rom format is thusly: 
-		//  0x180 byte header
-		//  2 byte word of num 4K pages (N) with 2 byte instruction overlap
-		//  N 2 byte words of compressed page sizes (4098 if left uncompressed)
-		//  N zx7 compressed pages
-		FILE* f;
-		if (fopen_s(&f, path, "rb")) {
-			OutputDebugString("Couldn't open for ROM read!\n");
-			return -1;
-		}
-		fseek(f, 0, SEEK_END);
+    if (!hasSupportedExtension(inputPath)) {
+        std::cerr << "Error: input must be a .gb or .gbc ROM.\n";
+        return 2;
+    }
+    if (outputPath.empty()) {
+        outputPath = inputPath;
+        outputPath.replace(outputPath.find_last_of('.'), std::string::npos, ".gbz");
+    }
+    if (inputPath == outputPath) {
+        std::cerr << "Error: input and output paths must be different.\n";
+        return 2;
+    }
 
-		// number of pages
-		unsigned int size = ftell(f);
-		int numPages = size / 4096;
+    std::ifstream input(inputPath.c_str(), std::ios::binary);
+    if (!input) {
+        std::cerr << "Error: could not open input ROM: " << inputPath << "\n";
+        return 1;
+    }
+    input.seekg(0, std::ios::end);
+    const std::streamoff endPosition = input.tellg();
+    if (endPosition < 0) {
+        std::cerr << "Error: could not determine ROM size.\n";
+        return 1;
+    }
+    const std::size_t romSize = static_cast<std::size_t>(endPosition);
+    if (romSize < kHeaderSize || romSize > kMaximumRomSize ||
+        romSize % kPageSize != 0) {
+        std::cerr << "Error: ROM size must be a multiple of 4096 bytes, "
+                  << "at least 0x180 bytes and no larger than 4 MiB.\n";
+        return 1;
+    }
 
-		// read ROM into memory
-		unsigned char* rom = (unsigned char*) malloc(size+2);
-		fseek(f, 0, SEEK_SET);
-		fread(rom, 1, size, f);
-		fclose(f);
+    input.seekg(0, std::ios::beg);
+    std::vector<unsigned char> rom(romSize);
+    input.read(reinterpret_cast<char*>(&rom[0]),
+               static_cast<std::streamsize>(rom.size()));
+    if (!input) {
+        std::cerr << "Error: could not read the complete ROM.\n";
+        return 1;
+    }
+    input.close();
 
-		// create compressed rom
-		char* period = strrchr(path, '.');
-		char newPath[512];
-		strncpy_s(newPath, 512, path, period - path);
-		strcat_s(newPath, 512, ".gbz");
-		if (fopen_s(&f, newPath, "wb")) {
-			OutputDebugString("Couldn't open for ROM write!\n");
-			return -1;
-		}
+    const unsigned int pageCount = static_cast<unsigned int>(romSize / kPageSize);
+    if (pageCount > 0xFFFFu) {
+        std::cerr << "Error: ROM contains too many pages for the GBZ format.\n";
+        return 1;
+    }
 
-		// progress bar stuff
-		IProgressDialog *pd = NULL;
-		HRESULT hr = hr = CoCreateInstance(CLSID_ProgressDialog, NULL, CLSCTX_INPROC_SERVER, IID_IProgressDialog, (LPVOID *) (&pd));
-		if (pd) {
-			pd->StartProgressDialog(NULL, NULL, PROGDLG_NORMAL | PROGDLG_AUTOTIME | PROGDLG_NOMINIMIZE, NULL);
-			pd->SetTitle(L"Compressing ROM File...");
-			pd->SetProgress(0, numPages);
-		}
+    const std::string temporaryPath = outputPath + ".tmp";
+    std::ofstream output(temporaryPath.c_str(),
+                         std::ios::binary | std::ios::trunc);
+    if (!output) {
+        std::cerr << "Error: could not create output file: " << temporaryPath << "\n";
+        return 1;
+    }
 
-		// write out header
-		fwrite(rom, 1, 0x180, f);
+    // GBZ layout: raw 0x180-byte header, BE page count, BE page-size table,
+    // then page payloads. Each payload is 4096 bytes plus two overlap bytes.
+    output.write(reinterpret_cast<const char*>(&rom[0]), kHeaderSize);
+    if (!writeU16BE(output, pageCount)) {
+        std::cerr << "Error: failed writing GBZ header.\n";
+        output.close(); std::remove(temporaryPath.c_str()); return 1;
+    }
 
-		// num chunks (big endian format)
-		unsigned short numChunks = EndianSwapShort(numPages);
-		fwrite(&numChunks, 1, 2, f);
+    const std::streamoff tablePosition = static_cast<std::streamoff>(kHeaderSize + 2);
+    for (unsigned int i = 0; i < pageCount; ++i) {
+        if (!writeU16BE(output, 0)) {
+            std::cerr << "Error: failed reserving GBZ page table.\n";
+            output.close(); std::remove(temporaryPath.c_str()); return 1;
+        }
+    }
 
-		// write 0'd out sizes for now
-		unsigned int tablePos = ftell(f);
-		unsigned short zero = 0;
-		for (int i = 0; i < numPages; i++) {
-			fwrite(&zero, 1, 2, f);
-		}
+    std::vector<unsigned short> pageSizes(pageCount, 0);
+    std::vector<unsigned char> page(kEncodedPageSize, 0xFF);
+    for (unsigned int index = 0; index < pageCount; ++index) {
+        const std::size_t offset = static_cast<std::size_t>(index) * kPageSize;
+        std::copy(rom.begin() + offset, rom.begin() + offset + kPageSize, page.begin());
 
-		// compress each 4k section and write it
-		for (int i = 0; i < numPages; i++) {
-			// include two bytes of instruction overlap
-			unsigned char page[4098];
-			memcpy(page, rom + i * 4096, 4098);
+        // Two-byte instruction overlap. The final page uses deterministic 0xFF
+        // padding instead of reading uninitialised memory beyond the ROM.
+        if (offset + kEncodedPageSize <= rom.size()) {
+            page[kPageSize] = rom[offset + kPageSize];
+            page[kPageSize + 1] = rom[offset + kPageSize + 1];
+        } else if (offset + kPageSize < rom.size()) {
+            page[kPageSize] = rom[offset + kPageSize];
+        }
 
-			unsigned char* compPage = 0;
-			int size = ZX7Compress(page, 4098, &compPage);
+        unsigned char* compressedPage = NULL;
+        const unsigned int compressedSize = ZX7Compress(
+            &page[0], static_cast<unsigned int>(page.size()), &compressedPage);
+        const bool useCompressed = compressedPage && compressedSize > 0 &&
+            compressedSize < kCompressionLimit && compressedSize <= 0xFFFFu;
 
-			// ignore compression if not at least better than 10% reduction
-			if (size && size < 3700) {
-				// write out compressed page
-				fwrite(compPage, 1, size, f);
-			} else {
-				// decompressed is better for this page
-				size = 4098;
-				fwrite(page, 1, 4098, f);
-			}
+        if (useCompressed) {
+            output.write(reinterpret_cast<const char*>(compressedPage), compressedSize);
+            pageSizes[index] = static_cast<unsigned short>(compressedSize);
+        } else {
+            output.write(reinterpret_cast<const char*>(&page[0]), page.size());
+            pageSizes[index] = static_cast<unsigned short>(page.size());
+        }
+        std::free(compressedPage);
 
-			if (compPage) {
-				free(compPage);
-			}
+        if (!output) {
+            std::cerr << "\nError: failed while writing page " << (index + 1) << ".\n";
+            output.close(); std::remove(temporaryPath.c_str()); return 1;
+        }
+        std::cout << "\rCompressing pages: " << (index + 1) << "/" << pageCount
+                  << std::flush;
+    }
 
-			// output result size to table
-			unsigned int pos = ftell(f);
-			fseek(f, tablePos, SEEK_SET);
-			unsigned short chunkSize = EndianSwapShort(size);
-			fwrite(&chunkSize, 1, 2, f);
-			tablePos += 2;
-			fseek(f, pos, SEEK_SET);
+    output.seekp(tablePosition, std::ios::beg);
+    for (unsigned int i = 0; i < pageCount; ++i) {
+        if (!writeU16BE(output, pageSizes[i])) {
+            std::cerr << "\nError: failed finalising GBZ page table.\n";
+            output.close(); std::remove(temporaryPath.c_str()); return 1;
+        }
+    }
 
-			if (pd) {
-				pd->SetProgress(i, numPages);
-			}
-		}
+    output.flush();
+    const bool writeSucceeded = static_cast<bool>(output);
+    output.close();
+    if (!writeSucceeded || !output) {
+        std::cerr << "\nError: could not finish writing the GBZ file.\n";
+        std::remove(temporaryPath.c_str()); return 1;
+    }
 
-		if (pd) {
-			pd->StopProgressDialog();
-			pd->Release();
-			pd = NULL;
-		}
+    std::remove(outputPath.c_str());
+    if (std::rename(temporaryPath.c_str(), outputPath.c_str()) != 0) {
+        std::cerr << "\nError: could not move the completed file to "
+                  << outputPath << ".\n";
+        std::remove(temporaryPath.c_str()); return 1;
+    }
 
-		fclose(f);
-	}
-
-	return 0;
+    std::cout << "\nCreated " << outputPath << " from " << inputPath
+              << " (" << pageCount << " pages).\n";
+    return 0;
 }
