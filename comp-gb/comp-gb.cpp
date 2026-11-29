@@ -144,8 +144,10 @@ int main(int argc, char** argv) {
         const std::size_t offset = static_cast<std::size_t>(index) * kPageSize;
         std::copy(rom.begin() + offset, rom.begin() + offset + kPageSize, page.begin());
 
-        // Two-byte instruction overlap. The final page uses deterministic 0xFF
-        // padding instead of reading uninitialised memory beyond the ROM.
+        // Two-byte instruction overlap. Reset it on every iteration so the
+        // final page uses deterministic 0xFF padding, not the previous page's tail.
+        page[kPageSize] = 0xFF;
+        page[kPageSize + 1] = 0xFF;
         if (offset + kEncodedPageSize <= rom.size()) {
             page[kPageSize] = rom[offset + kPageSize];
             page[kPageSize + 1] = rom[offset + kPageSize + 1];
