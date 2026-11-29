@@ -74,5 +74,5 @@ Make larger Game Boy and Game Boy Color libraries easier to organise and search,
 2. Verify dual-slot recovery and write-failure behaviour on the fx-CG50.
 3. Test collection creation, rename, membership, deletion and filter persistence on hardware.
 4. Test filename and internal-title search, including GBZ header handling and empty results.
-5. Extend Game Information with collection labels where screen space permits.
+5. Add collection labels to the Game Information identity card (implemented in the current development source).
 6. Complete upgrade/regression scenarios and refine the UI from physical testing.
