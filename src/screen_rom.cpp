@@ -2,6 +2,7 @@
 #include "platform.h"
 #include "screen_rom.h"
 #include "rom.h"
+#include "library_data.h"
 
 typedef struct
 {
@@ -96,9 +97,9 @@ static bool readGameHeader(const char* filename, unsigned char* header, int& fil
 	int handle = Bfile_OpenFile_OS(pFile, READ, 0);
 	if (handle < 0) return false;
 	fileSize = Bfile_GetFileSize_OS(handle);
-	if (fileSize < 0x150 || hasFileExtension(filename, ".gbz")) {
-		// GBZ files contain compressed pages, not a raw ROM header at offset 0.
-		// Keep the file size available but do not misinterpret container bytes.
+	if (fileSize < 0x150) {
+		// GBZ containers retain the original 0x180-byte ROM header at offset 0.
+		// The cartridge metadata is therefore safe to read before the page table.
 		Bfile_CloseFile_OS(handle);
 		return false;
 	}
@@ -132,6 +133,23 @@ void screen_rom::printFitted(int x, int y, const char* value, int maxWidth, bool
 		if (!fits) fitted[0] = 0;
 	}
 	Print(x, y, fitted, selected, color);
+}
+
+static bool containsInsensitive(const char* text, const char* query) {
+	if (!text || !query || !query[0]) return true;
+	for (const char* start = text; *start; start++) {
+		const char* a = start;
+		const char* b = query;
+		while (*a && *b) {
+			char left = *a++;
+			char right = *b++;
+			if (left >= 'A' && left <= 'Z') left = (char)(left - 'A' + 'a');
+			if (right >= 'A' && right <= 'Z') right = (char)(right - 'A' + 'a');
+			if (left != right) break;
+		}
+		if (!*b) return true;
+	}
+	return false;
 }
 
 static int findFavorite(const char* filename) {
@@ -263,6 +281,10 @@ void screen_rom::rebuildVisibleFiles() {
 			(filter == 3 && findPlaytime(filename) == 0) ||
 			(filter == 4 && hasFileExtension(filename, ".gbc")) ||
 			(filter == 5 && hasFileExtension(filename, ".gbz"));
+		if (include && activeCollection >= 0) {
+			include = (libraryDataCollectionMask(filename) & (unsigned char)(1U << activeCollection)) != 0;
+		}
+		if (include && searchQuery[0]) include = matchesSearch(filename);
 		if (include) visibleIndices[numVisibleFiles++] = i;
 	}
 	if (selectedFile >= numVisibleFiles) selectedFile = numVisibleFiles > 0 ? numVisibleFiles - 1 : 0;
@@ -411,7 +433,7 @@ void screen_rom::drawFiles() {
 	accent.x1 = 0; accent.x2 = 383; accent.y1 = 42; accent.y2 = 45; accent.mode = 1;
 	Bdisp_AreaClr(&accent, 1, getUIAccentColor());
 	Print(12, 5, "PRIZMGBC", true, getUITextColor());
-	Print(12, 24, "GAME LIBRARY", false, getUIAccentColor());
+	Print(12, 24, searchQuery[0] ? "GAME LIBRARY / SEARCH" : "GAME LIBRARY", false, getUIAccentColor());
 	char countText[24];
 	sprintf(countText, "%d GAMES", numVisibleFiles);
 	Print(286, 5, "v1.4.0", false, getUIAccentColor());
@@ -427,14 +449,14 @@ void screen_rom::drawFiles() {
 
 	if (!numVisibleFiles) {
 		Print(20, 82, numFiles ? "NO MATCHING GAMES" : "LIBRARY EMPTY", true, getUITextColor());
-		Print(20, 103, numFiles ? "Change Library Filter" : "Add game files to the", false, getUISecondaryTextColor());
-		Print(20, 117, numFiles ? "in Settings > System." : "calculator root folder.", false, getUISecondaryTextColor());
+		Print(20, 103, numFiles ? "Change filter or clear search." : "Add game files to the", false, getUISecondaryTextColor());
+		Print(20, 117, numFiles ? "Use ALPHA to edit search." : "calculator root folder.", false, getUISecondaryTextColor());
 		Print(20, 145, "GB  /  GBC  /  GBZ", false, getUIAccentColor());
 	} else {
 		const char* sortNames[] = { "NAME A-Z", "RECENT", "FAVOURITES", "MOST PLAYED", "NAME Z-A", "LEAST PLAYED", "UNPLAYED" };
 		const char* filterNames[] = { "ALL", "FAVOURITES", "RECENT", "UNPLAYED", "GAME BOY COLOR", "COMPRESSED" };
 		printFitted(16, 56, sortNames[emulator.settings.sortMode < 7 ? emulator.settings.sortMode : 0], 112, false, getUIAccentColor());
-		printFitted(145, 56, filterNames[emulator.settings.libraryFilter < 6 ? emulator.settings.libraryFilter : 0], 104, false, getUISecondaryTextColor());
+		printFitted(145, 56, activeCollection >= 0 && activeCollection < libraryDataCollectionCount() ? libraryDataCollectionName(activeCollection) : (searchQuery[0] ? searchQuery : filterNames[emulator.settings.libraryFilter < 6 ? emulator.settings.libraryFilter : 0]), 104, false, getUISecondaryTextColor());
 		if (!gridMode) {
 			int firstVisible = curScroll > 1 ? (curScroll + 14) / 16 : 0;
 			int lastVisible = (curScroll + 102) / 16 + 1;
@@ -543,6 +565,218 @@ void screen_rom::drawFiles() {
 	}
 	DrawFrame(0);
 }
+bool screen_rom::matchesSearch(const char* filename) const {
+	if (!searchQuery[0]) return true;
+	if (containsInsensitive(filename, searchQuery)) return true;
+
+	unsigned char header[0x150];
+	int fileSize = -1;
+	if (!readGameHeader(filename, header, fileSize)) return false;
+
+	char title[17];
+	int length = 0;
+	for (int i = 0; i < 16; i++) {
+		unsigned char ch = header[ROM_OFFSET_NAME + i];
+		if (ch == 0 || ch == 0x80 || ch == 0xC0) break;
+		if (ch < 32 || ch > 126) ch = '?';
+		title[length++] = (char)ch;
+	}
+	title[length] = 0;
+	return containsInsensitive(title, searchQuery);
+}
+
+bool screen_rom::editText(char* value, int capacity, const char* heading) {
+	if (!value || capacity < 2) return false;
+	int start = 0;
+	int cursor = strlen(value);
+	int key = 0;
+	while (1) {
+		ResolveBG(bg_menu);
+		EnableStatusArea(3);
+		display_fill panel;
+		panel.x1 = 8; panel.x2 = 375; panel.y1 = 48; panel.y2 = 169; panel.mode = 1;
+		Bdisp_AreaClr(&panel, 1, getUIPanelColor());
+		Print(18, 14, "PRIZMGBC", true, getUITextColor());
+		Print(18, 31, heading, false, getUIAccentColor());
+		Print(18, 66, "NAME", false, getUISecondaryTextColor());
+		display_fill field;
+		field.x1 = 16; field.x2 = 367; field.y1 = 88; field.y2 = 121; field.mode = 1;
+		Bdisp_AreaClr(&field, 1, getUICardColor());
+		DisplayMBString((unsigned char*)value, start, cursor, 24, 98);
+		Print(18, 139, "EXE  SAVE", false, getUIAccentColor());
+		Print(180, 139, "EXIT  CANCEL", false, getUISecondaryTextColor());
+		Print(18, 154, "AC  CLEAR TEXT", false, getUISecondaryTextColor());
+		DrawFrame(0);
+
+		int result = GetKey(&key);
+		if (result != 1) continue;
+		if (key == KEY_CTRL_EXE) return value[0] != 0;
+		if (key == KEY_CTRL_EXIT || key == KEY_CTRL_MENU) return false;
+		if (key == KEY_CTRL_AC) {
+			value[0] = 0;
+			start = 0;
+			cursor = 0;
+		} else if (key < 30000) {
+			cursor = EditMBStringChar((unsigned char*)value, capacity - 1, cursor, key);
+		} else {
+			EditMBStringCtrl((unsigned char*)value, capacity - 1, &start, &cursor, &key, 24, 98);
+		}
+	}
+}
+
+void screen_rom::handleSearch() {
+	char edited[32];
+	strncpy(edited, searchQuery, sizeof(edited) - 1);
+	edited[sizeof(edited) - 1] = 0;
+	if (!editText(edited, sizeof(edited), "SEARCH FILENAME OR GAME TITLE")) {
+		drawFiles();
+		return;
+	}
+
+	char selectedName[32] = { 0 };
+	if (numVisibleFiles && selectedFile >= 0 && selectedFile < numVisibleFiles) {
+		strcpy(selectedName, files[visibleIndices[selectedFile]].path);
+	}
+	strncpy(searchQuery, edited, sizeof(searchQuery) - 1);
+	searchQuery[sizeof(searchQuery) - 1] = 0;
+	selectedFile = 0;
+	rebuildVisibleFiles();
+	int retained = findFileIndex(selectedName);
+	if (retained >= 0) selectedFile = retained;
+	curScroll = 0;
+	if (numVisibleFiles) checkScroll();
+	drawFiles();
+}
+
+void screen_rom::handleCollections() {
+	int selectedCollection = 0;
+	int count = libraryDataCollectionCount();
+	char status[32] = { 0 };
+	bool closeManager = false;
+
+	while (!closeManager) {
+		count = libraryDataCollectionCount();
+		if (selectedCollection >= count) selectedCollection = count > 0 ? count - 1 : 0;
+		ResolveBG(bg_menu);
+		EnableStatusArea(3);
+		display_fill header;
+		header.x1 = 0; header.x2 = 383; header.y1 = 0; header.y2 = 43; header.mode = 1;
+		Bdisp_AreaClr(&header, 1, getUIHeaderColor());
+		Print(12, 5, "PRIZMGBC", true, getUITextColor());
+		Print(12, 24, "GAME COLLECTIONS", false, getUIAccentColor());
+		char countLabel[16];
+		sprintf(countLabel, "%d / %d", count, LIBRARY_DATA_MAX_COLLECTIONS);
+		Print(300, 24, countLabel, false, getUISecondaryTextColor());
+
+		display_fill list;
+		list.x1 = 8; list.x2 = 244; list.y1 = 52; list.y2 = 176; list.mode = 1;
+		Bdisp_AreaClr(&list, 1, getUIPanelColor());
+		display_fill detail;
+		detail.x1 = 252; detail.x2 = 375; detail.y1 = 52; detail.y2 = 176; detail.mode = 1;
+		Bdisp_AreaClr(&detail, 1, getUIHeaderColor());
+		Print(18, 57, "YOUR COLLECTIONS", false, getUIAccentColor());
+		if (!count) {
+			Print(18, 89, "NO COLLECTIONS YET", true, getUITextColor());
+			Print(18, 109, "Press F1 to create one.", false, getUISecondaryTextColor());
+		} else {
+			for (int i = 0; i < count; i++) {
+				int y = 78 + i * 18;
+				if (i == selectedCollection) {
+					display_fill selected;
+					selected.x1 = 13; selected.x2 = 238; selected.y1 = y - 3; selected.y2 = y + 13; selected.mode = 1;
+					Bdisp_AreaClr(&selected, 1, getUISelectionColor());
+				}
+				printFitted(20, y, libraryDataCollectionName(i), 205, i == selectedCollection, getUITextColor());
+			}
+		}
+
+		Print(260, 59, "SELECTED GAME", false, getUIAccentColor());
+		bool hasGame = numVisibleFiles > 0 && selectedFile >= 0 && selectedFile < numVisibleFiles;
+		if (hasGame) {
+			const char* filename = files[visibleIndices[selectedFile]].path;
+			printFitted(260, 78, filename, 105, true, getUITextColor());
+			Print(260, 105, "MEMBERSHIP", false, getUISecondaryTextColor());
+			bool assigned = count > 0 && (libraryDataCollectionMask(filename) & (unsigned char)(1U << selectedCollection));
+			Print(260, 121, assigned ? "ASSIGNED" : "NOT ASSIGNED", true,
+				assigned ? getUIAccentColor() : getUISecondaryTextColor());
+		} else {
+			Print(260, 82, "NO GAME SELECTED", false, getUISecondaryTextColor());
+		}
+		printFitted(18, 158, status, 220, false, getUIWarningColor());
+
+		display_fill footer;
+		footer.x1 = 0; footer.x2 = 383; footer.y1 = 184; footer.y2 = 215; footer.mode = 1;
+		Bdisp_AreaClr(&footer, 1, getUIHeaderColor());
+		const int centers[] = { 32, 96, 160, 224, 288, 352 };
+		const char* labels[] = { "NEW", "RENAME", "ASSIGN", "DELETE", "ALL GAMES", "VIEW" };
+		const char* keys[] = { "F1", "F2", "F3", "F4", "F5", "F6" };
+		for (int i = 0; i < 6; i++) {
+			Print(centers[i] - PrintWidth(labels[i]) / 2, 187, labels[i], false, getUIAccentColor());
+			Print(centers[i] - PrintWidth(keys[i]) / 2, 201, keys[i], true, getUITextColor());
+		}
+		DrawFrame(0);
+
+		int key = 0;
+		int result = GetKey(&key);
+		if (result != 1) continue;
+		if (key == KEY_CTRL_EXIT || key == KEY_CTRL_MENU) {
+			closeManager = true;
+		} else if (key == KEY_CTRL_UP) {
+			if (count) selectedCollection = (selectedCollection + count - 1) % count;
+		} else if (key == KEY_CTRL_DOWN) {
+			if (count) selectedCollection = (selectedCollection + 1) % count;
+		} else if (key == KEY_CTRL_F1) {
+			char name[LIBRARY_DATA_COLLECTION_NAME] = { 0 };
+			if (editText(name, sizeof(name), "CREATE COLLECTION")) {
+				if (libraryDataCreateCollection(name)) status[0] = 0;
+				else strcpy(status, "CREATE FAILED / LIMIT OR NAME");
+			}
+		} else if (key == KEY_CTRL_F2) {
+			if (count) {
+				char name[LIBRARY_DATA_COLLECTION_NAME] = { 0 };
+				strncpy(name, libraryDataCollectionName(selectedCollection), sizeof(name) - 1);
+				if (editText(name, sizeof(name), "RENAME COLLECTION")) {
+					if (libraryDataRenameCollection(selectedCollection, name)) status[0] = 0;
+					else strcpy(status, "RENAME FAILED / CHECK NAME");
+				}
+			}
+		} else if (key == KEY_CTRL_F3 || key == KEY_CTRL_EXE) {
+			if (count && numVisibleFiles && selectedFile >= 0 && selectedFile < numVisibleFiles) {
+				const char* filename = files[visibleIndices[selectedFile]].path;
+				bool assigned = (libraryDataCollectionMask(filename) & (unsigned char)(1U << selectedCollection)) != 0;
+				if (libraryDataSetMembership(filename, selectedCollection, !assigned)) status[0] = 0;
+				else strcpy(status, "ASSIGNMENT FAILED");
+			}
+		} else if (key == KEY_CTRL_F4) {
+			if (count) {
+				int confirm = 0;
+				Print(18, 158, "EXE DELETE / EXIT CANCEL", true, getUIWarningColor());
+				DrawFrame(0);
+				if (GetKey(&confirm) == 1 && confirm == KEY_CTRL_EXE) {
+					if (libraryDataDeleteCollection(selectedCollection)) {
+						if (activeCollection == selectedCollection) activeCollection = -1;
+						else if (activeCollection > selectedCollection) activeCollection--;
+						status[0] = 0;
+					} else strcpy(status, "DELETE FAILED");
+				}
+			}
+		} else if (key == KEY_CTRL_F5) {
+			activeCollection = -1;
+			closeManager = true;
+		} else if (key == KEY_CTRL_F6) {
+			if (count) {
+				activeCollection = selectedCollection;
+				closeManager = true;
+			}
+		}
+	}
+	selectedFile = 0;
+	rebuildVisibleFiles();
+	curScroll = 0;
+	if (numVisibleFiles) checkScroll();
+	drawFiles();
+}
+
 void screen_rom::setup() {
 	files = NULL;
 	numFiles = 0;
@@ -553,6 +787,8 @@ void screen_rom::setup() {
 	gridMode = emulator.settings.libraryView == 1;
 	detailsMode = false;
 	hadLoadedRom = false;
+	activeCollection = -1;
+	searchQuery[0] = 0;
 }
 
 void screen_rom::select() {
@@ -726,7 +962,9 @@ void screen_rom::handleF1() {
 
 	// Launch the most recently played ROM directly from the library.
 	int recentIndex = findFileIndex(emulator.settings.recentRoms[0]);
-	if (recentIndex < 0 && emulator.settings.libraryFilter != 0) {
+	if (recentIndex < 0 && (emulator.settings.libraryFilter != 0 || activeCollection >= 0 || searchQuery[0])) {
+		activeCollection = -1;
+		searchQuery[0] = 0;
 		emulator.settings.libraryFilter = 0;
 		rebuildVisibleFiles();
 		recentIndex = findFileIndex(emulator.settings.recentRoms[0]);
