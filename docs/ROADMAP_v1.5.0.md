@@ -8,6 +8,7 @@ Make larger Game Boy and Game Boy Color libraries easier to organise and search,
 
 ### 1. Versioned library-data store
 - Add a small, versioned data file separate from the fixed-size calculator settings record.
+- Initial implementation capacity: up to 8 collections, 64 game-membership records, 16-character collection names and filenames matching the current 31-character library-name limit.
 - Validate file signature, version, lengths, counts and string termination before using any stored value.
 - Treat missing, corrupt or unsupported data as an empty library extension, never as a startup failure.
 - Keep writes bounded and avoid rewriting the file on every navigation event.
@@ -53,10 +54,21 @@ Make larger Game Boy and Game Boy Color libraries easier to organise and search,
 - Online metadata lookup, cover-art downloads or cloud sync.
 - Increasing the ROM scan limit unless memory profiling demonstrates it is safe.
 
-## Implementation order
-1. Inspect available fx-CG50 file APIs and define the versioned library-data format.
-2. Implement defensive read/write helpers and host-side format tests where possible.
-3. Add collection CRUD and membership operations.
-4. Integrate collection selection into library navigation.
-5. Add filename/internal-title search.
-6. Extend Game Information and test upgrade/regression scenarios.
+## Implementation status
+
+**Storage foundation started in `src/library_data.cpp` and `src/library_data.h`:**
+- PGCL signature and versioned binary format, with generation counter and CRC-32 validation.
+- Two alternating files (`PRIZM1A.DAT` and `PRIZM1B.DAT`) so the previous valid copy remains available during an update.
+- Bounds checks for file size, version, counts, string termination, duplicate names, membership masks and read/write verification.
+- Collection create, rename, delete and multi-collection membership operations are implemented as storage APIs.
+- Startup treats absent or invalid optional metadata as an empty collection store. The fixed-size settings record is unchanged.
+
+**Not complete yet:** the library screen does not expose these operations, and filename/title search has not been integrated. The storage layer still needs focused regression tests and physical fx-CG50 persistence testing before the collection UI is built on top of it.
+
+## Remaining implementation order
+1. Add host-side format/parser regression coverage for valid, truncated, corrupt and unsupported-version files.
+2. Verify dual-slot recovery and write-failure behaviour on the fx-CG50.
+3. Add collection management and membership controls to the library UI.
+4. Integrate collection filtering without breaking the six built-in filters or seven sort modes.
+5. Add filename/internal-title search and combine it with filters and collections.
+6. Extend Game Information and run upgrade/regression scenarios.
