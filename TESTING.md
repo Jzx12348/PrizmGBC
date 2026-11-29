@@ -10,6 +10,20 @@ v1.5.0 focuses on Game Library Evolution: a versioned library-data store, custom
 
 Regression testing from v1.4.0 remains important. Continue checking all four themes, accent persistence, Quick Resume isolation, manual save slots and previews, MENU return, control profiles, all six built-in filters, all seven sort modes, F5 Notes and calculator launcher visibility.
 
+## v1.5.0 library-data tests
+
+The collection interface is not complete yet. Once it is available, test the following on a physical fx-CG50:
+
+- [ ] Start with no `PRIZM1A.DAT` or `PRIZM1B.DAT`; PrizmGBC must launch normally with no custom collections.
+- [ ] Create, rename and delete collections; confirm each change survives a full add-in exit and relaunch.
+- [ ] Assign one ROM to multiple collections, remove one membership and confirm the other remains.
+- [ ] Delete a collection and confirm ROMs, SRAM, manual save states, previews and Quick Resume files are untouched.
+- [ ] Test empty, truncated, bad-signature, unsupported-version and CRC-invalid metadata files; the library must still launch and games must remain loadable.
+- [ ] Simulate a failed or interrupted update where possible; confirm the previous valid alternating data file can still be loaded.
+- [ ] Upgrade from stable v1.4.0 and verify settings, favourites, recent games, playtime, profiles, manual saves, previews and Quick Resume remain intact.
+- [ ] Search by filename and readable internal title; combine search with built-in filters and custom collections, including zero-result cases.
+- [ ] Test the documented capacity boundaries and verify a full collection store fails safely without corrupting existing data.
+
 ## Where to find development builds
 
 - **Latest v1.5.0 development pre-release:** [Download PrizmGBC.g3a](https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.5.0-development). This pre-release is automatically rebuilt from `master` after each push when the build succeeds.
@@ -43,7 +57,8 @@ Do not treat an Actions build as a stable release. The official stable add-in is
 - [ ] Cycle through Graphite, OLED, Classic and Paper. Check the library, Settings, Game Information, Save State Manager and Notes screens for readable text, visible borders and consistent panels.
 - [ ] Change the accent colour independently under each theme; verify the accent changes without replacing the selected theme palette. Exit immediately after changing theme/accent and relaunch to confirm the choice was saved.
 - [ ] Restart the add-in after selecting each theme and confirm the theme and accent preferences persist.
-- [ ] Upgrade from a v1.4.0 development build with settings version 15; confirm it defaults to Graphite while preserving other preferences, library data, profiles and key mappings.
+- [ ] Upgrade from the stable v1.4.0 settings version 16; confirm theme, accent, library preferences, profiles and key mappings remain unchanged.
+- [ ] If testing an older v1.4.0 development build with settings version 15, confirm its documented migration to Graphite preserves the other preferences.
 - [ ] In Settings → System, move through all eight options and confirm the last row remains inside the panel without touching the footer.
 - [ ] Test long ROM filenames in list and grid views; verify text truncates with an ellipsis and never overlaps the R/favourite markers or right-side panel.
 - [ ] Test the longest sort and filter labels, especially MOST PLAYED and GAME BOY COLOR; verify the labels remain separated.
