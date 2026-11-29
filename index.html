@@ -22,6 +22,7 @@
 .installsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.installsteps .feature{min-height:210px}.textlink{display:inline-block;margin-top:18px;color:var(--mint);font-size:10px;font-weight:900;letter-spacing:1px}.textlink:hover{color:var(--mint2)}.roadmap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.roadmap-card{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:26px;display:flex;flex-direction:column;min-height:100%}.roadmap-card.featured{background:linear-gradient(145deg,#202d20,var(--panel) 65%);border-color:#526348}.roadmap-card .roadmap-version{font-size:10px;letter-spacing:1.6px;color:var(--mint);font-weight:900}.roadmap-card h3{font-size:26px;letter-spacing:-1px;margin:16px 0 8px}.roadmap-card p{font-size:13px;line-height:1.65;color:var(--muted);margin:0 0 18px}.roadmap-card ul{list-style:none;padding:0;margin:0}.roadmap-card li{font-size:12px;line-height:1.55;color:var(--muted);padding:9px 0;border-top:1px solid var(--line)}.roadmap-card li b{color:var(--ink)}.roadmap-note{font-size:12px;line-height:1.7;color:var(--muted);max-width:850px;margin-top:22px}.roadmap-note b{color:var(--ink)}footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:11px}.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.foot b{color:var(--ink)}
 
 /* Motion system */
+.navtoggle{display:none}
 .top{position:fixed;inset:0 auto auto 0;width:100%;height:3px;z-index:10;transform:scaleX(0);transform-origin:left center;box-shadow:0 0 12px #b7f36b55}
 html{scroll-padding-top:90px}
 .navlinks a{transition:color .22s ease}
@@ -179,6 +180,14 @@ nav{height:80px}.brand{letter-spacing:-1.35px}.navlinks{gap:32px;letter-spacing:
       menuButton.setAttribute('aria-label', 'Open navigation');
       menu.classList.remove('is-open');
     }));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && menuButton.getAttribute('aria-expanded') === 'true') {
+        menuButton.setAttribute('aria-expanded', 'false');
+        menuButton.setAttribute('aria-label', 'Open navigation');
+        menu.classList.remove('is-open');
+        menuButton.focus();
+      }
+    });
   }
   const progress = document.querySelector('.top');
   const updateProgress = () => {
