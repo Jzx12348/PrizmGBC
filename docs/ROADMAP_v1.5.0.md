@@ -63,12 +63,14 @@ Make larger Game Boy and Game Boy Color libraries easier to organise and search,
 - Collection create, rename, delete and multi-collection membership operations are implemented as storage APIs.
 - Startup treats absent or invalid optional metadata as an empty collection store. The fixed-size settings record is unchanged.
 
-**Not complete yet:** the library screen does not expose these operations, and filename/title search has not been integrated. The storage layer still needs focused regression tests and physical fx-CG50 persistence testing before the collection UI is built on top of it.
+**Implemented in the current development source:** the library now has an OPTN collection manager with create, rename, assign/unassign, delete and collection-view actions. ALPHA opens filename/internal-title search. Search combines with built-in filters and the active custom collection, and the selected ROM is retained when it remains visible.
+
+**Still unverified:** the storage/parser and UI paths need regression coverage and physical fx-CG50 testing. The development build is experimental; do not treat successful compilation as confirmation that the file APIs and text editor behave correctly on hardware.
 
 ## Remaining implementation order
 1. Add host-side format/parser regression coverage for valid, truncated, corrupt and unsupported-version files.
 2. Verify dual-slot recovery and write-failure behaviour on the fx-CG50.
-3. Add collection management and membership controls to the library UI.
-4. Integrate collection filtering without breaking the six built-in filters or seven sort modes.
-5. Add filename/internal-title search and combine it with filters and collections.
-6. Extend Game Information and run upgrade/regression scenarios.
+3. Test collection creation, rename, membership, deletion and filter persistence on hardware.
+4. Test filename and internal-title search, including GBZ header handling and empty results.
+5. Extend Game Information with collection labels where screen space permits.
+6. Complete upgrade/regression scenarios and refine the UI from physical testing.
