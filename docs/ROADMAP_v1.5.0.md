@@ -8,7 +8,7 @@ Make larger Game Boy and Game Boy Color libraries easier to organise and search,
 
 ### 1. Versioned library-data store
 - Add a small, versioned data file separate from the fixed-size calculator settings record.
-- Initial implementation capacity: up to 8 collections, 64 game-membership records, 16-character collection names and filenames matching the current 31-character library-name limit.
+- Initial implementation capacity: up to 8 collections, 64 game-membership records, 16-character ASCII collection names and filenames matching the current 31-character library-name limit.
 - Validate file signature, version, lengths, counts and string termination before using any stored value.
 - Treat missing, corrupt or unsupported data as an empty library extension, never as a startup failure.
 - Keep writes bounded and avoid rewriting the file on every navigation event.
