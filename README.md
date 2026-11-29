@@ -174,7 +174,7 @@ Released. Includes game information pages, persistent grid/list layout, refined 
 
 Released November 29, 2026. The stable release contains the completed feature set listed below, alongside stability fixes carried forward from v1.3.2 testing.
 
-**Implemented in the current development build**
+**Included in the stable v1.4.0 release**
 - Four interface accent colours: Mint, Cyan, Gold and Amber.
 - Quick Resume with a dedicated per-game autosave, separate from the three manual save slots.
 - F1 Quick Launch for the most recently played game.
