@@ -70,7 +70,7 @@ jobs:
             if ($size -le 0 -or $size -gt 4098) { throw "Invalid GBZ page size in entry $i." }
             $totalPayload += $size
           }
-          if ($payloadStart + $totalPayload -ne $gbz.Length) { throw "GBZ page table does not match payload length." }
+          if ($payloadStart + $totalPayload -ne $gbz.Length) { throw "GBZ page table mismatch: payload start=$payloadStart, table total=$totalPayload, expected length=$($payloadStart + $totalPayload), actual length=$($gbz.Length), sizes=$($sizes -join ',')." }
           Remove-Item smoke.gb, smoke.gbz, comp-gb.exe -ErrorAction SilentlyContinue
 
       - name: Upload calculator add-in
