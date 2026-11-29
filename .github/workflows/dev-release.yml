@@ -67,7 +67,17 @@ jobs:
 
             *v1.5.0 development build for the Casio fx-CG50.*
 
-            This experimental build starts the Game Library Evolution release cycle. Stable v1.4.0 remains the recommended version for everyday use.
+            Stable v1.4.0 remains the recommended version for everyday use. This early v1.5.0 build contains the first working implementation of the Game Library Evolution features, but still needs physical fx-CG50 testing.
+
+            ## Implemented in this build
+
+            - **Versioned library storage:** PGCL format with versioning, generation counter, CRC-32 validation and two alternating files for recovery.
+            - **Custom collections:** Press OPTN in the library. F1 creates, F2 renames, F3 assigns or removes the selected ROM, F4 deletes with confirmation, F5 clears the active collection filter and F6 opens the selected collection.
+            - **Multi-collection membership:** A game can belong to more than one collection without moving or renaming its ROM file.
+            - **Library search:** Press ALPHA to search filenames and readable internal Game Boy titles. EXE applies, EXIT cancels and AC clears the query.
+            - **GBZ metadata:** The original 0x180-byte ROM header is retained at the start of .gbz files and can be used for title and cartridge metadata.
+
+            Initial storage limits: 8 collections, 64 game-membership records and 16-character ASCII collection names.
 
             ## v1.5.0 goals
 
@@ -79,6 +89,6 @@ jobs:
 
             ## Testing notes
 
-            Back up important calculator data before testing. Verify that upgrading from v1.4.0 preserves settings, favourites, recent games, playtime, profiles, manual save slots, save previews and Quick Resume. Collection deletion must never delete ROMs or associated save files. Malformed library metadata must not prevent startup or game loading.
+            Back up important calculator data before testing. Verify collection persistence, multi-membership, rename/delete, search and filter combinations. Confirm collection deletion never changes ROMs, SRAM, manual saves, previews or Quick Resume. Test missing, truncated, corrupt and unsupported-version data files. Verify upgrading from stable v1.4.0 preserves all existing settings and save data.
 
             This is an experimental development build. Automated compilation does not replace testing on a physical Casio fx-CG50.
