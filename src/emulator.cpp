@@ -226,6 +226,12 @@ void emulator_type::run() {
 			case KEY_CTRL_EXE:
 				screens[curScreen]->handleSelect();
 				break;
+			case KEY_CTRL_ALPHA:
+				if (curScreen == 0) ((screen_rom*)screens[0])->handleSearch();
+				break;
+			case KEY_CTRL_OPTN:
+				if (curScreen == 0) ((screen_rom*)screens[0])->handleCollections();
+				break;
 			case KEY_CTRL_F1:
 				if (curScreen == 0) screens[curScreen]->handleF1();
 				else tryScreenChange(1);
