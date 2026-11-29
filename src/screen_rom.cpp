@@ -649,14 +649,21 @@ void screen_rom::handleSearch() {
 }
 
 void screen_rom::handleCollections() {
-	int selectedCollection = 0;
 	int count = libraryDataCollectionCount();
+	int selectedCollection = activeCollection >= 0 && activeCollection < count ? activeCollection : 0;
+	int collectionScroll = 0;
+	char selectedRom[32] = { 0 };
+	if (numVisibleFiles && selectedFile >= 0 && selectedFile < numVisibleFiles) {
+		strcpy(selectedRom, files[visibleIndices[selectedFile]].path);
+	}
 	char status[32] = { 0 };
 	bool closeManager = false;
 
 	while (!closeManager) {
 		count = libraryDataCollectionCount();
 		if (selectedCollection >= count) selectedCollection = count > 0 ? count - 1 : 0;
+		if (selectedCollection < collectionScroll) collectionScroll = selectedCollection;
+		if (selectedCollection >= collectionScroll + 6) collectionScroll = selectedCollection - 5;
 		ResolveBG(bg_menu);
 		EnableStatusArea(3);
 		display_fill header;
@@ -679,8 +686,9 @@ void screen_rom::handleCollections() {
 			Print(18, 89, "NO COLLECTIONS YET", true, getUITextColor());
 			Print(18, 109, "Press F1 to create one.", false, getUISecondaryTextColor());
 		} else {
-			for (int i = 0; i < count; i++) {
-				int y = 78 + i * 18;
+			for (int row = 0; row < 6 && collectionScroll + row < count; row++) {
+				int i = collectionScroll + row;
+				int y = 78 + row * 16;
 				if (i == selectedCollection) {
 					display_fill selected;
 					selected.x1 = 13; selected.x2 = 238; selected.y1 = y - 3; selected.y2 = y + 13; selected.mode = 1;
@@ -702,7 +710,7 @@ void screen_rom::handleCollections() {
 		} else {
 			Print(260, 82, "NO GAME SELECTED", false, getUISecondaryTextColor());
 		}
-		printFitted(18, 158, status, 220, false, getUIWarningColor());
+		printFitted(260, 155, status, 108, false, getUIWarningColor());
 
 		display_fill footer;
 		footer.x1 = 0; footer.x2 = 383; footer.y1 = 184; footer.y2 = 215; footer.mode = 1;
@@ -772,6 +780,8 @@ void screen_rom::handleCollections() {
 	}
 	selectedFile = 0;
 	rebuildVisibleFiles();
+	int retained = findFileIndex(selectedRom);
+	if (retained >= 0) selectedFile = retained;
 	curScroll = 0;
 	if (numVisibleFiles) checkScroll();
 	drawFiles();
