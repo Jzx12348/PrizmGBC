@@ -326,7 +326,7 @@ void screen_rom::drawGameDetails() {
 		format = "COMPRESSED";
 	}
 
-	char title[17];
+	char title[24];
 	strcpy(title, "HEADER UNAVAILABLE");
 	bool checksumValid = false;
 	if (valid) {
