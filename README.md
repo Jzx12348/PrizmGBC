@@ -210,7 +210,7 @@ The next release focuses on making larger ROM libraries easier to browse, classi
 
 **Implementation status:** The v1.5.0 development source now includes the initial PGCL storage layer, a collection manager and library search. Open the collection manager with **OPTN**: F1 creates, F2 renames, F3 assigns or removes the selected ROM, F4 deletes, F5 clears the active collection view and F6 opens the selected collection. Press **ALPHA** in the library to search filenames and readable internal game titles. EXE applies the query, EXIT cancels and AC clears it. These features are experimental and still require physical calculator testing.
 
-**Initial capacity:** up to 8 collections, 64 game-membership records, 16-character collection names and filenames within the current library's 31-character limit.
+**Initial capacity:** up to 8 collections, 64 game-membership records, 16-character ASCII collection names and filenames within the current library's 31-character limit.
 
 Next steps are storage regression tests, on-device recovery testing, UI refinement and testing collection labels in Game Information.
 
