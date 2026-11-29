@@ -36,7 +36,7 @@ The project is primarily developed for the **Casio fx-CG50**. Compatibility and 
 - Four interface themes: Graphite, OLED, Classic and Paper, with independently configurable Mint, Cyan, Gold or Amber accents.
 - Quick Resume with a dedicated per-game automatic state file, separate from the three manual save slots.
 - F1 Quick Launch for the most recently played game.
-- Redesigned game information with cartridge details, playtime and ROM header-checksum status. Compressed `.gbz` files show container size and format without misreading compressed bytes as a raw ROM header.
+- Redesigned game information with cartridge details, playtime and ROM header-checksum status. Compressed `.gbz` containers retain the original 0x180-byte ROM header at the start, so title and cartridge metadata remain readable without parsing compressed page data as a header.
 - Six persistent library filters: All, Favourites, Recently Played, Unplayed, Game Boy Color and Compressed.
 - Seven library sort modes: Name A–Z, Recent, Favourites, Most Played, Name Z–A, Least Played and Unplayed First.
 - Control remapping swaps an existing duplicate physical-key binding automatically. Per-game profiles preserve custom key maps.
@@ -210,11 +210,11 @@ The next release focuses on making larger ROM libraries easier to browse, classi
 - The library remains responsive with the 64-entry scan limit and fits the fx-CG50 screen without text overlap.
 - A damaged or unsupported library-data file cannot prevent the emulator from starting or loading games.
 
-**Implementation status:** The initial storage layer is now in the codebase. It uses a PGCL signature, version byte, generation counter, CRC-32 validation and two alternating files. Initial collection CRUD and multi-collection membership APIs are implemented, but are not yet connected to the library UI. Parser regression tests and physical calculator persistence testing are still required.
+**Implementation status:** The v1.5.0 development source now includes the initial PGCL storage layer, a collection manager and library search. Open the collection manager with **OPTN**: F1 creates, F2 renames, F3 assigns or removes the selected ROM, F4 deletes, F5 clears the active collection view and F6 opens the selected collection. Press **ALPHA** in the library to search filenames and readable internal game titles. EXE applies the query, EXIT cancels and AC clears it. These features are experimental and still require physical calculator testing.
 
 **Initial capacity:** up to 8 collections, 64 game-membership records, 16-character collection names and filenames within the current library's 31-character limit.
 
-Next steps are storage regression tests, on-device recovery testing, collection UI integration, then filename and internal-title search.
+Next steps are storage regression tests, on-device recovery testing, UI refinement and testing collection labels in Game Information.
 
 ### v1.6.0 · Save System
 
