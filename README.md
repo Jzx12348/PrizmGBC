@@ -12,16 +12,14 @@ PrizmGBC is a community-developed fork of [Prizoop](https://github.com/tswilliam
 
 The project is primarily developed for the **Casio fx-CG50**. Compatibility and performance can vary between games, calculator models and OS versions. The current stable release is v1.4.0, published November 29, 2026.
 
-## Current stable features · v1.4.0
+## Core emulator features
 
 - **Game Boy and Game Boy Color support** for .gb and .gbc ROMs, plus inherited .gbz support.
 - **Redesigned game library** with persistent grid/list layouts and improved navigation.
-- **Favourites and recently played** with sorting by name, recent activity, favourites and playtime.
+- **Favourites, recently played and playtime tracking** for individual games.
 - **Game information pages** showing ROM title, file size, cartridge type and memory capacities.
 - **Per-game settings profiles** for performance, display, audio and controls.
-- **Playtime tracking** and playtime-based sorting.
-- **Three-slot save-state manager** for the currently loaded game.
-- **F3 saves and F4 loads** the selected save-state slot, in the manager and during gameplay.
+- **Three manual save-state slots**, with F3 save and F4 load shortcuts.
 - **Function-key shortcuts**: F1 returns to the library from other menus, F2 Settings, F3 Favourite, F4 List/Grid, F5 Notes and F6 Play. In v1.4.0, F1 also launches the last played game directly from the library.
 - **Categorised settings** for Performance, Display, Controls, Audio and System, with improved tab spacing.
 - **Configurable key mappings** and display modes including native 1×, 1.5× Fit and 2× Crop.
