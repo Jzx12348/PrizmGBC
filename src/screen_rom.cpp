@@ -369,7 +369,7 @@ void screen_rom::drawGameDetails() {
 	Bdisp_AreaClr(&accent, 1, getUIAccentColor());
 	Print(12, 5, "PRIZMGBC", true, getUITextColor());
 	Print(12, 24, "GAME INFORMATION", false, getUIAccentColor());
-	Print(300, 5, "v1.4.0", false, getUIAccentColor());
+	Print(300, 5, "v1.5.0 DEV", false, getUIAccentColor());
 
 	// Game identity card.
 	display_fill identity;
@@ -434,9 +434,11 @@ void screen_rom::drawFiles() {
 	Bdisp_AreaClr(&accent, 1, getUIAccentColor());
 	Print(12, 5, "PRIZMGBC", true, getUITextColor());
 	Print(12, 24, searchQuery[0] ? "GAME LIBRARY / SEARCH" : "GAME LIBRARY", false, getUIAccentColor());
+	Print(140, 5, "ALPHA SEARCH", false, getUISecondaryTextColor());
+	Print(140, 24, "OPTN COLLECTIONS", false, getUISecondaryTextColor());
 	char countText[24];
 	sprintf(countText, "%d GAMES", numVisibleFiles);
-	Print(286, 5, "v1.4.0", false, getUIAccentColor());
+	Print(286, 5, "v1.5.0 DEV", false, getUIAccentColor());
 	Print(300, 24, countText, false, getUISecondaryTextColor());
 
 	// Main library and game information panels.
