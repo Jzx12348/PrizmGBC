@@ -186,15 +186,16 @@ static bool encodeCurrent(unsigned int generation, int& length) {
 bool libraryDataLoad() {
 	unsigned int generationA = 0, generationB = 0;
 	bool validA = decodeSlot(0, candidate, generationA);
+	if (validA) memcpy(&data, &candidate, sizeof(data));
+
 	bool validB = decodeSlot(1, candidate, generationB);
-	if (validA && (!validB || (int)(generationA - generationB) > 0)) {
-		memcpy(&data, &candidate, sizeof(data));
-		activeSlot = 0;
-		activeGeneration = generationA;
-	} else if (validB) {
+	if (validB && (!validA || (int)(generationB - generationA) > 0)) {
 		memcpy(&data, &candidate, sizeof(data));
 		activeSlot = 1;
 		activeGeneration = generationB;
+	} else if (validA) {
+		activeSlot = 0;
+		activeGeneration = generationA;
 	} else {
 		memset(&data, 0, sizeof(data));
 		activeSlot = -1;
@@ -203,7 +204,6 @@ bool libraryDataLoad() {
 	dataLoaded = true;
 	return validA || validB;
 }
-
 bool libraryDataSave() {
 	if (!dataLoaded) libraryDataLoad();
 	unsigned int nextGeneration = activeGeneration + 1;
