@@ -11,6 +11,7 @@
 #include "screen_play.h"
 #include "screen_faq.h"
 #include "screen_savestate.h"
+#include "library_data.h"
 
 emulator_type emulator;
 
@@ -146,6 +147,9 @@ const char* getUIAccentName() {
 // Main emulator functionality
 void emulator_type::startUp() {
 	curScreen = 0;
+	// Load optional user-created library collections. Missing or invalid data
+	// safely starts with an empty collection store and does not block the UI.
+	libraryDataLoad();
 	pausePreviewValid = false;
 	pausePreviewCaptured = false;
 	pausePreviewCGB = false;
