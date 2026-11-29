@@ -2,7 +2,13 @@
 
 All notable user-facing changes to PrizmGBC are documented here. New development changes should be recorded under **Unreleased** as they are merged. When a version is published, move the relevant entries into a dated version section and keep the GitHub release notes consistent.
 
-## Unreleased · v1.4.0 development
+## Unreleased · v1.5.0 development
+
+- **Planned: Game Library Evolution.** Add user-created collections, multi-collection membership, searchable ROM filenames and internal titles, richer per-game metadata, and a versioned library-data store that is independent of the fixed-size settings record.
+- **Data safety:** Preserve existing settings, favourites, playtime, profiles, manual saves and Quick Resume during upgrades. Invalid library metadata must be ignored or recovered without blocking emulator startup.
+- **Library UX:** Keep selection stable across collection/filter/search changes and maintain readable list/grid layouts within the fx-CG50 display limits.
+
+## v1.4.0 - 2026-11-29
 
 - Added four configurable interface accent colours: Mint, Cyan, Gold and Amber. Expanded persistent library filters to All, Favourites, Recently Played, Unplayed, Game Boy Color and Compressed. These preferences reuse reserved settings bytes without changing the settings record size.
 - Added four complete interface themes: Graphite, OLED, Classic and Paper. Theme colours cover the menu canvas, headers, panels, cards, borders, primary and secondary text, and warning states; the four accent colours remain independently configurable. The theme preference uses a previously reserved settings byte, with the v1.4.0 settings-version-15 upgrade defaulting existing installations to Graphite while preserving their other preferences.
