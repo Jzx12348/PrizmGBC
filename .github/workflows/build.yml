@@ -71,7 +71,15 @@ jobs:
             $totalPayload += $size
           }
           if ($payloadStart + $totalPayload -ne $gbz.Length) { throw "GBZ page table does not match payload length." }
-          Remove-Item smoke.gb, smoke.gbz, comp-gb.exe -ErrorAction SilentlyContinue
+          Remove-Item smoke.gb, smoke.gbz -ErrorAction SilentlyContinue
+
+      - name: Upload GBZ compressor
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrizmGBC-GBZ-compressor
+          path: PrizmSDK/projects/PrizmGBC/comp-gb/comp-gb.exe
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Upload calculator add-in
         uses: actions/upload-artifact@v4
