@@ -74,7 +74,7 @@ static bool validText(const char* text, int capacity, bool allowEmpty) {
 	int length = 0;
 	while (length < capacity && text[length]) {
 		unsigned char ch = (unsigned char)text[length];
-		if (ch < 32 || ch > 126 || ch == '/' || ch == '\\\\') return false;
+		if (ch < 32 || ch > 126 || ch == '/' || ch == 92) return false;
 		length++;
 	}
 	if (length == capacity) return false;
@@ -226,7 +226,7 @@ bool libraryDataSave() {
 	Bfile_CloseFile_OS(handle);
 
 	unsigned int verifiedGeneration = 0;
-	if (!decodeSlot(targetSlot, backup, verifiedGeneration) ||
+	if (!decodeSlot(targetSlot, candidateA, verifiedGeneration) ||
 		verifiedGeneration != nextGeneration) return false;
 	activeSlot = targetSlot;
 	activeGeneration = nextGeneration;
