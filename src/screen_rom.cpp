@@ -610,7 +610,7 @@ bool screen_rom::editText(char* value, int capacity, const char* heading) {
 
 		int result = GetKey(&key);
 		if (result != 1) continue;
-		if (key == KEY_CTRL_EXE) return value[0] != 0;
+		if (key == KEY_CTRL_EXE) return true;
 		if (key == KEY_CTRL_EXIT || key == KEY_CTRL_MENU) return false;
 		if (key == KEY_CTRL_AC) {
 			value[0] = 0;
@@ -708,7 +708,7 @@ void screen_rom::handleCollections() {
 		footer.x1 = 0; footer.x2 = 383; footer.y1 = 184; footer.y2 = 215; footer.mode = 1;
 		Bdisp_AreaClr(&footer, 1, getUIHeaderColor());
 		const int centers[] = { 32, 96, 160, 224, 288, 352 };
-		const char* labels[] = { "NEW", "RENAME", "ASSIGN", "DELETE", "ALL GAMES", "VIEW" };
+		const char* labels[] = { "NEW", "RENAME", "ASSIGN", "DELETE", "CLEAR COLL.", "VIEW" };
 		const char* keys[] = { "F1", "F2", "F3", "F4", "F5", "F6" };
 		for (int i = 0; i < 6; i++) {
 			Print(centers[i] - PrintWidth(labels[i]) / 2, 187, labels[i], false, getUIAccentColor());
