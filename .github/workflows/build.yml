@@ -46,6 +46,7 @@ jobs:
 
       - name: Test library metadata storage
         shell: pwsh
+        working-directory: PrizmSDK/projects/PrizmGBC
         run: |
           cl /nologo /EHsc /O2 /std:c++14 /I tests tests\library_data_test.cpp /Fe:library_data_test.exe
           if ($LASTEXITCODE -ne 0) { throw "Library metadata test compilation failed." }
