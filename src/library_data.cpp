@@ -19,9 +19,7 @@ struct library_data_state {
 };
 
 static library_data_state data;
-static library_data_state backup;
-static library_data_state candidateA;
-static library_data_state candidateB;
+static library_data_state candidate;
 static unsigned char ioBuffer[LIBRARY_DATA_MAX_SIZE];
 static bool dataLoaded = false;
 static int activeSlot = -1;
@@ -137,27 +135,28 @@ static bool decodeSlot(int slot, library_data_state& output, unsigned int& gener
 	unsigned int storedCrc = readU32(ioBuffer + length - LIBRARY_DATA_CRC_SIZE);
 	if (crc32(ioBuffer, length - LIBRARY_DATA_CRC_SIZE) != storedCrc) return false;
 
-	library_data_state decoded;
-	memset(&decoded, 0, sizeof(decoded));
+	memset(&output, 0, sizeof(output));
 	generation = readU32(ioBuffer + 5);
-	decoded.collectionCount = ioBuffer[9];
-	decoded.membershipCount = ioBuffer[10];
-	if (decoded.collectionCount > LIBRARY_DATA_MAX_COLLECTIONS ||
-		decoded.membershipCount > LIBRARY_DATA_MAX_MEMBERSHIPS) return false;
-	if (serializedSize(decoded) != length) return false;
+	output.collectionCount = ioBuffer[9];
+	output.membershipCount = ioBuffer[10];
+	if (output.collectionCount > LIBRARY_DATA_MAX_COLLECTIONS ||
+		output.membershipCount > LIBRARY_DATA_MAX_MEMBERSHIPS) return false;
+	if (serializedSize(output) != length) return false;
 
 	int offset = LIBRARY_DATA_HEADER_SIZE;
-	for (int i = 0; i < decoded.collectionCount; i++) {
-		memcpy(decoded.collectionNames[i], ioBuffer + offset, LIBRARY_DATA_COLLECTION_NAME);
+	for (int i = 0; i < output.collectionCount; i++) {
+		memcpy(output.collectionNames[i], ioBuffer + offset, LIBRARY_DATA_COLLECTION_NAME);
 		offset += LIBRARY_DATA_COLLECTION_NAME;
 	}
-	for (int i = 0; i < decoded.membershipCount; i++) {
-		memcpy(decoded.memberships[i].filename, ioBuffer + offset, LIBRARY_DATA_ROM_NAME);
+	for (int i = 0; i < output.membershipCount; i++) {
+		memcpy(output.memberships[i].filename, ioBuffer + offset, LIBRARY_DATA_ROM_NAME);
 		offset += LIBRARY_DATA_ROM_NAME;
-		decoded.memberships[i].mask = ioBuffer[offset++];
+		output.memberships[i].mask = ioBuffer[offset++];
 	}
-	if (!validateState(decoded)) return false;
-	memcpy(&output, &decoded, sizeof(output));
+	if (!validateState(output)) {
+		memset(&output, 0, sizeof(output));
+		return false;
+	}
 	return true;
 }
 
@@ -186,14 +185,14 @@ static bool encodeCurrent(unsigned int generation, int& length) {
 
 bool libraryDataLoad() {
 	unsigned int generationA = 0, generationB = 0;
-	bool validA = decodeSlot(0, candidateA, generationA);
-	bool validB = decodeSlot(1, candidateB, generationB);
+	bool validA = decodeSlot(0, candidate, generationA);
+	bool validB = decodeSlot(1, candidate, generationB);
 	if (validA && (!validB || (int)(generationA - generationB) > 0)) {
-		memcpy(&data, &candidateA, sizeof(data));
+		memcpy(&data, &candidate, sizeof(data));
 		activeSlot = 0;
 		activeGeneration = generationA;
 	} else if (validB) {
-		memcpy(&data, &candidateB, sizeof(data));
+		memcpy(&data, &candidate, sizeof(data));
 		activeSlot = 1;
 		activeGeneration = generationB;
 	} else {
@@ -226,7 +225,7 @@ bool libraryDataSave() {
 	Bfile_CloseFile_OS(handle);
 
 	unsigned int verifiedGeneration = 0;
-	if (!decodeSlot(targetSlot, candidateA, verifiedGeneration) ||
+	if (!decodeSlot(targetSlot, candidate, verifiedGeneration) ||
 		verifiedGeneration != nextGeneration) return false;
 	activeSlot = targetSlot;
 	activeGeneration = nextGeneration;
@@ -260,11 +259,10 @@ bool libraryDataCreateCollection(const char* name) {
 	for (int i = 0; i < data.collectionCount; i++) {
 		if (!compareInsensitive(data.collectionNames[i], name)) return false;
 	}
-	memcpy(&backup, &data, sizeof(data));
 	strncpy(data.collectionNames[data.collectionCount], name, LIBRARY_DATA_COLLECTION_NAME - 1);
 	data.collectionCount++;
 	if (libraryDataSave()) return true;
-	memcpy(&data, &backup, sizeof(data));
+	libraryDataLoad();
 	return false;
 }
 
@@ -275,18 +273,16 @@ bool libraryDataRenameCollection(int index, const char* name) {
 	for (int i = 0; i < data.collectionCount; i++) {
 		if (i != index && !compareInsensitive(data.collectionNames[i], name)) return false;
 	}
-	memcpy(&backup, &data, sizeof(data));
 	memset(data.collectionNames[index], 0, LIBRARY_DATA_COLLECTION_NAME);
 	strncpy(data.collectionNames[index], name, LIBRARY_DATA_COLLECTION_NAME - 1);
 	if (libraryDataSave()) return true;
-	memcpy(&data, &backup, sizeof(data));
+	libraryDataLoad();
 	return false;
 }
 
 bool libraryDataDeleteCollection(int index) {
 	if (!dataLoaded) libraryDataLoad();
 	if (index < 0 || index >= data.collectionCount) return false;
-	memcpy(&backup, &data, sizeof(data));
 	for (int i = index; i < data.collectionCount - 1; i++) {
 		memcpy(data.collectionNames[i], data.collectionNames[i + 1], LIBRARY_DATA_COLLECTION_NAME);
 	}
@@ -307,7 +303,7 @@ bool libraryDataDeleteCollection(int index) {
 		}
 	}
 	if (libraryDataSave()) return true;
-	memcpy(&data, &backup, sizeof(data));
+	libraryDataLoad();
 	return false;
 }
 
@@ -320,7 +316,6 @@ bool libraryDataSetMembership(const char* romFilename, int collectionIndex, bool
 		if (!strcmp(data.memberships[i].filename, romFilename)) { index = i; break; }
 	}
 	if (assigned && index < 0 && data.membershipCount >= LIBRARY_DATA_MAX_MEMBERSHIPS) return false;
-	memcpy(&backup, &data, sizeof(data));
 	if (index < 0 && assigned) {
 		index = data.membershipCount++;
 		memset(&data.memberships[index], 0, sizeof(library_membership));
@@ -337,6 +332,6 @@ bool libraryDataSetMembership(const char* romFilename, int collectionIndex, bool
 		}
 	}
 	if (libraryDataSave()) return true;
-	memcpy(&data, &backup, sizeof(data));
+	libraryDataLoad();
 	return false;
 }
