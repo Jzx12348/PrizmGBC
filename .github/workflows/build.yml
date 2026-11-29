@@ -51,7 +51,8 @@ jobs:
           cl /nologo /EHsc /O2 /std:c++14 /I zx7 comp-gb.cpp zx7\src\zx7.c zx7\src\compress.c zx7\src\optimize.c /Fe:comp-gb.exe
           if ($LASTEXITCODE -ne 0) { throw "GBZ compressor compilation failed." }
           $rom = New-Object byte[] 32768
-          for ($i = 0; $i -lt $rom.Length; $i++) { $rom[$i] = [byte](($i * 13 + 7) -band 255) }
+          $random = [System.Random]::new(12345)
+          $random.NextBytes($rom)
           [IO.File]::WriteAllBytes("smoke.gb", $rom)
           .\comp-gb.exe smoke.gb smoke.gbz
           if ($LASTEXITCODE -ne 0) { throw "GBZ compressor smoke test failed." }
