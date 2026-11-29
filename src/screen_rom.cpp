@@ -758,7 +758,8 @@ void screen_rom::handleCollections() {
 		} else if (key == KEY_CTRL_F4) {
 			if (count) {
 				int confirm = 0;
-				Print(18, 158, "EXE DELETE / EXIT CANCEL", true, getUIWarningColor());
+				Print(260, 139, "DELETE COLLECTION?", false, getUIWarningColor());
+				Print(260, 155, "EXE YES / EXIT NO", false, getUISecondaryTextColor());
 				DrawFrame(0);
 				if (GetKey(&confirm) == 1 && confirm == KEY_CTRL_EXE) {
 					if (libraryDataDeleteCollection(selectedCollection)) {
