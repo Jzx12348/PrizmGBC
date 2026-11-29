@@ -381,6 +381,27 @@ void screen_rom::drawGameDetails() {
 	printFitted(275, 60, format, 91, true, getUIAccentColor());
 	Print(275, 79, fileSizeText, false, getUITextColor());
 
+	// Show custom collection memberships in the Game Information identity card.
+	char collectionText[64] = { 0 };
+	unsigned char collectionMask = libraryDataCollectionMask(filename);
+	int collectionCount = libraryDataCollectionCount();
+	for (int i = 0; i < collectionCount && i < LIBRARY_DATA_MAX_COLLECTIONS; i++) {
+		if (!(collectionMask & (unsigned char)(1U << i))) continue;
+		const char* name = libraryDataCollectionName(i);
+		if (!name || !name[0]) continue;
+		int used = strlen(collectionText);
+		int available = (int)sizeof(collectionText) - used - 1;
+		if (used > 0 && available > 2) {
+			strcat(collectionText, ", ");
+			available -= 2;
+		}
+		if (available <= 0) break;
+		strncat(collectionText, name, available);
+	}
+	if (!collectionText[0]) strcpy(collectionText, "NO COLLECTION");
+	Print(275, 88, "IN:", false, getUISecondaryTextColor());
+	printFitted(294, 88, collectionText, 75, false, getUITextColor());
+
 	// Technical cartridge information.
 	display_fill technical;
 	technical.x1 = 8; technical.x2 = 187; technical.y1 = 106; technical.y2 = 183; technical.mode = 1;
