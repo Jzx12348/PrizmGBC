@@ -2,17 +2,17 @@
 
 The testing programme helps identify regressions and compatibility problems before changes become stable releases.
 
-Development builds are experimental. They may contain unfinished features, bugs or save-state incompatibilities. Use them only if you are comfortable testing software that may not work as expected.
+Development builds are experimental. They may contain unfinished features, bugs or save-state incompatibilities. Back up important calculator data and avoid using experimental builds with the only copy of important saves.
 
-## Current development focus
+## Current development focus · v1.5.0
 
-The current v1.4.0 development build includes four complete interface themes (Graphite, OLED, Classic and Paper) with independent accent colours, Quick Resume, F1 Quick Launch, the redesigned game information screen, six library filters, seven sort modes, safer control remapping, per-game control-profile persistence, a selectable Performance Display (Off, FPS or full FPS + frame-skip overlay), optimized FPS sampling, a refined Settings layout, faster cached-library return after MENU, persistent per-slot save-state previews, and the F5 / ROM-search stability fixes. The previously reported F5 / launcher regression appears resolved in physical testing; keep repeating the no-notes-file and launcher visibility checks.
+v1.5.0 focuses on Game Library Evolution: a versioned library-data store, custom collections with multi-collection membership, enhanced search across ROM filenames and readable internal titles, richer game metadata, and more predictable navigation across collections, filters and search results. The full scope and acceptance criteria are documented in [ROADMAP_v1.5.0.md](docs/ROADMAP_v1.5.0.md).
 
-All planned v1.4.0 features are implemented in the current development source. The four themes and the v1.4 settings upgrade need physical-calculator testing.
+Regression testing from v1.4.0 remains important. Continue checking all four themes, accent persistence, Quick Resume isolation, manual save slots and previews, MENU return, control profiles, all six built-in filters, all seven sort modes, F5 Notes and calculator launcher visibility.
 
 ## Where to find development builds
 
-- **Latest v1.4.0 development pre-release:** [Download PrizmGBC.g3a](https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.4.0-development). This pre-release is automatically rebuilt from `master` after each push when the build succeeds.
+- **Latest v1.5.0 development pre-release:** [Download PrizmGBC.g3a](https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.5.0-development). This pre-release is automatically rebuilt from `master` after each push when the build succeeds.
 - **Build history:** open the repository's [Actions](https://github.com/Jzx12348/PrizmGBC/actions) page to inspect build logs, commit details and earlier artifacts.
 
 The development tag is intentionally updated as new commits are published. Check the release page's updated date and source commit before testing.
