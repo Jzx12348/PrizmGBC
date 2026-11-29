@@ -153,6 +153,7 @@ To clean generated output before rebuilding, run rebuild.bat followed by make-De
 | <code>src/bg_compressed.cpp</code> | Embedded compressed display backgrounds |
 | <code>proj/PrizmGBC.sln</code> | Optional Visual Studio solution |
 | <code>comp-gb/</code> | Standalone .gbz compressor and its ZX7 dependency/license |
+| <code>tests/</code> | Host-side library metadata storage regression suite with a fake Bfile layer |
 | <code>assets/upstream-backgrounds/</code> | Archived source bitmaps; not required by the current build |
 | <code>docs/legacy-performance-notes.txt</code> | Archived historical development notes |
 | <code>Makefile</code> | PrizmSDK build rules and .g3a packaging |
