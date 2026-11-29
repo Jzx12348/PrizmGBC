@@ -1,4 +1,4 @@
-name: Publish v1.4.0 development
+name: Publish v1.5.0 development
 
 on:
   push:
@@ -9,12 +9,12 @@ permissions:
   contents: write
 
 concurrency:
-  group: v1.4.0-development-${{ github.ref }}
+  group: v1.5.0-development-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   publish-development:
-    name: Build and publish v1.4.0 development
+    name: Build and publish v1.5.0 development
     runs-on: windows-latest
     steps:
       - name: Check out PrizmSDK
@@ -46,15 +46,15 @@ jobs:
         shell: pwsh
         working-directory: PrizmSDK/projects/PrizmGBC
         run: |
-          git tag -f v1.4.0-development $env:GITHUB_SHA
-          git push origin refs/tags/v1.4.0-development --force
+          git tag -f v1.5.0-development $env:GITHUB_SHA
+          git push origin refs/tags/v1.5.0-development --force
 
       - name: Publish development pre-release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.4.0-development
+          tag_name: v1.5.0-development
           target_commitish: master
-          name: v1.4.0-development
+          name: v1.5.0-development
           draft: false
           prerelease: true
           make_latest: false
@@ -65,35 +65,20 @@ jobs:
           body: |
             ## **Development build · PRE-RELEASE**
 
-            *v1.4.0 development build for the Casio fx-CG50.*
+            *v1.5.0 development build for the Casio fx-CG50.*
 
-            This build is experimental and intended for testing. The stable v1.3.2 release remains the recommended version for normal use.
+            This experimental build starts the Game Library Evolution release cycle. Stable v1.4.0 remains the recommended version for everyday use.
 
-            ## New features and improvements
+            ## v1.5.0 goals
 
-            - **Quick Resume:** Automatically saves gameplay to a dedicated per-game `.pqu` file when exiting with MENU and restores it when launching that game again. The three manual save slots remain separate.
-            - **F1 Quick Launch:** Launches the most recently played game directly from the library.
-            - **Game information redesign:** Reworks the details screen with a clearer game identity card, cartridge mapper and memory information, playtime and ROM header-checksum status.
-            - **Library expansion:** Adds six filters and seven sort modes, including unplayed games, Game Boy Color, compressed ROMs and reverse alphabetical order.
-            - **Control remapping:** Duplicate physical key assignments are swapped automatically; per-game profiles retain custom key maps.
-            - **Performance display:** Choose Off, compact FPS-only or full FPS + frame-skip overlay in Settings → System. FPS sampling runs only when enabled, updates every 30 frames and avoids rebuilding display text unless its values change. Existing v1.4.0 FPS ON preferences migrate to the full overlay.
-            - **Library layout polish:** Reworks the selected-game side panel and adds width-aware text fitting across list, grid, filter labels and game information.
-            - **Interface personalisation:** Four selectable accent colours: Mint, Cyan, Gold and Amber.
-            - **Library performance:** List rendering now processes only visible rows, reducing unnecessary off-screen work.
-            - **Settings redesign:** Clearer category labels, a two-column System page with all eight options, improved label/value alignment and immediate theme/accent persistence.
-            - **Faster MENU return:** The ROM library is retained in memory across gameplay screen changes, avoiding repeated scans and unnecessary sorting. Redundant full-screen redraws are removed, and save-state data is staged in a reusable buffer and written in bounded 16 KB chunks to reduce flash I/O overhead.
-            - **Save-state previews:** Each manual slot stores its own 80 × 72 thumbnail and captured 64-colour palette in a separate per-game `.pv1`, `.pv2` or `.pv3` companion file. The latest complete gameplay frame is captured for in-game F3 saves as well as MENU exits; stored slot previews remain independent of Quick Resume.
-            - **F5 Notes and library stability:** Includes notes paging and path fixes plus ROM search-handle cleanup. The previously reported F5 / launcher regression appears resolved in physical-calculator testing and remains in the regression checklist.
-
-            ## v1.4.0 development roadmap
-
-            - **Full interface themes:** Graphite, OLED, Classic and Paper, each with its own canvas, header, panel, card, border, text and warning palette. Mint, Cyan, Gold and Amber accents remain independently configurable. Theme selection is persistent and version-15 settings migrate to Graphite by default.
+            - **Versioned library data:** Store user-created library information separately from the fixed-size calculator settings record, with strict validation and safe recovery from missing or malformed data.
+            - **Custom collections:** Create, rename and delete collections, and assign a game to multiple collections without moving or renaming ROM files.
+            - **Enhanced search:** Search ROM filenames and readable internal Game Boy titles, with clear empty-result and clear-query behaviour.
+            - **Richer game metadata:** Present format, mapper, ROM/RAM capacity, file size, playtime and collection labels consistently.
+            - **Library navigation:** Combine search, built-in filters and collections predictably while preserving selection and fitting the fx-CG50 display.
 
             ## Testing notes
 
-            This is a development pre-release, not a stable release. Quick Resume, filtered library navigation and the new settings should be tested on a physical Casio fx-CG50. Confirm that manual save slots remain intact, that Quick Resume is isolated per game, and that installed calculator add-ins remain visible after repeatedly entering and leaving F5 Notes.
-            Also test repeated MENU exits with `.gb`, `.gbc` and `.gbz` games, verify the library returns promptly without missing entries, and confirm battery-backed SRAM and Quick Resume are still saved. The improved return path has passed automated compilation but still needs timing checks on physical hardware.
-            Test save-state previews with all three manual slots, both Game Boy and Game Boy Color games, a restart, and a missing or invalid preview sidecar. Save from gameplay with F3 and verify that the latest complete frame is stored for the correct slot; each slot must retain its own thumbnail.
-            Test all four interface themes on the library, Settings, Game Information, Save State Manager and Notes screens. Change accents independently under each theme, restart to verify persistence, and upgrade a version-15 settings file to confirm other preferences and profiles survive.
+            Back up important calculator data before testing. Verify that upgrading from v1.4.0 preserves settings, favourites, recent games, playtime, profiles, manual save slots, save previews and Quick Resume. Collection deletion must never delete ROMs or associated save files. Malformed library metadata must not prevent startup or game loading.
 
-            Back up important calculator data before testing. A successful automated build does not guarantee correct operation on physical hardware.
+            This is an experimental development build. Automated compilation does not replace testing on a physical Casio fx-CG50.
