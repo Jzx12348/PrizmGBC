@@ -8,7 +8,7 @@ All notable user-facing changes to PrizmGBC are documented here. New development
 - **Collections UI:** Added the OPTN collection manager with create, rename, assign/unassign, delete and collection-view actions.
 - **Search:** Added ALPHA search across ROM filenames and readable internal Game Boy titles. Search combines with built-in filters and active collections; selection is retained when possible.
 - **GBZ metadata:** Read the preserved raw 0x180-byte header at the start of `.gbz` containers, allowing title and cartridge metadata to be searched and displayed safely.
-- **Next:** Add parser/storage regression tests, verify persistence and recovery on hardware, then integrate collection management, search and metadata into the library.
+- **Next:** Add parser/storage regression tests, verify persistence and recovery on hardware, refine the collection UI and add collection labels to Game Information where practical.
 
 ## v1.4.0 - 2026-11-29
 
@@ -16,7 +16,7 @@ All notable user-facing changes to PrizmGBC are documented here. New development
 - Added four complete interface themes: Graphite, OLED, Classic and Paper. Theme colours cover the menu canvas, headers, panels, cards, borders, primary and secondary text, and warning states; the four accent colours remain independently configurable. The theme preference uses a previously reserved settings byte, with the v1.4.0 settings-version-15 upgrade defaulting existing installations to Graphite while preserving their other preferences.
 - Added Quick Resume with a dedicated per-game automatic state file. It restores gameplay on the next launch and does not overwrite the three manual save-state slots.
 - Added F1 Quick Launch for the most recently played game.
-- Redesigned the game information screen with a clearer game identity header, cartridge mapper and memory details, playtime, and ROM header-checksum status. Compressed `.gbz` containers report their format and file size without treating compressed data as a raw ROM header.
+- Redesigned the game information screen with a clearer game identity header, cartridge mapper and memory details, playtime, and ROM header-checksum status. Compressed `.gbz` containers retain the original 0x180-byte ROM header at the start, so title and cartridge metadata remain readable without parsing compressed page data as a header.
 - Expanded library organisation with six filters (All, Favourites, Recent, Unplayed, Game Boy Color and Compressed) and seven sort modes (Name A–Z/Z–A, Recent, Favourites, Most Played, Least Played and Unplayed First).
 - Improved control remapping: assigning an already-used physical key swaps the previous binding, preventing accidental duplicate controls. Existing per-game profiles retain custom key maps.
 - Added a selectable Performance Display setting with Off, compact FPS-only and full FPS + frame-skip overlay modes. FPS sampling runs only when a display mode is enabled, samples every 30 frames and avoids rebuilding the overlay string unless the displayed values change. Existing v1.4.0 FPS-counter preferences migrate to the full overlay; per-game profiles retain their display mode.
@@ -33,8 +33,7 @@ All notable user-facing changes to PrizmGBC are documented here. New development
 
 ## v1.3.2 - 2026-11-27
 
-- Hardened F5 game-notes loading and rendering: validate note offsets, allocate a null-terminated read buffer, and prevent line rendering from reading beyond the loaded text.
-- Hardened F5 Notes text-buffer handling, allocation, termination and bounds checks. This fixes identified memory-safety issues in the Notes viewer, but does **not** resolve the intermittent disappearing-add-ins issue, which remains under investigation.
+- Hardened F5 Notes loading and rendering with validated offsets, a null-terminated read buffer and bounds-checked line rendering. This addresses identified Notes memory-safety issues, but did **not** resolve the intermittent disappearing-add-ins issue, which remained under investigation.
 
 ## v1.3.1 - 2026-11-26
 
