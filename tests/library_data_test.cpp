@@ -171,8 +171,9 @@ int main() {
 	check(libraryDataCollectionCount() == 0, "truncated library data safely becomes empty");
 
 	resetStore();
+	check(libraryDataCreateCollection("Files"), "filename validation: create collection");
 	check(!libraryDataSetMembership("THIS_FILENAME_IS_LONGER_THAN_31_CHARS.GB", 0, true),
-		"membership without a collection is rejected");
+		"filename longer than 31 characters is rejected");
 
 	if (failures) {
 		std::fprintf(stderr, "%d library-data tests failed.\n", failures);
