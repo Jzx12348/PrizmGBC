@@ -58,7 +58,9 @@ jobs:
           $gbz = [IO.File]::ReadAllBytes("smoke.gbz")
           if ($gbz.Length -lt 0x192) { throw "GBZ output is too short." }
           if ([Convert]::ToInt32($gbz[0x180].ToString("X2") + $gbz[0x181].ToString("X2"), 16) -ne 8) { throw "Incorrect GBZ page count." }
-          if (-not [Linq.Enumerable]::SequenceEqual([byte[]]$gbz[0..0x17f], [byte[]]$rom[0..0x17f])) { throw "GBZ header does not match source ROM." }
+          for ($i = 0; $i -lt 0x180; $i++) {
+            if ($gbz[$i] -ne $rom[$i]) { throw "GBZ header does not match source ROM at byte $i." }
+          }
           $payloadStart = 0x182 + (8 * 2)
           $totalPayload = 0
           for ($i = 0; $i -lt 8; $i++) {
