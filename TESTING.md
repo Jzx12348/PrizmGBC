@@ -24,7 +24,7 @@ The current v1.5.0 development source includes the collection manager (OPTN) and
 - [ ] Upgrade from stable v1.4.0 and verify settings, favourites, recent games, playtime, profiles, manual saves, previews and Quick Resume remain intact.
 - [ ] Press ALPHA to search by filename and readable internal title. EXE applies, EXIT cancels and AC clears the query. Combine search with built-in filters and custom collections, including zero-result cases.
 - [ ] Search `.gbz` files by their original internal Game Boy title; the raw 0x180-byte header is retained at the start of the container.
-- [ ] Test the documented capacity boundaries (8 collections, 64 membership records and 16-character names) and verify a full collection store fails safely without corrupting existing data.
+- [ ] Test the documented capacity boundaries (8 collections, 64 membership records and 16-character ASCII names) and verify a full collection store fails safely without corrupting existing data.
 
 ## Where to find development builds
 
