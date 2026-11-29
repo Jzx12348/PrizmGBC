@@ -1,25 +1,28 @@
-name: Publish PrizmGBC stable # v1.3.2 patch release; the archived beta tag is never modified.
+name: Publish PrizmGBC stable v1.4.0
 
 on:
-  push:
-    branches: [master]
-    paths:
-      - ".github/workflows/release.yml"
+  workflow_dispatch:
+    inputs:
+      confirm_distribution_rights:
+        description: "Confirm that redistribution rights for all inherited code and assets in this release have been established."
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 jobs:
   publish-stable:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master' && github.event.head_commit.message == 'Prepare v1.3.2 patch release'
-    name: Build and publish stable release
+    if: ${{ inputs.confirm_distribution_rights == true }}
+    name: Build and publish stable v1.4.0
     runs-on: windows-latest
     steps:
       - name: Check out PrizmSDK
         uses: actions/checkout@v4
         with:
           repository: Jzx12348/PrizmSDK
-          ref: master
+          ref: 87e84decdf823e17eca2c63a4e13af7187defdf5
           path: PrizmSDK
 
       - name: Check out PrizmGBC
@@ -40,36 +43,24 @@ jobs:
           call make.bat DEFINES="-DTARGET_PRIZM=1 -DDEBUG=0" CONFIG=DeviceRelease
           if not exist PrizmGBC.g3a exit /b 1
 
-      - name: Create v1.3.2 tag
+      - name: Create v1.4.0 tag
         shell: pwsh
         working-directory: PrizmSDK/projects/PrizmGBC
         run: |
-          git tag v1.3.2 $env:GITHUB_SHA
-          git push origin refs/tags/v1.3.2
+          git tag v1.4.0 $env:GITHUB_SHA
+          git push origin refs/tags/v1.4.0
 
-      - name: Publish v1.3.2 stable release
+      - name: Publish v1.4.0 stable release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.3.2
+          tag_name: v1.4.0
           target_commitish: master
-          name: v1.3.2
+          name: v1.4.0
           draft: false
           prerelease: false
           make_latest: true
           generate_release_notes: false
           overwrite_files: true
+          body_path: PrizmSDK/projects/PrizmGBC/RELEASE_NOTES_v1.4.0.md
           files: PrizmSDK/projects/PrizmGBC/PrizmGBC.g3a
           fail_on_unmatched_files: true
-          body: |
-            ## A Game Boy and Game Boy Color emulator for the Casio fx-CG50.
-
-            *Stable patch release v1.3.2.*
-
-            ## Fixes
-
-            - **F5 NOTES:** Hardened notes-file loading and rendering with validated offsets, a null-terminated read buffer and bounds-checked line rendering.
-            - Prevents the F5 notes screen from reading beyond the loaded text buffer.
-
-            ## Important testing note
-
-            The automated Windows SDK build passed. The reported issue where installed .g3a add-ins disappear from the calculator launcher after exiting PrizmGBC still requires testing on a physical fx-CG50. This release does not claim that symptom is resolved.
