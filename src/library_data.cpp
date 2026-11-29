@@ -221,8 +221,12 @@ bool libraryDataSave() {
 		Bfile_DeleteEntry(path);
 		return false;
 	}
-	Bfile_WriteFile_OS(handle, ioBuffer, length);
+	int bytesWritten = Bfile_WriteFile_OS(handle, ioBuffer, length);
 	Bfile_CloseFile_OS(handle);
+	if (bytesWritten != length) {
+		Bfile_DeleteEntry(path);
+		return false;
+	}
 
 	unsigned int verifiedGeneration = 0;
 	if (!decodeSlot(targetSlot, candidate, verifiedGeneration) ||
@@ -316,6 +320,11 @@ bool libraryDataSetMembership(const char* romFilename, int collectionIndex, bool
 		if (!strcmp(data.memberships[i].filename, romFilename)) { index = i; break; }
 	}
 	if (assigned && index < 0 && data.membershipCount >= LIBRARY_DATA_MAX_MEMBERSHIPS) return false;
+	if (index < 0 && !assigned) return true;
+	if (index >= 0) {
+		unsigned char existingBit = (unsigned char)(1U << collectionIndex);
+		if (((data.memberships[index].mask & existingBit) != 0) == assigned) return true;
+	}
 	if (index < 0 && assigned) {
 		index = data.membershipCount++;
 		memset(&data.memberships[index], 0, sizeof(library_membership));
