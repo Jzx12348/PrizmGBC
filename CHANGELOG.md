@@ -4,9 +4,9 @@ All notable user-facing changes to PrizmGBC are documented here. New development
 
 ## Unreleased · v1.5.0 development
 
-- **Planned: Game Library Evolution.** Add user-created collections, multi-collection membership, searchable ROM filenames and internal titles, richer per-game metadata, and a versioned library-data store that is independent of the fixed-size settings record.
-- **Data safety:** Preserve existing settings, favourites, playtime, profiles, manual saves and Quick Resume during upgrades. Invalid library metadata must be ignored or recovered without blocking emulator startup.
-- **Library UX:** Keep selection stable across collection/filter/search changes and maintain readable list/grid layouts within the fx-CG50 display limits.
+- **In progress: Game Library Evolution.** The initial versioned library-data store is implemented separately from the fixed-size settings record. It uses a PGCL signature, generation counter, CRC-32 validation and alternating data files.
+- **Storage API:** Initial create, rename, delete and multi-collection membership operations are implemented, with bounds checks and readback verification. The library UI and search integration are still pending.
+- **Next:** Add parser/storage regression tests, verify persistence and recovery on hardware, then integrate collection management, search and metadata into the library.
 
 ## v1.4.0 - 2026-11-29
 
