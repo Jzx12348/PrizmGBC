@@ -10,7 +10,7 @@
 
 PrizmGBC is a community-developed fork of [Prizoop](https://github.com/tswilliamson/prizoop), bringing classic handheld gaming to Casio Prizm graphing calculators.
 
-The project is primarily developed for the **Casio fx-CG50**. Compatibility and performance can vary between games, calculator models and OS versions.
+The project is primarily developed for the **Casio fx-CG50**. Compatibility and performance can vary between games, calculator models and OS versions. The current stable release remains v1.3.2 while v1.4.0 is prepared.
 
 ## Current stable features · v1.3.2
 
@@ -188,7 +188,7 @@ In development. The current development build contains the v1.4.0 feature set li
 - F5 Notes paging/path fixes and ROM search-handle cleanup. The earlier launcher regression appears resolved in physical testing and remains in the regression checklist.
 
 **v1.4.0 roadmap status**
-All planned v1.4.0 features are now implemented in the current development source, including four complete interface themes. The build remains experimental and requires physical-calculator testing before a stable release.
+All planned v1.4.0 features are implemented. The development build has been tested on physical fx-CG50 hardware. Stable publication is being held pending clarification of redistribution rights for inherited upstream code.
 
 ### v1.5.0 · Game Library Evolution
 
@@ -265,6 +265,8 @@ Development builds are experimental and are not stable releases. A successful CI
 
 A FAQ file should use the same base filename as its ROM. For example, Pokemon.gbc can have a matching Pokemon.txt. The inherited FAQ reader expects ANSI text; UTF-8 support has not been established.
 
+A standalone Windows utility for creating `.gbz` files from `.gb` and `.gbc` ROMs is included in `comp-gb/`. See [`comp-gb/README.md`](comp-gb/README.md) for usage and build instructions. The compressor uses the separately licensed ZX7 implementation included with its BSD 3-Clause notice.
+
 Only use game files you are legally entitled to use. Commercial game ROMs are not distributed with PrizmGBC.
 
 ## Troubleshooting
@@ -291,7 +293,7 @@ The Makefile fixes the target name to PrizmGBC. Build from the repository root a
 
 PrizmGBC is based on [Prizoop by tswilliamson](https://github.com/tswilliamson/prizoop), which acknowledges [Cinoop by CTurt](https://github.com/CTurt/Cinoop). The upstream project also credits BGB for its usefulness during emulator debugging and compatibility work.
 
-Preserve the original license and copyright notices when modifying or redistributing the project. Check the upstream Prizoop repository for its applicable license terms before redistributing derivative work.
+Preserve the original license and copyright notices when modifying or redistributing the project. PrizmGBC does not currently declare a blanket project licence. Check the upstream Prizoop and Cinoop rights, and the terms of each bundled component, before redistributing derivative work. The ZX7 utility's BSD 3-Clause notice is included separately in `comp-gb/zx7/LICENSE.txt`.
 
 ## Disclaimer
 
