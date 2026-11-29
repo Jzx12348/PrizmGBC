@@ -605,8 +605,8 @@ static void fillSavePreviewPath(unsigned short* pFile, int slot) {
 	strcat(filepath, emulator.settings.selectedRom);
 	char* extension = strrchr(filepath, '.');
 	if (extension) *extension = 0;
-	char suffix[8];
-	sprintf(suffix, ".pv%d", slot + 1);
+	if (slot < 0 || slot > 2) return;
+	char suffix[5] = { '.', 'p', 'v', (char)('1' + slot), 0 };
 	strcat(filepath, suffix);
 	Bfile_StrToName_ncpy(pFile, filepath, strlen(filepath) + 2);
 }
