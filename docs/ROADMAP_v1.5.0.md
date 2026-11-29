@@ -65,7 +65,9 @@ Make larger Game Boy and Game Boy Color libraries easier to organise and search,
 
 **Implemented in the current development source:** the library now has an OPTN collection manager with create, rename, assign/unassign, delete and collection-view actions. ALPHA opens filename/internal-title search. Search combines with built-in filters and the active custom collection, and the selected ROM is retained when it remains visible.
 
-**Still unverified:** the storage/parser and UI paths need regression coverage and physical fx-CG50 testing. The development build is experimental; do not treat successful compilation as confirmation that the file APIs and text editor behave correctly on hardware.
+**Automated coverage added:** `tests/library_data_test.cpp` compiles the actual storage implementation against a fake Bfile layer. It exercises collection CRUD, multi-membership, dual-slot generation selection and recovery, partial writes, CRC/version/truncation rejection, filename/name limits and capacity boundaries. The Windows CI workflow now runs this suite.
+
+**Still unverified:** physical fx-CG50 persistence, actual Bfile failure behaviour, text-entry interaction and UI layout. The development build remains experimental; host tests and a successful build do not replace calculator testing.
 
 ## Remaining implementation order
 1. Add host-side format/parser regression coverage for valid, truncated, corrupt and unsupported-version files.
