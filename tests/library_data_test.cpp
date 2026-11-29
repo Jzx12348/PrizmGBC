@@ -153,8 +153,26 @@ int main() {
 	check(libraryDataCollectionMask("ROM63.GB") == 1, "capacity: final membership remains readable");
 
 	resetStore();
-	check(!libraryDataCreateCollection("12345678901234567"), "17-character collection name rejected");
+	check(libraryDataCreateCollection("12345678901234567") == false, "17-character collection name rejected");
 	check(libraryDataCreateCollection("1234567890123456"), "16-character collection name accepted");
+
+	resetStore();
+	for (int i = 0; i < 8; i++) {
+		char name[17];
+		std::sprintf(name, "LIST%02d", i);
+		check(libraryDataCreateCollection(name), "collection capacity: create within limit");
+	}
+	check(!libraryDataCreateCollection("NINTH"), "ninth collection rejected");
+
+	resetStore();
+	check(libraryDataCreateCollection("Truncated"), "truncated-file: create baseline");
+	fakeSizes[0] = 4;
+	check(!libraryDataLoad(), "truncated library data rejected");
+	check(libraryDataCollectionCount() == 0, "truncated library data safely becomes empty");
+
+	resetStore();
+	check(!libraryDataSetMembership("THIS_FILENAME_IS_LONGER_THAN_31_CHARS.GB", 0, true),
+		"membership without a collection is rejected");
 
 	if (failures) {
 		std::fprintf(stderr, "%d library-data tests failed.\n", failures);
