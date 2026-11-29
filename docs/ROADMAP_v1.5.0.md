@@ -70,7 +70,7 @@ Make larger Game Boy and Game Boy Color libraries easier to organise and search,
 **Still unverified:** physical fx-CG50 persistence, actual Bfile failure behaviour, text-entry interaction and UI layout. The development build remains experimental; host tests and a successful build do not replace calculator testing.
 
 ## Remaining implementation order
-1. Add host-side format/parser regression coverage for valid, truncated, corrupt and unsupported-version files.
+1. Run and expand the host-side storage regression suite as new format cases are added.
 2. Verify dual-slot recovery and write-failure behaviour on the fx-CG50.
 3. Test collection creation, rename, membership, deletion and filter persistence on hardware.
 4. Test filename and internal-title search, including GBZ header handling and empty results.
