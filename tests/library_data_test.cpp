@@ -237,7 +237,9 @@ int main() {
 		fakeFiles[1][offset + 2] = (unsigned char)(crc >> 16);
 		fakeFiles[1][offset + 3] = (unsigned char)(crc >> 24);
 	}
-	check(!libraryDataLoad(), "membership bits outside collection range are rejected");
+	check(libraryDataLoad(), "invalid membership mask falls back to the previous valid slot");
+	check(libraryDataCollectionCount() == 1, "mask recovery retains collection definitions");
+	check(libraryDataCollectionMask("MASKED.GB") == 0, "mask recovery discards invalid membership data");
 
 	resetStore();
 	check(libraryDataCreateCollection("Case"), "rename validation: create baseline");
