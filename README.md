@@ -194,7 +194,7 @@ Published as the stable release on November 29, 2026. The release includes the c
 The next release focuses on making larger ROM libraries easier to browse, classify and maintain. The scope is deliberately limited to library management rather than emulator-core changes.
 
 **Planned deliverables**
-- **Custom collections:** Create, rename and delete named collections, then add or remove games without moving or renaming ROM files.
+- **Custom collections:** Create, rename and delete named collections, add or remove games without moving or renaming ROM files, and see each collection's current game count.
 - **Collection membership:** Support a game appearing in more than one collection. Keep built-in views such as All, Favourites and Recently Played separate from user collections.
 - **Enhanced search:** Search by ROM filename and internal Game Boy title, with clear empty-result handling and a quick way to clear the query.
 - **Richer game details:** Show available metadata consistently, including internal title, format, mapper, ROM/RAM size, file size, playtime and user-assigned collection labels. Missing or invalid ROM headers must remain safe to display.
