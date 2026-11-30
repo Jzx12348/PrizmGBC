@@ -381,7 +381,34 @@ void screen_rom::drawGameDetails() {
 	printFitted(275, 60, format, 91, true, getUIAccentColor());
 	Print(275, 79, fileSizeText, false, getUITextColor());
 
-	// Show custom collection memberships in the Game Information identity card.
+
+	// Technical cartridge information.
+	display_fill technical;
+	technical.x1 = 8; technical.x2 = 187; technical.y1 = 106; technical.y2 = 183; technical.mode = 1;
+	Bdisp_AreaClr(&technical, 1, getUIHeaderColor());
+	Print(17, 111, "CARTRIDGE", false, getUIAccentColor());
+	if (valid) {
+		Print(17, 128, "MAPPER", false, getUISecondaryTextColor());
+		printFitted(17, 141, cartridgeTypeName(header[ROM_OFFSET_TYPE]), 160, true, getUITextColor());
+		Print(17, 158, "ROM / RAM", false, getUISecondaryTextColor());
+		char memoryText[32];
+		sprintf(memoryText, "%s / %s", romSizeName(header[ROM_OFFSET_ROM_SIZE]),
+			ramSizeName(header[ROM_OFFSET_RAM_SIZE]));
+		printFitted(17, 171, memoryText, 160, false, getUITextColor());
+		Print(17, 158, "ROM / RAM", false, getUISecondaryTextColor());
+	} else {
+		Print(17, 137, "ROM HEADER COULD", false, getUITextColor());
+		Print(17, 151, "NOT BE READ", false, getUITextColor());
+	}
+
+	// Personal library information.
+	display_fill library;
+	library.x1 = 194; library.x2 = 375; library.y1 = 106; library.y2 = 183; library.mode = 1;
+	Bdisp_AreaClr(&library, 1, getUIPanelColor());
+	Print(204, 111, "YOUR LIBRARY", false, getUIAccentColor());
+	Print(204, 128, "PLAYTIME", false, getUISecondaryTextColor());
+	Print(204, 141, playtimeText, true, getUITextColor());
+	Print(204, 158, "COLLECTIONS", false, getUISecondaryTextColor());
 	char collectionText[64] = { 0 };
 	unsigned char collectionMask = libraryDataCollectionMask(filename);
 	int collectionCount = libraryDataCollectionCount();
@@ -399,37 +426,7 @@ void screen_rom::drawGameDetails() {
 		strncat(collectionText, name, available);
 	}
 	if (!collectionText[0]) strcpy(collectionText, "NO COLLECTION");
-	Print(275, 88, "IN:", false, getUISecondaryTextColor());
-	printFitted(294, 88, collectionText, 75, false, getUITextColor());
-
-	// Technical cartridge information.
-	display_fill technical;
-	technical.x1 = 8; technical.x2 = 187; technical.y1 = 106; technical.y2 = 183; technical.mode = 1;
-	Bdisp_AreaClr(&technical, 1, getUIHeaderColor());
-	Print(17, 111, "CARTRIDGE", false, getUIAccentColor());
-	if (valid) {
-		Print(17, 128, "MAPPER", false, getUISecondaryTextColor());
-		printFitted(17, 141, cartridgeTypeName(header[ROM_OFFSET_TYPE]), 160, true, getUITextColor());
-		Print(17, 158, "ROM / RAM", false, getUISecondaryTextColor());
-		char memoryText[32];
-		sprintf(memoryText, "%s / %s", romSizeName(header[ROM_OFFSET_ROM_SIZE]),
-			ramSizeName(header[ROM_OFFSET_RAM_SIZE]));
-		printFitted(17, 171, memoryText, 160, false, getUITextColor());
-	} else {
-		Print(17, 137, "ROM HEADER COULD", false, getUITextColor());
-		Print(17, 151, "NOT BE READ", false, getUITextColor());
-	}
-
-	// Personal library information.
-	display_fill library;
-	library.x1 = 194; library.x2 = 375; library.y1 = 106; library.y2 = 183; library.mode = 1;
-	Bdisp_AreaClr(&library, 1, getUIPanelColor());
-	Print(204, 111, "YOUR LIBRARY", false, getUIAccentColor());
-	Print(204, 128, "PLAYTIME", false, getUISecondaryTextColor());
-	Print(204, 141, playtimeText, true, getUITextColor());
-	Print(204, 158, "HEADER CHECK", false, getUISecondaryTextColor());
-	Print(204, 171, valid ? (checksumValid ? "CHECKSUM OK" : "CHECKSUM MISMATCH") : "UNAVAILABLE",
-		true, valid && checksumValid ? getUIAccentColor() : getUIWarningColor());
+	printFitted(204, 171, collectionText, 160, false, getUITextColor());
 	if (findFavorite(filename) >= 0) Print(330, 111, "FAV *", true, getUIWarningColor());
 
 	// Function-key actions stay aligned with the physical keyboard.
@@ -456,7 +453,13 @@ void screen_rom::drawFiles() {
 	Print(12, 5, "PRIZMGBC", true, getUITextColor());
 	Print(12, 24, searchQuery[0] ? "GAME LIBRARY / SEARCH" : "GAME LIBRARY", false, getUIAccentColor());
 	Print(140, 5, "ALPHA SEARCH", false, getUISecondaryTextColor());
-	Print(140, 24, "OPTN COLLECTIONS", false, getUISecondaryTextColor());
+	if (activeCollection >= 0 && activeCollection < libraryDataCollectionCount()) {
+		char collectionLabel[32] = "COLL: ";
+		strncat(collectionLabel, libraryDataCollectionName(activeCollection), sizeof(collectionLabel) - strlen(collectionLabel) - 1);
+		printFitted(140, 24, collectionLabel, 145, false, getUIAccentColor());
+	} else {
+		Print(140, 24, "OPTN COLLECTIONS", false, getUISecondaryTextColor());
+	}
 	char countText[24];
 	sprintf(countText, "%d GAMES", numVisibleFiles);
 	Print(286, 5, "v1.5.0 DEV", false, getUIAccentColor());
@@ -479,7 +482,7 @@ void screen_rom::drawFiles() {
 		const char* sortNames[] = { "NAME A-Z", "RECENT", "FAVOURITES", "MOST PLAYED", "NAME Z-A", "LEAST PLAYED", "UNPLAYED" };
 		const char* filterNames[] = { "ALL", "FAVOURITES", "RECENT", "UNPLAYED", "GAME BOY COLOR", "COMPRESSED" };
 		printFitted(16, 56, sortNames[emulator.settings.sortMode < 7 ? emulator.settings.sortMode : 0], 112, false, getUIAccentColor());
-		printFitted(145, 56, activeCollection >= 0 && activeCollection < libraryDataCollectionCount() ? libraryDataCollectionName(activeCollection) : (searchQuery[0] ? searchQuery : filterNames[emulator.settings.libraryFilter < 6 ? emulator.settings.libraryFilter : 0]), 104, false, getUISecondaryTextColor());
+		printFitted(145, 56, searchQuery[0] ? searchQuery : filterNames[emulator.settings.libraryFilter < 6 ? emulator.settings.libraryFilter : 0], 104, false, getUISecondaryTextColor());
 		if (!gridMode) {
 			int firstVisible = curScroll > 1 ? (curScroll + 14) / 16 : 0;
 			int lastVisible = (curScroll + 102) / 16 + 1;
