@@ -220,7 +220,7 @@ int main() {
 	check(libraryDataSetMembership("MASKED.GB", 0, true), "membership mask validation: add member");
 	// One collection permits only bit zero. The membership record starts after
 	// the 11-byte header and 17-byte collection-name field.
-	fakeFiles[0][11 + 17 + 32] = 0x80;
+	fakeFiles[1][11 + 17 + 32] = 0x80;
 	{
 		unsigned int crc = 0xFFFFFFFFUL;
 		for (size_t i = 0; i < fakeSizes[0] - 4; i++) {
