@@ -12,14 +12,14 @@ Regression testing from v1.4.0 remains important. Continue checking all four the
 
 ## v1.5.0 library-data tests
 
-The current v1.5.0 development source includes the collection manager (OPTN) and library search (ALPHA). Test the following on a physical fx-CG50:
+The current v1.5.0 development source includes the collection manager (OPTN), library search (ALPHA), collection counts and expanded Game Information metadata. Host-side tests cover the storage parser and mutation paths; test the following on a physical fx-CG50:
 
 - [ ] Start with no `PRIZM1A.DAT` or `PRIZM1B.DAT`; PrizmGBC must launch normally with no custom collections.
 - [ ] Open the collection manager with OPTN. Confirm each collection shows the correct game count; assign and remove games and verify the count updates. Create with F1, rename with F2 and delete with F4 plus EXE confirmation; confirm each change survives a full add-in exit and relaunch.
 - [ ] Select a ROM, assign it with F3 or EXE, add it to a second collection, then remove only one membership and confirm the other remains.
 - [ ] Use F6 to view a collection and F5 to clear the active collection view. Confirm built-in filters still combine correctly.
 - [ ] Delete a collection and confirm ROMs, SRAM, manual save states, previews and Quick Resume files are untouched.
-- [ ] Test empty, truncated, bad-signature, unsupported-version and CRC-invalid metadata files; the library must still launch and games must remain loadable.
+- [ ] Test empty, truncated, bad-signature, unsupported-version, CRC-invalid, unterminated-string and invalid-membership-mask metadata files; the library must still launch and games must remain loadable.
 - [ ] Simulate a failed or interrupted update where possible; confirm the previous valid alternating data file can still be loaded.
 - [ ] Upgrade from stable v1.4.0 and verify settings, favourites, recent games, playtime, profiles, manual saves, previews and Quick Resume remain intact.
 - [ ] Press ALPHA to search by filename and readable internal title. EXE applies, EXIT cancels and AC clears the query. Combine search with built-in filters and custom collections, including zero-result cases.
