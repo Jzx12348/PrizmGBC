@@ -57,7 +57,7 @@ Make larger Game Boy and Game Boy Color libraries easier to organise and search,
 
 ## Implementation status
 
-**Storage foundation started in `src/library_data.cpp` and `src/library_data.h`:**
+**Storage foundation implemented in `src/library_data.cpp` and `src/library_data.h`:**
 - PGCL signature and versioned binary format, with generation counter and CRC-32 validation.
 - Two alternating files (`PRIZM1A.DAT` and `PRIZM1B.DAT`) so the previous valid copy remains available during an update.
 - Bounds checks for file size, version, counts, string termination, duplicate names, membership masks and read/write verification.
@@ -66,7 +66,7 @@ Make larger Game Boy and Game Boy Color libraries easier to organise and search,
 
 **Implemented in the current development source:** the library now has an OPTN collection manager with create, rename, assign/unassign, delete and collection-view actions. ALPHA opens filename/internal-title search. Search combines with built-in filters and the active custom collection, and the selected ROM is retained when it remains visible. The active collection remains labelled in the library header while search state is shown in the list status row. The collection manager also displays a live member count for each collection. Game Information displays collection memberships in the library panel and retains ROM/RAM plus header-checksum status in the cartridge panel.
 
-**Automated coverage added:** `tests/library_data_test.cpp` compiles the actual storage implementation against a fake Bfile layer. It exercises collection CRUD, multi-membership, dual-slot generation selection and recovery, partial writes, CRC/version/truncation rejection, filename/name limits and capacity boundaries. The Windows CI workflow now runs this suite.
+**Automated coverage expanded:** `tests/library_data_test.cpp` compiles the actual storage implementation against a fake Bfile layer. It exercises collection CRUD, multi-membership, dual-slot generation selection and recovery, partial writes, bad signatures, CRC mismatch, unterminated strings with a valid CRC, unsupported versions, truncated files, invalid membership masks, invalid names and paths, idempotent membership changes, filename/name limits and capacity boundaries. The Windows CI workflow runs this suite.
 
 **Still unverified:** physical fx-CG50 persistence, actual Bfile failure behaviour, text-entry interaction and UI layout. The development build remains experimental; host tests and a successful build do not replace calculator testing.
 
