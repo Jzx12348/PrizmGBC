@@ -4,13 +4,14 @@ All notable user-facing changes to PrizmGBC are documented here. New development
 
 ## Unreleased · v1.5.0 development
 
-- **In progress: Game Library Evolution.** The initial versioned library-data store is implemented separately from the fixed-size settings record. It uses a PGCL signature, generation counter, CRC-32 validation and alternating data files.
+- **Game Library Evolution implementation complete for the current scope.** The versioned library-data store is separate from the fixed-size settings record and uses a PGCL signature, generation counter, CRC-32 validation and alternating recovery files.
 - **Collections UI:** Added the OPTN collection manager with create, rename, assign/unassign, delete and collection-view actions. Each collection now displays its current number of assigned games.
 - **Search:** Added ALPHA search across ROM filenames and readable internal Game Boy titles. Search combines with built-in filters and active collections; selection is retained when possible.
 - **GBZ metadata:** Read the preserved raw 0x180-byte header at the start of `.gbz` containers, allowing title and cartridge metadata to be searched and displayed safely.
 - **Game Information:** Give collection memberships a dedicated library row, keep cartridge checksum status visible alongside ROM/RAM details, and retain the active collection label in the library header while search remains active.
-- **Tests:** Added a host-side regression harness that exercises the actual storage implementation with a fake Bfile layer; CI now covers collection CRUD, multi-membership, dual-slot recovery, partial writes, malformed files and capacity limits.
-- **Next:** Run physical fx-CG50 persistence and UI tests, refine collection navigation, and validate the new metadata layout on hardware.
+- **Game Information metadata:** Show internal title, filename, format, file size, mapper, ROM/RAM capacity, header checksum, playtime and collection memberships, with bounded text fitting for the calculator display.
+- **Tests:** Expanded the host-side regression harness around the actual storage implementation with a fake Bfile layer. Coverage includes CRUD, multi-membership, dual-slot recovery, partial writes, bad signatures, CRC mismatch, unterminated strings, invalid membership masks, invalid names/paths, idempotent membership changes and capacity limits.
+- **Validation remaining:** Physical fx-CG50 testing is still required for Bfile persistence/recovery, text entry, screen layout, navigation and v1.4.0 upgrade safety.
 
 ## v1.4.0 - 2026-11-29
 
