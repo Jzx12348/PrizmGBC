@@ -76,6 +76,8 @@ jobs:
             - **Multi-collection membership:** A game can belong to more than one collection without moving or renaming its ROM file.
             - **Library search:** Press ALPHA to search filenames and readable internal Game Boy titles. EXE applies, EXIT cancels and AC clears the query.
             - **GBZ metadata:** The original 0x180-byte ROM header is retained at the start of .gbz files and can be used for title and cartridge metadata.
+- **Game Information:** Collection memberships appear in a dedicated library row. Cartridge details retain ROM/RAM capacity and header-checksum status.
+- **Library status:** The active collection remains visible in the library header while search state is shown in the list status row.
 
             Initial storage limits: 8 collections, 64 game-membership records and 16-character ASCII collection names.
 
