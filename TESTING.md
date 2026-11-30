@@ -15,7 +15,7 @@ Regression testing from v1.4.0 remains important. Continue checking all four the
 The current v1.5.0 development source includes the collection manager (OPTN) and library search (ALPHA). Test the following on a physical fx-CG50:
 
 - [ ] Start with no `PRIZM1A.DAT` or `PRIZM1B.DAT`; PrizmGBC must launch normally with no custom collections.
-- [ ] Open the collection manager with OPTN. Create with F1, rename with F2 and delete with F4 plus EXE confirmation; confirm each change survives a full add-in exit and relaunch.
+- [ ] Open the collection manager with OPTN. Confirm each collection shows the correct game count; assign and remove games and verify the count updates. Create with F1, rename with F2 and delete with F4 plus EXE confirmation; confirm each change survives a full add-in exit and relaunch.
 - [ ] Select a ROM, assign it with F3 or EXE, add it to a second collection, then remove only one membership and confirm the other remains.
 - [ ] Use F6 to view a collection and F5 to clear the active collection view. Confirm built-in filters still combine correctly.
 - [ ] Delete a collection and confirm ROMs, SRAM, manual save states, previews and Quick Resume files are untouched.
