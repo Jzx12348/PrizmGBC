@@ -72,7 +72,7 @@ jobs:
             ## Implemented in this build
 
             - **Versioned library storage:** PGCL format with versioning, generation counter, CRC-32 validation and two alternating files for recovery.
-            - **Custom collections:** Press OPTN in the library. F1 creates, F2 renames, F3 assigns or removes the selected ROM, F4 deletes with confirmation, F5 clears the active collection filter and F6 opens the selected collection.
+            - **Custom collections:** Press OPTN in the library. F1 creates, F2 renames, F3 assigns or removes the selected ROM, F4 deletes with confirmation, F5 clears the active collection filter and F6 opens the selected collection. The manager displays the current number of games in each collection.
             - **Multi-collection membership:** A game can belong to more than one collection without moving or renaming its ROM file.
             - **Library search:** Press ALPHA to search filenames and readable internal Game Boy titles. EXE applies, EXIT cancels and AC clears the query.
             - **GBZ metadata:** The original 0x180-byte ROM header is retained at the start of .gbz files and can be used for title and cartridge metadata.
