@@ -719,7 +719,10 @@ void screen_rom::handleCollections() {
 					selected.x1 = 13; selected.x2 = 238; selected.y1 = y - 3; selected.y2 = y + 13; selected.mode = 1;
 					Bdisp_AreaClr(&selected, 1, getUISelectionColor());
 				}
-				printFitted(20, y, libraryDataCollectionName(i), 205, i == selectedCollection, getUITextColor());
+				printFitted(20, y, libraryDataCollectionName(i), 184, i == selectedCollection, getUITextColor());
+				char memberCountText[8];
+				sprintf(memberCountText, "%d", libraryDataCollectionMemberCount(i));
+				Print(225 - PrintWidth(memberCountText), y, memberCountText, false, getUISecondaryTextColor());
 			}
 		}
 
