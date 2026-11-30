@@ -390,12 +390,11 @@ void screen_rom::drawGameDetails() {
 	if (valid) {
 		Print(17, 128, "MAPPER", false, getUISecondaryTextColor());
 		printFitted(17, 141, cartridgeTypeName(header[ROM_OFFSET_TYPE]), 160, true, getUITextColor());
-		Print(17, 158, "ROM / RAM", false, getUISecondaryTextColor());
-		char memoryText[32];
-		sprintf(memoryText, "%s / %s", romSizeName(header[ROM_OFFSET_ROM_SIZE]),
-			ramSizeName(header[ROM_OFFSET_RAM_SIZE]));
+		Print(17, 158, "ROM / RAM  /  HEADER", false, getUISecondaryTextColor());
+		char memoryText[48];
+		sprintf(memoryText, "%s / %s  %s", romSizeName(header[ROM_OFFSET_ROM_SIZE]),
+			ramSizeName(header[ROM_OFFSET_RAM_SIZE]), checksumValid ? "CHK OK" : "CHK BAD");
 		printFitted(17, 171, memoryText, 160, false, getUITextColor());
-		Print(17, 158, "ROM / RAM", false, getUISecondaryTextColor());
 	} else {
 		Print(17, 137, "ROM HEADER COULD", false, getUITextColor());
 		Print(17, 151, "NOT BE READ", false, getUITextColor());
