@@ -706,7 +706,7 @@ void screen_rom::handleCollections() {
 		display_fill detail;
 		detail.x1 = 252; detail.x2 = 375; detail.y1 = 52; detail.y2 = 176; detail.mode = 1;
 		Bdisp_AreaClr(&detail, 1, getUIHeaderColor());
-		Print(18, 57, "YOUR COLLECTIONS", false, getUIAccentColor());
+		Print(18, 57, "COLLECTION / GAMES", false, getUIAccentColor());
 		if (!count) {
 			Print(18, 89, "NO COLLECTIONS YET", true, getUITextColor());
 			Print(18, 109, "Press F1 to create one.", false, getUISecondaryTextColor());
