@@ -117,6 +117,38 @@ a:not(.btn):not(.brand):hover{text-decoration:underline;text-decoration-color:cu
 @media(hover:none){.feature:hover,.release:hover,.roadmap-card:hover,.btn:hover{transform:none;box-shadow:none}}
 @media(prefers-reduced-motion:reduce){.feature,.release,.roadmap-card,.btn,.feature h3,.release h3,.roadmap-card h3{transition:none!important}}
 
+
+/* Editorial hero treatment: layered grid, orbital rings and restrained glow. */
+.hero-band{position:relative;isolation:isolate;overflow:hidden;background-image:radial-gradient(ellipse at 78% 42%,#b7f36b12 0,transparent 43%),linear-gradient(135deg,#1b211c 0%,#171c18 54%,#141915 100%)}
+.hero-band:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.19;background-image:linear-gradient(#c9e6bd0d 1px,transparent 1px),linear-gradient(90deg,#c9e6bd0d 1px,transparent 1px);background-size:72px 72px;mask-image:linear-gradient(90deg,transparent 4%,#000 100%)}
+.device-stage:after{content:"";position:absolute;z-index:0;width:330px;height:330px;border:1px solid #b7f36b20;border-radius:50%;box-shadow:0 0 0 28px #b7f36b09,0 0 0 58px #b7f36b06,0 0 75px #b7f36b0b;pointer-events:none;animation:orbit-breathe 10s ease-in-out infinite alternate}
+.device{z-index:1}
+.stage-tag{z-index:2}
+@keyframes orbit-breathe{from{transform:scale(.96) rotate(-8deg);opacity:.62}to{transform:scale(1.035) rotate(8deg);opacity:1}}
+.hero-meta{gap:0;flex-wrap:wrap}
+.hero-meta span{padding:0 18px;border-left:1px solid #ffffff20}
+.hero-meta span:first-child{padding-left:0;border-left:0}
+.hero-meta b{letter-spacing:.4px}
+.sectionhead .eyebrow{display:inline-flex;align-items:center;gap:10px}
+.sectionhead .eyebrow:before{content:"";width:22px;height:1px;background:var(--mint);display:inline-block}
+.downloads .sectionhead{border-bottom-color:#b7f36b22}
+.release .tag{display:flex;align-items:center;gap:9px}
+.release .tag:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px #b7f36b88}
+.release:nth-child(2) .tag:before{background:#e5c46b;box-shadow:0 0 12px #e5c46b88}
+.release:nth-child(3) .tag:before{background:#9ba69d;box-shadow:0 0 12px #9ba69d66}
+.feature,.release,.roadmap-card{backdrop-filter:blur(8px)}
+.feature:hover,.release:hover,.roadmap-card:hover{transform:translateY(-9px) scale(1.014);box-shadow:0 28px 68px #0007,inset 0 1px 0 #ffffff18}
+.feature:after,.release:after,.roadmap-card:after{mix-blend-mode:screen}
+.btn{box-shadow:inset 0 1px 0 #ffffff0a}
+.btn.primary{box-shadow:0 8px 26px #b7f36b1c,inset 0 1px 0 #ffffff55}
+.btn.primary:hover{box-shadow:0 16px 38px #b7f36b25,inset 0 1px 0 #ffffff77}
+.navlinks .navcta{position:relative;overflow:hidden}
+.navlinks .navcta:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 20%,#ffffff66 50%,transparent 80%);transform:translateX(-130%);transition:transform .65s var(--ease-out)}
+.navlinks .navcta:hover:after{transform:translateX(130%)}
+footer{background:linear-gradient(180deg,transparent,#ffffff03)}
+@media(max-width:760px){.hero-meta{gap:12px 0}.hero-meta span{padding:0 10px}.device-stage:after{width:280px;height:280px}.hero-band:before{background-size:48px 48px;opacity:.12}}
+@media(prefers-reduced-motion:reduce){.device-stage:after{animation:none}}
+
 </style>
 </head>
 <body>
