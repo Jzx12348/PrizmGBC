@@ -182,6 +182,78 @@ int main() {
 	check(!libraryDataSetMembership("THIS_FILENAME_IS_LONGER_THAN_31_CHARS.GB", 0, true),
 		"filename longer than 31 characters is rejected");
 
+
+	resetStore();
+	check(libraryDataCreateCollection("Signature"), "signature validation: create baseline");
+	fakeFiles[0][0] = 'X';
+	check(!libraryDataLoad(), "bad signature is rejected");
+	check(libraryDataCollectionCount() == 0, "bad signature safely becomes empty");
+
+	resetStore();
+	check(libraryDataCreateCollection("CRC"), "CRC validation: create baseline");
+	fakeFiles[0][fakeSizes[0] - 1] ^= 0x01;
+	check(!libraryDataLoad(), "CRC mismatch is rejected");
+
+	resetStore();
+	check(libraryDataCreateCollection("Malformed"), "malformed text: create baseline");
+	memset(fakeFiles[0] + 11, 'A', 17);
+	{
+		unsigned int crc = 0xFFFFFFFFUL;
+		for (size_t i = 0; i < fakeSizes[0] - 4; i++) {
+			crc ^= fakeFiles[0][i];
+			for (int bit = 0; bit < 8; bit++) {
+				unsigned int mask = (unsigned int)-(int)(crc & 1);
+				crc = (crc >> 1) ^ (0xEDB88320UL & mask);
+			}
+		}
+		crc = ~crc;
+		size_t offset = fakeSizes[0] - 4;
+		fakeFiles[0][offset] = (unsigned char)crc;
+		fakeFiles[0][offset + 1] = (unsigned char)(crc >> 8);
+		fakeFiles[0][offset + 2] = (unsigned char)(crc >> 16);
+		fakeFiles[0][offset + 3] = (unsigned char)(crc >> 24);
+	}
+	check(!libraryDataLoad(), "unterminated collection name is rejected even with valid CRC");
+
+	resetStore();
+	check(libraryDataCreateCollection("Mask"), "membership mask validation: create baseline");
+	check(libraryDataSetMembership("MASKED.GB", 0, true), "membership mask validation: add member");
+	// One collection permits only bit zero. The membership record starts after
+	// the 11-byte header and 17-byte collection-name field.
+	fakeFiles[0][11 + 17 + 32] = 0x80;
+	{
+		unsigned int crc = 0xFFFFFFFFUL;
+		for (size_t i = 0; i < fakeSizes[0] - 4; i++) {
+			crc ^= fakeFiles[0][i];
+			for (int bit = 0; bit < 8; bit++) {
+				unsigned int mask = (unsigned int)-(int)(crc & 1);
+				crc = (crc >> 1) ^ (0xEDB88320UL & mask);
+			}
+		}
+		crc = ~crc;
+		size_t offset = fakeSizes[0] - 4;
+		fakeFiles[0][offset] = (unsigned char)crc;
+		fakeFiles[0][offset + 1] = (unsigned char)(crc >> 8);
+		fakeFiles[0][offset + 2] = (unsigned char)(crc >> 16);
+		fakeFiles[0][offset + 3] = (unsigned char)(crc >> 24);
+	}
+	check(!libraryDataLoad(), "membership bits outside collection range are rejected");
+
+	resetStore();
+	check(libraryDataCreateCollection("Case"), "rename validation: create baseline");
+	check(!libraryDataRenameCollection(0, ""), "empty collection rename is rejected");
+	check(!libraryDataRenameCollection(0, "Bad/Name"), "path separators in collection names are rejected");
+	check(std::strcmp(libraryDataCollectionName(0), "Case") == 0,
+		"rejected rename leaves original collection unchanged");
+	check(!libraryDataSetMembership("BAD\\\\PATH.GB", 0, true),
+		"path separators in ROM filenames are rejected");
+	check(libraryDataSetMembership("CASE.GB", 0, true), "no-op validation: initial assignment");
+	check(libraryDataSetMembership("CASE.GB", 0, true), "no-op validation: repeated assignment succeeds");
+	check(libraryDataCollectionMemberCount(0) == 1, "repeated assignment does not duplicate membership");
+	check(libraryDataSetMembership("CASE.GB", 0, false), "no-op validation: remove assignment");
+	check(libraryDataSetMembership("CASE.GB", 0, false), "no-op validation: repeated removal succeeds");
+	check(libraryDataCollectionMemberCount(0) == 0, "repeated removal leaves empty membership");
+
 	if (failures) {
 		std::fprintf(stderr, "%d library-data tests failed.\n", failures);
 		return 1;
