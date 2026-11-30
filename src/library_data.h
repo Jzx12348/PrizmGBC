@@ -12,6 +12,7 @@ bool libraryDataLoad();
 bool libraryDataSave();
 int libraryDataCollectionCount();
 const char* libraryDataCollectionName(int index);
+int libraryDataCollectionMemberCount(int collectionIndex);
 unsigned char libraryDataCollectionMask(const char* romFilename);
 bool libraryDataCreateCollection(const char* name);
 bool libraryDataRenameCollection(int index, const char* name);
