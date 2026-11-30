@@ -251,6 +251,17 @@ const char* libraryDataCollectionName(int index) {
 	return data.collectionNames[index];
 }
 
+int libraryDataCollectionMemberCount(int collectionIndex) {
+	if (!dataLoaded) libraryDataLoad();
+	if (collectionIndex < 0 || collectionIndex >= data.collectionCount) return 0;
+	unsigned char bit = (unsigned char)(1U << collectionIndex);
+	int count = 0;
+	for (int i = 0; i < data.membershipCount; i++) {
+		if (data.memberships[i].mask & bit) count++;
+	}
+	return count;
+}
+
 unsigned char libraryDataCollectionMask(const char* romFilename) {
 	if (!dataLoaded) libraryDataLoad();
 	if (!romFilename || !romFilename[0]) return 0;
