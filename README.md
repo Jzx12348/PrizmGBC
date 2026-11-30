@@ -25,6 +25,20 @@ The project is primarily developed for the **Casio fx-CG50**. Compatibility and 
 - **Configurable key mappings** and display modes including native 1×, 1.5× Fit and 2× Crop.
 - **Native calculator installation** through a .g3a add-in.
 
+
+## v1.5.0 development · Game Library Evolution
+
+The current development build expands the library without moving or modifying ROM files:
+
+- **Custom collections:** create, rename and delete up to eight collections, assign a game to multiple collections, and see live game counts.
+- **Collection-safe organisation:** membership is stored separately from ROMs and save data. Removing a collection removes only its metadata.
+- **Enhanced search:** search filenames and readable internal Game Boy titles, including preserved headers in supported GBZ containers.
+- **Combined filtering:** use search alongside the built-in library filters and an active collection.
+- **Richer Game Information:** view internal title, filename, format, file size, mapper, ROM/RAM capacity, header checksum, playtime and collection memberships.
+- **Versioned library storage:** CRC-checked data with alternating recovery slots, bounded capacity and safe handling of missing or invalid metadata.
+
+The v1.5.0 development build is experimental. Automated storage regression tests and calculator builds are available through [GitHub Actions](https://github.com/Jzx12348/PrizmGBC/actions), but persistence, text entry, screen layout and upgrade safety still require physical fx-CG50 testing. The [testing checklist](TESTING.md) covers those checks. Stable v1.4.0 remains the recommended everyday release until v1.5.0 has completed hardware validation.
+
 ## v1.3.2 patch
 
 - **F5 NOTES safety:** Hardened notes-file loading and rendering with validated offsets, a null-terminated read buffer and bounds-checked line rendering.
