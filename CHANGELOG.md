@@ -10,7 +10,7 @@ All notable user-facing changes to PrizmGBC are documented here. New development
 - **GBZ metadata:** Read the preserved raw 0x180-byte header at the start of `.gbz` containers, allowing title and cartridge metadata to be searched and displayed safely.
 - **Game Information:** Give collection memberships a dedicated library row, keep cartridge checksum status visible alongside ROM/RAM details, and retain the active collection label in the library header while search remains active.
 - **Tests:** Added a host-side regression harness that exercises the actual storage implementation with a fake Bfile layer; CI now covers collection CRUD, multi-membership, dual-slot recovery, partial writes, malformed files and capacity limits.
-- **Next:** Run physical fx-CG50 persistence and UI tests, refine collection navigation and add collection labels to Game Information where practical.
+- **Next:** Run physical fx-CG50 persistence and UI tests, refine collection navigation, and validate the new metadata layout on hardware.
 
 ## v1.4.0 - 2026-11-29
 
