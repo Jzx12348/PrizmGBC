@@ -5,7 +5,7 @@ All notable user-facing changes to PrizmGBC are documented here. New development
 ## Unreleased · v1.5.0 development
 
 - **In progress: Game Library Evolution.** The initial versioned library-data store is implemented separately from the fixed-size settings record. It uses a PGCL signature, generation counter, CRC-32 validation and alternating data files.
-- **Collections UI:** Added the OPTN collection manager with create, rename, assign/unassign, delete and collection-view actions.
+- **Collections UI:** Added the OPTN collection manager with create, rename, assign/unassign, delete and collection-view actions. Each collection now displays its current number of assigned games.
 - **Search:** Added ALPHA search across ROM filenames and readable internal Game Boy titles. Search combines with built-in filters and active collections; selection is retained when possible.
 - **GBZ metadata:** Read the preserved raw 0x180-byte header at the start of `.gbz` containers, allowing title and cartridge metadata to be searched and displayed safely.
 - **Game Information:** Give collection memberships a dedicated library row, keep cartridge checksum status visible alongside ROM/RAM details, and retain the active collection label in the library header while search remains active.
