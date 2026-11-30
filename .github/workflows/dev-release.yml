@@ -76,18 +76,17 @@ jobs:
             - **Multi-collection membership:** A game can belong to more than one collection without moving or renaming its ROM file.
             - **Library search:** Press ALPHA to search filenames and readable internal Game Boy titles. EXE applies, EXIT cancels and AC clears the query.
             - **GBZ metadata:** The original 0x180-byte ROM header is retained at the start of .gbz files and can be used for title and cartridge metadata.
-- **Game Information:** Collection memberships appear in a dedicated library row. Cartridge details retain ROM/RAM capacity and header-checksum status.
-- **Library status:** The active collection remains visible in the library header while search state is shown in the list status row.
+            - **Game Information:** Collection memberships appear in a dedicated library row. Cartridge details retain ROM/RAM capacity and header-checksum status.
+            - **Library status:** The active collection remains visible in the library header while search state is shown in the list status row.
 
             Initial storage limits: 8 collections, 64 game-membership records and 16-character ASCII collection names.
 
-            ## v1.5.0 goals
+            ## Remaining v1.5.0 work
 
-            - **Versioned library data:** Store user-created library information separately from the fixed-size calculator settings record, with strict validation and safe recovery from missing or malformed data.
-            - **Custom collections:** Create, rename and delete collections, and assign a game to multiple collections without moving or renaming ROM files.
-            - **Enhanced search:** Search ROM filenames and readable internal Game Boy titles, with clear empty-result and clear-query behaviour.
-            - **Richer game metadata:** Present format, mapper, ROM/RAM capacity, file size, playtime and collection labels consistently.
-            - **Library navigation:** Combine search, built-in filters and collections predictably while preserving selection and fitting the fx-CG50 display.
+            - **Hardware validation:** Verify collection persistence, search input, membership management and the updated Game Information layout on a physical fx-CG50.
+            - **Recovery testing:** Confirm dual-slot recovery and write-failure handling with real calculator storage behaviour.
+            - **Upgrade safety:** Verify a v1.4.0 upgrade preserves settings, favourites, playtime, profiles, saves, previews and Quick Resume.
+            - **Navigation refinement:** Use hardware testing to tune collection/search indicators and list/grid behaviour within the 384 × 216 display.
 
             ## Testing notes
 
