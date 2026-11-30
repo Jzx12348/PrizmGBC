@@ -105,14 +105,19 @@ int main() {
 	check(libraryDataSetMembership("GAME1.GB", 0, true), "assign first collection");
 	check(libraryDataSetMembership("GAME1.GB", 1, true), "assign second collection");
 	check(libraryDataCollectionMask("GAME1.GB") == 3, "one game can belong to two collections");
+	check(libraryDataCollectionMemberCount(0) == 1, "first collection member count");
+	check(libraryDataCollectionMemberCount(1) == 1, "second collection member count");
 	check(libraryDataSetMembership("GAME1.GB", 0, false), "remove only first membership");
 	check(libraryDataCollectionMask("GAME1.GB") == 2, "second membership remains");
+	check(libraryDataCollectionMemberCount(0) == 0, "member count updates after unassign");
+	check(libraryDataCollectionMemberCount(1) == 1, "other collection count remains independent");
 
 	check(libraryDataRenameCollection(1, "Arcade"), "rename collection");
 	check(std::strcmp(libraryDataCollectionName(1), "Arcade") == 0, "renamed collection name");
 	check(libraryDataDeleteCollection(0), "delete first collection");
 	check(libraryDataCollectionCount() == 1, "delete shifts remaining collection");
 	check(libraryDataCollectionMask("GAME1.GB") == 1, "membership bit shifts with collection deletion");
+	check(libraryDataCollectionMemberCount(0) == 1, "member count follows collection deletion");
 
 	libraryDataLoad();
 	check(libraryDataCollectionCount() == 1, "data survives reload");
@@ -151,6 +156,8 @@ int main() {
 	}
 	check(!libraryDataSetMembership("ROM64.GB", 0, true), "capacity: 65th membership rejected");
 	check(libraryDataCollectionMask("ROM63.GB") == 1, "capacity: final membership remains readable");
+	check(libraryDataCollectionMemberCount(0) == 64, "capacity: collection reports all 64 members");
+	check(libraryDataCollectionMemberCount(1) == 0, "invalid collection count query returns zero");
 
 	resetStore();
 	check(libraryDataCreateCollection("12345678901234567") == false, "17-character collection name rejected");
