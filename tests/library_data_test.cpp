@@ -223,19 +223,19 @@ int main() {
 	fakeFiles[1][11 + 17 + 32] = 0x80;
 	{
 		unsigned int crc = 0xFFFFFFFFUL;
-		for (size_t i = 0; i < fakeSizes[0] - 4; i++) {
-			crc ^= fakeFiles[0][i];
+		for (size_t i = 0; i < fakeSizes[1] - 4; i++) {
+			crc ^= fakeFiles[1][i];
 			for (int bit = 0; bit < 8; bit++) {
 				unsigned int mask = (unsigned int)-(int)(crc & 1);
 				crc = (crc >> 1) ^ (0xEDB88320UL & mask);
 			}
 		}
 		crc = ~crc;
-		size_t offset = fakeSizes[0] - 4;
-		fakeFiles[0][offset] = (unsigned char)crc;
-		fakeFiles[0][offset + 1] = (unsigned char)(crc >> 8);
-		fakeFiles[0][offset + 2] = (unsigned char)(crc >> 16);
-		fakeFiles[0][offset + 3] = (unsigned char)(crc >> 24);
+		size_t offset = fakeSizes[1] - 4;
+		fakeFiles[1][offset] = (unsigned char)crc;
+		fakeFiles[1][offset + 1] = (unsigned char)(crc >> 8);
+		fakeFiles[1][offset + 2] = (unsigned char)(crc >> 16);
+		fakeFiles[1][offset + 3] = (unsigned char)(crc >> 24);
 	}
 	check(!libraryDataLoad(), "membership bits outside collection range are rejected");
 
