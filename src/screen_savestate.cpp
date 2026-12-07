@@ -53,7 +53,7 @@ void screen_savestate::draw() {
 	Bdisp_AreaClr(&accent, 1, getUIAccentColor());
 	Print(12, 5, "PRIZMGBC", true, getUITextColor());
 	Print(12, 24, "SAVE STATE MANAGER", false, getUIAccentColor());
-	Print(300, 5, "v1.4.0", false, getUIAccentColor());
+	Print(270, 5, "v1.6.0 DEV", false, getUIAccentColor());
 
 	display_fill panel;
 	panel.x1 = 8; panel.x2 = 375; panel.y1 = 54; panel.y2 = 184; panel.mode = 1;
@@ -79,8 +79,9 @@ void screen_savestate::draw() {
 		sprintf(slotText, "SLOT %d", i + 1);
 		Print(25, y, slotText, i == selectedSlot, getUITextColor());
 		bool saved = active && emulator.hasSaveState(i);
-		Print(205, y, saved ? "SAVED" : (active ? "EMPTY" : "N/A"), false,
-			saved ? getUIAccentColor() : getUISecondaryTextColor());
+		bool recovery = active && emulator.hasSaveStateRecovery(i);
+		Print(193, y, recovery ? "RECOVERY" : (saved ? "SAVED" : (active ? "EMPTY" : "N/A")), false,
+			recovery ? getUIWarningColor() : (saved ? getUIAccentColor() : getUISecondaryTextColor()));
 	}
 
 	Print(280, 62, "SLOT PREVIEW", false, getUIAccentColor());
