@@ -566,13 +566,10 @@ void emulator_type::getPalette(unsigned char paletteNum, colorpalette_type& into
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 // Save states
 
-void fillSaveStatePath(unsigned short* pFile) {
-	// replace .gb with .prz
-	char filepath[256];
+static void buildSaveStatePath(char* filepath) {
 	strcpy(filepath, "\\\\fls0\\");
 	strcat(filepath, emulator.settings.selectedRom);
 	if (emulator.settings.saveSlot == 3) {
-		// Quick Resume uses a separate file and never overwrites manual slots.
 		char* extension = strrchr(filepath, '.');
 		if (extension) *extension = 0;
 		strcat(filepath, ".pqu");
@@ -582,18 +579,116 @@ void fillSaveStatePath(unsigned short* pFile) {
 		else if (emulator.settings.saveSlot >= 2) strcat(filepath, "p03");
 		else strcat(filepath, "prz");
 	}
+}
 
-	Bfile_StrToName_ncpy(pFile, (const char*)filepath, strlen(filepath) + 2);
+void fillSaveStatePath(unsigned short* pFile) {
+	char filepath[256];
+	buildSaveStatePath(filepath);
+	Bfile_StrToName_ncpy(pFile, filepath, strlen(filepath) + 2);
+}
+
+static void fillSaveStateSiblingPath(unsigned short* pFile, const char* suffix) {
+	char filepath[256];
+	buildSaveStatePath(filepath);
+	strcat(filepath, suffix);
+	Bfile_StrToName_ncpy(pFile, filepath, strlen(filepath) + 2);
+}
+
+static bool saveStateFileHasIdentity(const unsigned short* path, int expectedSize) {
+	int handle = Bfile_OpenFile_OS(path, READ, 0);
+	if (handle < 0) return false;
+	bool valid = Bfile_GetFileSize_OS(handle) == expectedSize;
+	unsigned char header[4] = { 0, 0, 0, 0 };
+	if (valid) {
+		Bfile_ReadFile_OS(handle, header, sizeof(header), -1);
+		valid = header[0] == cart[0x14E] && header[1] == cart[0x14F];
+	}
+	Bfile_CloseFile_OS(handle);
+	return valid;
+}
+
+static bool writeSaveStateAtomically(const unsigned short* target,
+	const unsigned char* data, int size, int expectedSize) {
+	unsigned short temporary[256];
+	unsigned short recovery[256];
+	fillSaveStateSiblingPath(temporary, ".tmp");
+	fillSaveStateSiblingPath(recovery, ".bak");
+
+	Bfile_DeleteEntry(temporary);
+	size_t createSize = (size_t)size;
+	if (Bfile_CreateEntry_OS(temporary, CREATEMODE_FILE, &createSize)) return false;
+	int handle = Bfile_OpenFile_OS(temporary, WRITE, 0);
+	if (handle < 0) {
+		Bfile_DeleteEntry(temporary);
+		return false;
+	}
+
+	bool written = true;
+	for (int offset = 0; offset < size; offset += 0x4000) {
+		int chunk = size - offset;
+		if (chunk > 0x4000) chunk = 0x4000;
+		Bfile_WriteFile_OS(handle, data + offset, chunk);
+	}
+	Bfile_CloseFile_OS(handle);
+
+	// A completed write is not trusted until its exact size and ROM identity
+	// can be read back from the temporary file.
+	written = saveStateFileHasIdentity(temporary, expectedSize);
+	if (!written) {
+		Bfile_DeleteEntry(temporary);
+		return false;
+	}
+
+	bool hadValidTarget = saveStateFileHasIdentity(target, expectedSize);
+	if (hadValidTarget) {
+		// Keep the previous valid generation until the new file is in place.
+		Bfile_DeleteEntry(recovery);
+		if (Bfile_RenameEntry(target, recovery)) {
+			Bfile_DeleteEntry(temporary);
+			return false;
+		}
+	} else {
+		// Do not let a corrupt primary replace an older known-good recovery copy.
+		Bfile_DeleteEntry(target);
+	}
+
+	if (Bfile_RenameEntry(temporary, target)) {
+		if (hadValidTarget) Bfile_RenameEntry(recovery, target);
+		Bfile_DeleteEntry(temporary);
+		return false;
+	}
+	return true;
 }
 
 bool emulator_type::hasSaveState(int slot) {
 	if (slot < 0 || slot > 2) return false;
 	unsigned char previousSlot = settings.saveSlot;
 	settings.saveSlot = (unsigned char)slot;
-	unsigned short pFile[256];
-	fillSaveStatePath(pFile);
+	unsigned short primary[256];
+	unsigned short recovery[256];
+	fillSaveStatePath(primary);
+	fillSaveStateSiblingPath(recovery, ".bak");
 	settings.saveSlot = previousSlot;
-	int handle = Bfile_OpenFile_OS(pFile, READ, 0);
+
+	int handle = Bfile_OpenFile_OS(primary, READ, 0);
+	if (handle >= 0) {
+		Bfile_CloseFile_OS(handle);
+		return true;
+	}
+	handle = Bfile_OpenFile_OS(recovery, READ, 0);
+	if (handle < 0) return false;
+	Bfile_CloseFile_OS(handle);
+	return true;
+}
+
+bool emulator_type::hasSaveStateRecovery(int slot) {
+	if (slot < 0 || slot > 2) return false;
+	unsigned char previousSlot = settings.saveSlot;
+	settings.saveSlot = (unsigned char)slot;
+	unsigned short recovery[256];
+	fillSaveStateSiblingPath(recovery, ".bak");
+	settings.saveSlot = previousSlot;
+	int handle = Bfile_OpenFile_OS(recovery, READ, 0);
 	if (handle < 0) return false;
 	Bfile_CloseFile_OS(handle);
 	return true;
@@ -761,19 +856,6 @@ void emulator_type::saveState(bool refreshScreen) {
 	unsigned short pFile[256];
 	fillSaveStatePath(pFile);
 
-	int hFile = Bfile_OpenFile_OS(pFile, WRITE, 0); // Get handle
-	if (hFile < 0) {
-		// attempt to create if it doesn't exist
-		if (Bfile_CreateEntry_OS(pFile, CREATEMODE_FILE, (size_t*)&spaceNeeded))
-			return;
-
-		hFile = Bfile_OpenFile_OS(pFile, WRITE, 0); // Get handle
-		if (hFile < 0) {
-			// create didn't work!
-			return;
-		}
-	}
-
 	CompatSwaps();
 
 	unsigned char* output = stateBuffer;
@@ -808,17 +890,16 @@ void emulator_type::saveState(bool refreshScreen) {
 		payloadSize = spaceNeeded;
 	}
 
-	// Keep individual writes below 16 KB for predictable behaviour on the
-	// calculator file API while reducing the number of OS calls substantially.
-	for (int offset = 0; offset < payloadSize; offset += 0x4000) {
-		int chunkSize = payloadSize - offset;
-		if (chunkSize > 0x4000) chunkSize = 0x4000;
-		Bfile_WriteFile_OS(hFile, stateBuffer + offset, chunkSize);
-	}
-	// done!
-	Bfile_CloseFile_OS(hFile);
+	// Commit through a temporary file. The previous valid state is retained
+	// as a recovery copy until the new payload has been read back and verified.
+	bool saved = writeSaveStateAtomically(pFile, stateBuffer, payloadSize, spaceNeeded);
 
 	CompatSwaps();
+	if (!saved) {
+		mbcFileUpdate();
+		if (refreshScreen && screens[curScreen]) screens[curScreen]->postStateChange();
+		return;
+	}
 
 	// Manual slots get a small companion thumbnail. Quick Resume remains a
 	// separate state file and does not create or overwrite manual previews.
@@ -843,28 +924,35 @@ bool emulator_type::loadState() {
 	unsigned short pFile[256];
 	fillSaveStatePath(pFile);
 
-	int hFile = Bfile_OpenFile_OS(pFile, READ, 0); // Get handle
-	if (hFile < 0) {
-		// not found
-		mbcFileUpdate();
-		return false;
+	int hFile = Bfile_OpenFile_OS(pFile, READ, 0);
+	bool primaryValid = hFile >= 0 && Bfile_GetFileSize_OS(hFile) == spaceNeeded;
+	unsigned char checkSum[4] = { 0, 0, 0, 0 };
+	if (primaryValid) {
+		Bfile_ReadFile_OS(hFile, checkSum, sizeof(checkSum), -1);
+		primaryValid = checkSum[0] == cart[0x14E] && checkSum[1] == cart[0x14F];
+	}
+	if (!primaryValid && hFile >= 0) {
+		Bfile_CloseFile_OS(hFile);
+		hFile = -1;
 	}
 
-	if (Bfile_GetFileSize_OS(hFile) != spaceNeeded) {
-		// wrong size (format must have changed, or a bad write)
-		Bfile_CloseFile_OS(hFile);
-		mbcFileUpdate();
-		return false;
-	}
-
-	// read checksum and check it
-	unsigned char checkSum[4];
-	Bfile_ReadFile_OS(hFile, &checkSum[0], 4, -1);
-	if (checkSum[0] != cart[0x14E] || checkSum[1] != cart[0x14F]) {
-		// different ROM somehow
-		Bfile_CloseFile_OS(hFile);
-		mbcFileUpdate();
-		return false;
+	if (!primaryValid) {
+		// If the active file was interrupted or belongs to another ROM, try
+		// the last verified generation without modifying it.
+		unsigned short recovery[256];
+		fillSaveStateSiblingPath(recovery, ".bak");
+		hFile = Bfile_OpenFile_OS(recovery, READ, 0);
+		bool recoveryValid = hFile >= 0 && Bfile_GetFileSize_OS(hFile) == spaceNeeded;
+		if (recoveryValid) {
+			memset(checkSum, 0, sizeof(checkSum));
+			Bfile_ReadFile_OS(hFile, checkSum, sizeof(checkSum), -1);
+			recoveryValid = checkSum[0] == cart[0x14E] && checkSum[1] == cart[0x14F];
+		}
+		if (!recoveryValid) {
+			if (hFile >= 0) Bfile_CloseFile_OS(hFile);
+			mbcFileUpdate();
+			return false;
+		}
 	}
 
 	// switch back to normal speed before continuing (cgb state loading expects it)
