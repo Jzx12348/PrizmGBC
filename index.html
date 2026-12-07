@@ -215,6 +215,24 @@ footer{background:linear-gradient(90deg,#121713,#171e18);border-color:#ffffff16}
 @media(max-width:760px){.device-stage{min-height:480px}.device-svg{width:min(90%,320px)}.hero-band:after{opacity:.08}.hero{gap:4px}}
 @media(prefers-reduced-motion:reduce){.device-svg{animation:none}}
 
+
+/* Neue Helvetica campaign typography */
+:root{--campaign-font:"Neue Helvetica","Helvetica Neue",Helvetica,Arial,sans-serif}
+html,body{font-family:var(--campaign-font)}
+.brand,.hero h1,.sectionhead h2,.feature h3,.release h3,.roadmap-card h3{
+  font-family:var(--campaign-font);
+  font-weight:700;
+  text-transform:lowercase;
+  letter-spacing:-.065em;
+}
+.hero h1{font-weight:700;letter-spacing:-.085em;line-height:.86}
+.sectionhead h2{font-weight:700;letter-spacing:-.07em}
+.feature h3,.release h3,.roadmap-card h3{font-weight:700;letter-spacing:-.045em}
+.eyebrow,.num,.release .tag,.roadmap-version,.navlinks,.btn,.textlink{
+  font-family:var(--campaign-font);
+  font-weight:700;
+}
+
 </style>
 </head>
 <body>
