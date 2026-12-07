@@ -687,7 +687,7 @@ static bool writeSaveStateAtomically(const unsigned short* target,
 }
 
 bool emulator_type::hasSaveState(int slot) {
-	if (slot < 0 || slot > 2) return false;
+	if (slot < 0 || slot > 2 || !settings.selectedRom[0]) return false;
 	unsigned char previousSlot = settings.saveSlot;
 	settings.saveSlot = (unsigned char)slot;
 	unsigned short primary[256];
@@ -703,7 +703,7 @@ bool emulator_type::hasSaveState(int slot) {
 }
 
 bool emulator_type::hasSaveStateRecovery(int slot) {
-	if (slot < 0 || slot > 2) return false;
+	if (slot < 0 || slot > 2 || !settings.selectedRom[0]) return false;
 	unsigned char previousSlot = settings.saveSlot;
 	settings.saveSlot = (unsigned char)slot;
 	unsigned short recovery[256];
