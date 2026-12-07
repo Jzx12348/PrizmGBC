@@ -61,6 +61,8 @@ Make save-state management safer and more flexible without changing the existing
 
 ## Development status
 
-**Planning baseline established.** v1.6.0 development begins from stable v1.5.0. The first implementation milestone is transactional save writing and recovery detection. Named backups and portable import/export will build on that safety layer.
+**Milestone 1 implemented on `master`: transactional save writes and recovery detection.** Manual slots and Quick Resume now write to a temporary file, verify the completed file size and ROM checksum identity, and only then replace the active state. A previous valid state is retained as a `.bak` recovery copy. If the primary state is missing, truncated or belongs to another ROM, the loader checks the recovery copy. The Save State Manager marks slots with a recovery copy.
 
-No v1.6.0 feature should be described as complete until its implementation, automated regression coverage and calculator testing are recorded here.
+The Windows SDK build, existing library-storage regression suite and GBZ compressor smoke test passed at commit `67e01a756ce07778330eab0286caff91a7a9e49c`. These checks confirm compilation and existing test coverage, not physical calculator behaviour or the new file-rename recovery path. Hardware validation remains outstanding.
+
+**Next implementation milestone:** add a host-testable backup container and named per-game backup index. Then add safe import/export and protected restoration. No feature should be described as complete until implementation, automated regression coverage and calculator testing are recorded here.
