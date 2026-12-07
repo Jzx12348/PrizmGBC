@@ -57,6 +57,9 @@ int main() {
 	assert(!saveCatalogDecode(encoded, encodedSize - 1, "Pokemon.gbc", &decoded));
 	assert(!saveCatalogEncode(&catalog, encoded, 10, &encodedSize));
 	puts("stage 5: mismatch and capacity checks"); fflush(stdout);
+	// The rejected short-buffer encode clears outputSize, so rebuild the valid
+	// fixture before the corruption cases below.
+	assert(saveCatalogEncode(&catalog, encoded, sizeof(encoded), &encodedSize));
 
 	std::vector<unsigned char> corrupt(encoded, encoded + encodedSize);
 	corrupt[0] = 'X';
