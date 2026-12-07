@@ -17,7 +17,7 @@ void screen_savestate::loadSelectedPreview() {
 	// A saved slot's own thumbnail always takes priority. The previous order
 	// showed the same fresh MENU-exit frame for every slot, hiding whether
 	// slot-specific previews had actually been written.
-	if (emulator.hasSaveState(selectedSlot) && emulator.loadSaveStatePreview(selectedSlot)) return;
+	if (hasActiveGame() && emulator.hasSaveState(selectedSlot) && emulator.loadSaveStatePreview(selectedSlot)) return;
 
 	// If this slot has no stored thumbnail yet, show the current session frame
 	// as a useful preview for the next manual save.
