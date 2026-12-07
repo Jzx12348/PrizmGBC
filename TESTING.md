@@ -21,6 +21,7 @@ The current v1.5.0 development source includes the collection manager (OPTN), li
 - [ ] Delete a collection and confirm ROMs, SRAM, manual save states, previews and Quick Resume files are untouched.
 - [ ] Test empty, truncated, bad-signature, unsupported-version, CRC-invalid, unterminated-string and invalid-membership-mask metadata files; the library must still launch and games must remain loadable.
 - [ ] Simulate a failed or interrupted update where possible; confirm the previous valid alternating data file can still be loaded.
+- [ ] Host-side regression test: confirm generation ordering selects generation `0` as newer than `0xFFFFFFFF` after the 32-bit counter wraps.
 - [ ] Upgrade from stable v1.4.0 and verify settings, favourites, recent games, playtime, profiles, manual saves, previews and Quick Resume remain intact.
 - [ ] Press ALPHA to search by filename and readable internal title. EXE applies, EXIT cancels and AC clears the query. Combine search with built-in filters and custom collections, including zero-result cases.
 - [ ] Search `.gbz` files by their original internal Game Boy title; the raw 0x180-byte header is retained at the start of the container.
