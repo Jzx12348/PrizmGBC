@@ -2,7 +2,7 @@
 
 ## v1.6.0 development focus
 
-The current milestone is save-state safety and backup portability. Follow the [v1.6.0 roadmap](docs/ROADMAP_v1.6.0.md). The PGSB v1 container parser now has host-side CI coverage; calculator-side named backup and import/export flows are still being built. Do not treat planned features as implemented until the corresponding checklist and CI coverage are added. During development, preserve a separate copy of important calculator data and test on a non-essential game save.
+The current milestone is save-state safety and backup portability. Follow the [v1.6.0 roadmap](docs/ROADMAP_v1.6.0.md). The PGSB v1 container parser and PGBI v1 catalogue have host-side CI coverage. Calculator-side catalogue persistence and F2 named-backup creation are now implemented, but require physical fx-CG50 validation. Rename/delete, import/export and protected restore are still being built. Do not treat planned features as implemented until the corresponding checklist and CI coverage are added. During development, preserve a separate copy of important calculator data and test on a non-essential game save.
 
 Planned regression areas include interrupted writes, recovery-copy selection, multiple named backups, malformed imports, wrong-ROM rejection, insufficient storage, rollback after failed restoration, preview consistency and compatibility with v1.5.0 saves.
 
@@ -28,6 +28,11 @@ Regression testing from v1.4.0 remains important. Continue checking all four the
 - [ ] Verify the Save State Manager marks slots with recovery copies and does not mislabel ordinary saved slots.
 - [x] Host-side PGSB v1 parser tests cover valid containers, payload CRC, header CRC, truncated input, unsupported versions, wrong ROM/checksum, invalid names and payload size limits. CI output: `Save-state backup container tests passed.`
 - [x] Host-side PGBI v1 catalogue tests cover add, rename, remove, duplicate rejection, eight-entry capacity, ROM ownership, header and payload CRC, truncation and invalid records. CI output confirms the catalogue round-trip and validation tests pass.
+- [ ] On fx-CG50, save a manual slot, press F2 in Save State Manager and confirm a named backup is created and the count increments.
+- [ ] Exit and relaunch PrizmGBC; confirm the named-backup count persists for the same ROM.
+- [ ] Create backups from all three manual slots and confirm each backup restores the expected game state after the restore UI is implemented.
+- [ ] Confirm F2 can create a backup from a valid recovery copy when the primary state is unavailable.
+- [ ] Confirm the ninth backup is blocked without changing existing backups.
 
 ## v1.5.0 release regression checklist
 
