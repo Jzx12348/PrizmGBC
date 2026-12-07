@@ -6,7 +6,7 @@
 #include <stdlib.h>
 
 #undef assert
-#define assert(expression) do { if (!(expression)) { printf("CHECK FAILED at line %d: %s\\n", __LINE__, #expression); fflush(stdout); exit(1); } } while (0)
+#define assert(expression) do { if (!(expression)) return __LINE__; } while (0)
 
 static void refreshHeaderCRC(std::vector<unsigned char>& file) {
 	unsigned int crc = 0xFFFFFFFFu;
