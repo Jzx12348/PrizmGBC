@@ -149,6 +149,34 @@ footer{background:linear-gradient(180deg,transparent,#ffffff03)}
 @media(max-width:760px){.hero-meta{gap:12px 0}.hero-meta span{padding:0 10px}.device-stage:after{width:280px;height:280px}.hero-band:before{background-size:48px 48px;opacity:.12}}
 @media(prefers-reduced-motion:reduce){.device-stage:after{animation:none}}
 
+
+/* fx-CG50 hardware silhouette: wide colour display, function row and calculator keypad. */
+.device.fx-cg50{width:278px;height:468px;padding:13px 15px 12px;border:1px solid #59635b;border-radius:17px;background:linear-gradient(145deg,#424a43 0%,#252c26 18%,#151a16 100%);box-shadow:0 42px 100px #000b, inset 0 1px 2px #ffffff35;transform:rotate(3deg)}
+.device.fx-cg50 .device-top{height:17px;display:flex;align-items:center;justify-content:space-between;color:#dce4dc;font-size:7px;font-weight:900;letter-spacing:1.6px;padding:0 4px 7px}
+.device.fx-cg50 .screen{height:auto;aspect-ratio:16/9;width:100%;border:5px solid #090d0a;border-radius:3px;background:linear-gradient(145deg,#c8e5a0,#a8c77d);box-shadow:inset 0 0 24px #24371c35,0 0 0 1px #778277;display:block;padding:10px;color:#17220f}
+.device.fx-cg50 .screen-ui{height:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left}
+.device.fx-cg50 .screen-ui small{font-size:6px;letter-spacing:1px;font-weight:900;margin:0 0 8px}
+.device.fx-cg50 .screen-ui strong{font-size:27px;line-height:.83;letter-spacing:-2px}
+.device.fx-cg50 .screen-ui i{font-style:normal;font-size:6px;letter-spacing:1.4px;font-weight:900;margin-top:8px}
+.device.fx-cg50 .device-model{height:20px;text-align:right;padding:3px 4px 0;color:#e3e8e2;font-size:10px;font-weight:850;letter-spacing:1px}
+.device.fx-cg50 .function-keys{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:2px 1px 10px}
+.device.fx-cg50 .function-keys i{height:15px;border-radius:4px;background:linear-gradient(#899188,#4c554d);box-shadow:inset 0 1px #ffffff55,inset 0 -2px #1a201b;color:#f2f4ef;text-align:center;font-style:normal;font-size:6px;font-weight:900;padding-top:4px}
+.device.fx-cg50 .control-row{height:61px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 4px}
+.device.fx-cg50 .nav-pad{width:48px;height:48px;border-radius:50%;background:#101511;box-shadow:inset 0 2px 5px #000,0 1px #687168;position:relative}
+.device.fx-cg50 .nav-pad:before,.device.fx-cg50 .nav-pad:after{content:"";position:absolute;background:#59635a;border-radius:3px}
+.device.fx-cg50 .nav-pad:before{width:14px;height:42px;left:17px;top:3px}
+.device.fx-cg50 .nav-pad:after{height:14px;width:42px;left:3px;top:17px}
+.device.fx-cg50 .nav-pad b{position:absolute;z-index:1;width:12px;height:12px;border-radius:50%;background:#aeb8ad;left:18px;top:18px;box-shadow:0 0 0 2px #252d26}
+.device.fx-cg50 .nav-pad i{position:absolute;z-index:2;left:21px;top:4px;width:6px;height:6px;border-top:2px solid #dfe5dd;border-left:2px solid #dfe5dd;transform:rotate(45deg)}
+.device.fx-cg50 .action-keys{display:grid;grid-template-columns:repeat(2,35px);gap:5px}
+.device.fx-cg50 .action-keys i{height:15px;border-radius:4px;background:linear-gradient(#727c72,#3d463e);box-shadow:inset 0 1px #ffffff44,inset 0 -2px #171d18;color:#e8ede7;font-style:normal;text-align:center;font-size:5px;font-weight:900;padding-top:5px}
+.device.fx-cg50 .keygrid{grid-template-columns:repeat(7,1fr);gap:6px 5px;padding:4px 2px}
+.device.fx-cg50 .keygrid i{height:17px;border-radius:4px;background:linear-gradient(#929b91,#525c53);box-shadow:inset 0 1px #ffffff55,inset 0 -2px #202720}
+.device.fx-cg50 .keygrid i:nth-child(7n+1),.device.fx-cg50 .keygrid i:nth-child(7n+2){background:linear-gradient(#788479,#424b43)}
+.device.fx-cg50 .keygrid i:nth-child(7n+6),.device.fx-cg50 .keygrid i:nth-child(7n){background:linear-gradient(#a0aaa0,#606a61)}
+.device.fx-cg50 .device-bottom{display:flex;justify-content:space-between;padding:8px 4px 0;color:#aeb7ad;font-size:6px;letter-spacing:1.5px;font-weight:900}
+@media(max-width:760px){.device.fx-cg50{width:260px;height:440px}.device.fx-cg50 .keygrid{gap:5px}.device.fx-cg50 .keygrid i{height:15px}}
+
 </style>
 </head>
 <body>
@@ -157,7 +185,15 @@ footer{background:linear-gradient(180deg,transparent,#ffffff03)}
 <main>
 <div class="hero-band"><section class="hero wrap">
 <div><div class="eyebrow">A COMMUNITY PROJECT FOR THE CASIO FX-CG50</div><h1>GAME BOY.<br>IN YOUR<br><span>CALCULATOR.</span></h1><p class="lede">PrizmGBC brings two generations of handheld games to the fx-CG50. It is built around the things that matter on a calculator: a useful library, controls that make sense and save states you can rely on.</p><div class="actions"><a class="btn primary" href="https://github.com/Jzx12348/PrizmGBC/releases/latest/download/PrizmGBC.g3a">DOWNLOAD STABLE .G3A ↗</a><a class="btn" href="https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.5.0">VIEW STABLE NOTES ↗</a></div><div class="hero-meta"><span><b>.GB / .GBC</b> ROM SUPPORT</span><span><b>.G3A</b> INSTALL</span><span><b>v1.5.0</b> LATEST RELEASE</span></div></div>
-<div class="device-stage" role="img" aria-label="Stylized Casio graphing calculator running PrizmGBC"><div class="device"><div class="screen"><strong>PRIZM<br>GBC</strong><small>POCKET WORLDS / 8-BIT</small></div><div class="device-label">CASIO fx-CG50</div><div class="keygrid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+<div class="device-stage" role="img" aria-label="Stylized Casio graphing calculator running PrizmGBC"><div class="device fx-cg50" role="img" aria-label="Stylised Casio fx-CG50 graphing calculator running PrizmGBC">
+  <div class="device-top"><span>CASIO</span><span>GRAPH 90+E</span></div>
+  <div class="screen"><div class="screen-ui"><small>PRIZMGBC&nbsp;&nbsp; / &nbsp;&nbsp;GAME BOY COLOR</small><strong>POCKET<br>WORLDS.</strong><i>READY TO PLAY</i></div></div>
+  <div class="device-model">fx-CG50</div>
+  <div class="function-keys"><i>F1</i><i>F2</i><i>F3</i><i>F4</i><i>F5</i><i>F6</i></div>
+  <div class="control-row"><div class="nav-pad"><b></b><i></i></div><div class="action-keys"><i>EXIT</i><i>MENU</i><i>OPTN</i><i>VARS</i></div></div>
+  <div class="keygrid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="device-bottom"><span>CASIO</span><span>fx-CG50</span></div>
+</div></div>
 </section></div>
 
 <section class="section wrap" id="features"><div class="sectionhead"><div><div class="eyebrow">WHAT IS IN THE EMULATOR</div><h2>Made to work<br>on a calculator.</h2></div><p>The library, controls and save system are designed around the fx-CG50 rather than squeezed onto it as an afterthought.</p></div><div class="featuregrid">
