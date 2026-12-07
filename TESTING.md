@@ -18,7 +18,8 @@ Regression testing from v1.4.0 remains important. Continue checking all four the
 
 ## v1.6.0 Backup Manager browse and rename/delete checks
 
-- [ ] Browse all named backups for the selected ROM and confirm names and payload sizes match the PGBI catalogue.
+- [x] Browse the named-backup catalogue with LEFT/RIGHT and select entries with UP/DOWN; confirm names and payload sizes match the PGBI catalogue. (Catalogue display implemented; target hardware check remains outstanding.)
+- [ ] Verify each displayed PGSB file on read and mark missing, truncated, wrong-ROM and CRC-invalid files as invalid.
 - [ ] Confirm missing, truncated, wrong-ROM and CRC-invalid PGSB files are marked invalid and cannot be restored.
 - [ ] Rename a backup and verify both its catalogue entry and PGSB header name remain consistent after restart.
 - [ ] Delete a backup and verify only its PGSB file and catalogue entry are removed; manual slots, recovery files and other games remain untouched.
