@@ -193,7 +193,7 @@ bool libraryDataLoad() {
 	if (validA) memcpy(&data, &candidate, sizeof(data));
 
 	bool validB = decodeSlot(1, candidate, generationB);
-	if (validB && (!validA || (int)(generationB - generationA) > 0)) {
+	if (validB && (!validA || (generationB != generationA && (unsigned int)(generationB - generationA) < 0x80000000UL))) {
 		memcpy(&data, &candidate, sizeof(data));
 		activeSlot = 1;
 		activeGeneration = generationB;
