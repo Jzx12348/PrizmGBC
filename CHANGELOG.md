@@ -10,7 +10,8 @@ All notable user-facing changes to PrizmGBC are documented here. New development
 - **GBZ metadata:** Read the preserved raw 0x180-byte header at the start of `.gbz` containers, allowing title and cartridge metadata to be searched and displayed safely.
 - **Game Information:** Give collection memberships a dedicated library row, keep cartridge checksum status visible alongside ROM/RAM details, and retain the active collection label in the library header while search remains active.
 - **Game Information metadata:** Show internal title, filename, format, file size, mapper, ROM/RAM capacity, header checksum, playtime and collection memberships, with bounded text fitting for the calculator display.
-- **Tests:** Expanded the host-side regression harness around the actual storage implementation with a fake Bfile layer. Coverage includes CRUD, multi-membership, dual-slot recovery, partial writes, bad signatures, CRC mismatch, unterminated strings, invalid membership masks, invalid names/paths, idempotent membership changes and capacity limits.
+- **Storage recovery hardening:** Made generation ordering explicitly safe across 32-bit counter wrap-around, preserving correct newest-slot selection even when the counter rolls from `0xFFFFFFFF` to `0`.
+- **Tests:** Expanded the host-side regression harness around the actual storage implementation with a fake Bfile layer. Coverage includes CRUD, multi-membership, dual-slot recovery, generation wrap-around, partial writes, bad signatures, CRC mismatch, unterminated strings, invalid membership masks, invalid names/paths, idempotent membership changes and capacity limits.
 - **Validation remaining:** Physical fx-CG50 testing is still required for Bfile persistence/recovery, text entry, screen layout, navigation and v1.4.0 upgrade safety.
 
 ## v1.4.0 - 2026-11-29
