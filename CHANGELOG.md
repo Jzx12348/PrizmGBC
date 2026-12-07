@@ -5,7 +5,7 @@ All notable user-facing changes to PrizmGBC are documented here. New development
 ## Unreleased · v1.6.0 development
 
 - **Transactional save writes:** manual slots and Quick Resume now write to a temporary file and verify its size and ROM identity before replacing the active state.
-- **Recovery copies:** the previous valid state is retained as a `.bak` file; loading checks this copy when the primary is missing, truncated or belongs to another ROM.
+- **Recovery copies:** the previous valid state is retained as a `.bak` file; loading checks this copy when the primary is missing, truncated or belongs to another ROM. An invalid primary is quarantined as `.bad` when no verified recovery copy is available, rather than being silently discarded.
 - **Save State Manager:** slots with a recovery copy are visibly marked.
 - **Portable backup format foundation:** added PGSB v1 headers with ROM identity, payload length, header CRC-32 and payload CRC-32 validation.
 - **Backup parser tests:** added host-side coverage for corruption, truncation, unsupported versions, wrong-ROM/checksum files, invalid names and payload limits.
