@@ -25,7 +25,7 @@ Regression testing from v1.4.0 remains important. Continue checking all four the
 - [ ] Confirm a corrupt primary does not overwrite an existing recovery copy during a subsequent save.
 - [ ] Confirm Quick Resume remains separate from the three manual slots and its recovery file does not appear as a manual slot.
 - [ ] Verify the Save State Manager marks slots with recovery copies and does not mislabel ordinary saved slots.
-- [x] Host-side PGSB v1 parser tests cover valid containers, payload CRC, header CRC, truncated input, unsupported versions, wrong ROM/checksum, invalid names and payload size limits.
+- [ ] Host-side PGSB v1 parser tests cover valid containers, payload CRC, header CRC, truncated input, unsupported versions, wrong ROM/checksum, invalid names and payload size limits.
 
 ## v1.5.0 release regression checklist
 
@@ -45,9 +45,9 @@ The v1.5.0 release includes the collection manager (OPTN), library search (ALPHA
 - [ ] Open Game Information for games assigned to one or more custom collections; confirm collection names appear in the library panel, multiple memberships are represented, unassigned games show `NO COLLECTION`, and the cartridge panel still reports header checksum status.
 - [ ] Test the documented capacity boundaries (8 collections, 64 membership records and 16-character ASCII names) and verify a full collection store fails safely without corrupting existing data.
 
-## Archived v1.5.0 development build
+## Current v1.6.0 development pre-release
 
-- **v1.6.0 development pre-release (historical):** [Download PrizmGBC.g3a](https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.6.0-development). This pre-release is automatically rebuilt from `master` after each push when the build succeeds.
+- **v1.6.0 development pre-release:** [Download PrizmGBC.g3a](https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.6.0-development). This pre-release is automatically rebuilt from `master` after each push when the build succeeds.
 - **Build history:** open the repository's [Actions](https://github.com/Jzx12348/PrizmGBC/actions) page to inspect build logs, commit details and earlier artifacts.
 
 This pre-release tracks active v1.6.0 development. Stable users should install the [v1.5.0 stable release](https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.5.0).
