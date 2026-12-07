@@ -237,7 +237,7 @@ See the [v1.5.0 release notes](RELEASE_NOTES_v1.5.0.md), [testing guide](TESTING
 
 ### v1.6.0 · Save-State Management (in development)
 
-**Implemented first:** manual slots and Quick Resume now use temporary-file writes with read-back verification and retain a previous valid state as a recovery copy. The loader can fall back to that copy if the primary file is missing, truncated or belongs to another ROM. The Save State Manager identifies slots with a recovery copy. This first layer has passed the Windows SDK build and existing CI regression suite; physical calculator validation remains outstanding.
+**Implemented first:** manual slots and Quick Resume now use temporary-file writes with read-back verification and retain a previous valid state as a recovery copy. The loader can fall back to that copy if the primary file is missing, truncated or belongs to another ROM. The Save State Manager identifies slots with a recovery copy. A portable PGSB v1 backup-container format is also in place, with ROM identity, payload length, header and payload CRC-32 validation. Its host-side regression tests cover corrupt, truncated, unsupported and mismatched data. Physical calculator validation remains outstanding.
 
 **Still in development:** multiple named backups per game, portable import/export, protected restore and backup/storage reporting. See the [v1.6.0 development roadmap](docs/ROADMAP_v1.6.0.md) for scope and acceptance criteria.
 
