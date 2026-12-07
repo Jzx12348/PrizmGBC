@@ -55,7 +55,7 @@ Make larger Game Boy and Game Boy Color libraries easier to organise and search,
 - Online metadata lookup, cover-art downloads or cloud sync.
 - Increasing the ROM scan limit unless memory profiling demonstrates it is safe.
 
-## Implementation status
+## Implementation and release status
 
 **Storage foundation implemented in `src/library_data.cpp` and `src/library_data.h`:**
 - PGCL signature and versioned binary format, with generation counter and CRC-32 validation.
@@ -64,18 +64,12 @@ Make larger Game Boy and Game Boy Color libraries easier to organise and search,
 - Collection create, rename, delete and multi-collection membership operations are implemented as storage APIs.
 - Startup treats absent or invalid optional metadata as an empty collection store. The fixed-size settings record is unchanged.
 
-**Implemented in the current development source:** the library now has an OPTN collection manager with create, rename, assign/unassign, delete and collection-view actions. ALPHA opens filename/internal-title search. Search combines with built-in filters and the active custom collection, and the selected ROM is retained when it remains visible. The active collection remains labelled in the library header while search state is shown in the list status row. The collection manager also displays a live member count for each collection. Game Information displays collection memberships in the library panel and retains ROM/RAM plus header-checksum status in the cartridge panel.
+**Implemented in v1.5.0:** the library now has an OPTN collection manager with create, rename, assign/unassign, delete and collection-view actions. ALPHA opens filename/internal-title search. Search combines with built-in filters and the active custom collection, and the selected ROM is retained when it remains visible. The active collection remains labelled in the library header while search state is shown in the list status row. The collection manager also displays a live member count for each collection. Game Information displays collection memberships in the library panel and retains ROM/RAM plus header-checksum status in the cartridge panel.
 
 **Automated coverage expanded:** `tests/library_data_test.cpp` compiles the actual storage implementation against a fake Bfile layer. It exercises collection CRUD, multi-membership, dual-slot generation selection and recovery, partial writes, bad signatures, CRC mismatch, unterminated strings with a valid CRC, unsupported versions, truncated files, invalid membership masks, invalid names and paths, idempotent membership changes, filename/name limits and capacity boundaries. The Windows CI workflow runs this suite.
 
-**Still unverified:** physical fx-CG50 persistence, actual Bfile failure behaviour, text-entry interaction and UI layout. The development build remains experimental; host tests and a successful build do not replace calculator testing.
+**Release validation:** The Windows SDK build and automated storage regression suite passed in the successful development CI run. The user reports that v1.5.0 has been tested and no bugs were found. The stable release workflow performs a fresh build and reruns the storage and GBZ checks before attaching the calculator add-in.
 
-## Remaining validation before stable release
-1. Run the host-side storage regression suite, including 32-bit generation wrap-around and fallback to the previous valid slot.
-2. Verify dual-slot recovery and write-failure behaviour on a physical fx-CG50.
-3. Test collection creation, rename, membership, live counts, deletion and filter persistence on hardware.
-4. Test filename and internal-title search, including GBZ header handling, cancellation, clearing and empty results.
-5. Verify the Game Information layout and all metadata fields on the 384 × 216 display.
-6. Complete upgrade/regression scenarios from v1.4.0 and refine navigation based on physical testing.
+## Release outcome
 
-The current feature scope is implemented. These are validation and hardware-driven refinement tasks, not claims that calculator testing has already passed.
+v1.5.0 is published as a stable release. The feature scope and acceptance criteria above are complete for this version. The release workflow rebuilds the calculator add-in, reruns automated storage regression tests and smoke-tests the GBZ compressor before publishing. Any issues discovered after release should be tracked as v1.5.x maintenance work rather than leaving v1.5.0 marked as an experimental development build.
