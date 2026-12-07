@@ -16,6 +16,16 @@ v1.5.0 delivers Game Library Evolution: versioned library storage, custom collec
 
 Regression testing from v1.4.0 remains important. Continue checking all four themes, accent persistence, Quick Resume isolation, manual save slots and previews, MENU return, control profiles, all six built-in filters, all seven sort modes, F5 Notes and calculator launcher visibility.
 
+## v1.6.0 transactional save-state checks
+
+- [ ] Save over each manual slot and confirm the new state replaces the old state only after the temporary file passes read-back size and ROM-identity checks.
+- [ ] Confirm a valid previous state is retained as a recovery copy after a successful replacement.
+- [ ] Simulate or interrupt a write before commit; confirm the previous primary save remains loadable.
+- [ ] Simulate a missing, truncated or wrong-ROM primary state with a valid recovery copy; confirm the loader uses the recovery copy.
+- [ ] Confirm a corrupt primary does not overwrite an existing recovery copy during a subsequent save.
+- [ ] Confirm Quick Resume remains separate from the three manual slots and its recovery file does not appear as a manual slot.
+- [ ] Verify the Save State Manager marks slots with recovery copies and does not mislabel ordinary saved slots.
+
 ## v1.5.0 release regression checklist
 
 The v1.5.0 release includes the collection manager (OPTN), library search (ALPHA), collection counts and expanded Game Information metadata. The following checklist documents the key hardware regression scenarios for future verification and maintenance:
@@ -36,10 +46,10 @@ The v1.5.0 release includes the collection manager (OPTN), library search (ALPHA
 
 ## Archived v1.5.0 development build
 
-- **v1.5.0 development pre-release (historical):** [Download PrizmGBC.g3a](https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.5.0-development). This pre-release is automatically rebuilt from `master` after each push when the build succeeds.
+- **v1.6.0 development pre-release (historical):** [Download PrizmGBC.g3a](https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.6.0-development). This pre-release is automatically rebuilt from `master` after each push when the build succeeds.
 - **Build history:** open the repository's [Actions](https://github.com/Jzx12348/PrizmGBC/actions) page to inspect build logs, commit details and earlier artifacts.
 
-This pre-release was used during v1.5.0 development. Stable users should install the [v1.5.0 stable release](https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.5.0).
+This pre-release tracks active v1.6.0 development. Stable users should install the [v1.5.0 stable release](https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.5.0).
 
 Do not treat an Actions artifact or archived development pre-release as a stable release. The official stable add-in is published on the [v1.5.0 release page](https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.5.0).
 
