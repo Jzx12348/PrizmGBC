@@ -237,7 +237,9 @@ See the [v1.5.0 release notes](RELEASE_NOTES_v1.5.0.md), [testing guide](TESTING
 
 ### v1.6.0 · Save-State Management (in development)
 
-The next release is focused on protecting save data and making backups easier to manage. The roadmap starts with transactional save writes and recovery copies, followed by named per-game backups, validated import/export, protected restore and storage visibility. See the [v1.6.0 development roadmap](docs/ROADMAP_v1.6.0.md) for scope and acceptance criteria.
+**Implemented first:** manual slots and Quick Resume now use temporary-file writes with read-back verification and retain a previous valid state as a recovery copy. The loader can fall back to that copy if the primary file is missing, truncated or belongs to another ROM. The Save State Manager identifies slots with a recovery copy. This first layer has passed the Windows SDK build and existing CI regression suite; physical calculator validation remains outstanding.
+
+**Still in development:** multiple named backups per game, portable import/export, protected restore and backup/storage reporting. See the [v1.6.0 development roadmap](docs/ROADMAP_v1.6.0.md) for scope and acceptance criteria.
 
 ### v1.7.0 · Emulator Performance
 
