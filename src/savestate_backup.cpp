@@ -38,7 +38,7 @@ static bool validTextField(const char* value, unsigned int capacity) {
 	unsigned int length = 0;
 	while (length < capacity && value[length]) {
 		unsigned char ch = (unsigned char)value[length];
-		if (ch < 32 || ch > 126 || ch == '/' || ch == '\\\\') return false;
+		if (ch < 32 || ch > 126 || ch == '/' || ch == '\\') return false;
 		length++;
 	}
 	return length > 0 && length < capacity;
@@ -53,7 +53,7 @@ static bool validStoredText(const unsigned char* value, unsigned int capacity) {
 				if (value[j]) return false;
 			break;
 		}
-		if (value[i] < 32 || value[i] > 126 || value[i] == '/' || value[i] == '\\\\')
+		if (value[i] < 32 || value[i] > 126 || value[i] == '/' || value[i] == '\\')
 			return false;
 	}
 	return terminated;
@@ -112,7 +112,7 @@ bool saveBackupValidate(const unsigned char* fileData, unsigned int fileSize,
 		return false;
 
 	if (read32(header + 68) != backupCRC32(header, 68)) return false;
-	if (!validStoredText(header + 20, 32) || !validStoredText(header + 52, 16))
+	if (!header[20] || !header[52] || !validStoredText(header + 20, 32) || !validStoredText(header + 52, 16))
 		return false;
 
 	unsigned int expectedLength = 0;
