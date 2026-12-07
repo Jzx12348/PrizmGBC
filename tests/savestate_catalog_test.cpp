@@ -1,0 +1,89 @@
+#include "../src/savestate_catalog.h"
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#include <vector>
+
+static void refreshHeaderCRC(std::vector<unsigned char>& file) {
+	unsigned int crc = 0xFFFFFFFFu;
+	for (unsigned int i = 0; i < 52; i++) {
+		crc ^= file[i];
+		for (int bit = 0; bit < 8; bit++)
+			crc = (crc >> 1) ^ ((crc & 1) ? 0xEDB88320u : 0u);
+	}
+	crc ^= 0xFFFFFFFFu;
+	file[52] = (unsigned char)crc;
+	file[53] = (unsigned char)(crc >> 8);
+	file[54] = (unsigned char)(crc >> 16);
+	file[55] = (unsigned char)(crc >> 24);
+}
+
+int main() {
+	save_backup_catalog catalog;
+	saveCatalogInit(&catalog, "Pokemon.gbc");
+	assert(catalog.count == 0);
+	assert(saveCatalogAdd(&catalog, "Before gym 3", "PKMN001.PGS", 1700000000u, 32768));
+	assert(saveCatalogAdd(&catalog, "Rare catch", "PKMN002.PGS", 1700001000u, 32768));
+	assert(!saveCatalogAdd(&catalog, "Before gym 3", "PKMN003.PGS", 0, 32768));
+	assert(!saveCatalogAdd(&catalog, "Duplicate file", "PKMN001.PGS", 0, 32768));
+	assert(!saveCatalogAdd(&catalog, "../bad", "PKMN003.PGS", 0, 32768));
+	assert(!saveCatalogRename(&catalog, "Before gym 3", "Rare catch"));
+	assert(saveCatalogRename(&catalog, "Before gym 3", "Before tower"));
+	assert(!saveCatalogRename(&catalog, "Missing", "New name"));
+
+	unsigned char encoded[SAVE_CATALOG_MAX_FILE_SIZE];
+	unsigned int encodedSize = 0;
+	assert(saveCatalogEncode(&catalog, encoded, sizeof(encoded), &encodedSize));
+	assert(encodedSize == SAVE_CATALOG_HEADER_SIZE + 2 * SAVE_CATALOG_RECORD_SIZE);
+
+	save_backup_catalog decoded;
+	assert(saveCatalogDecode(encoded, encodedSize, "Pokemon.gbc", &decoded));
+	assert(decoded.count == 2);
+	assert(strcmp(decoded.romFilename, "Pokemon.gbc") == 0);
+	assert(strcmp(decoded.entries[0].name, "Before tower") == 0);
+	assert(strcmp(decoded.entries[1].name, "Rare catch") == 0);
+	assert(decoded.entries[0].timestamp == 1700000000u);
+	assert(decoded.entries[1].payloadSize == 32768u);
+
+	assert(!saveCatalogDecode(encoded, encodedSize, "Other.gbc", &decoded));
+	assert(!saveCatalogDecode(encoded, encodedSize - 1, "Pokemon.gbc", &decoded));
+	assert(!saveCatalogEncode(&catalog, encoded, 10, &encodedSize));
+
+	std::vector<unsigned char> corrupt(encoded, encoded + encodedSize);
+	corrupt[0] = 'X';
+	assert(!saveCatalogDecode(&corrupt[0], (unsigned int)corrupt.size(), "Pokemon.gbc", &decoded));
+
+	corrupt.assign(encoded, encoded + encodedSize);
+	corrupt[52] ^= 0x01;
+	assert(!saveCatalogDecode(&corrupt[0], (unsigned int)corrupt.size(), "Pokemon.gbc", &decoded));
+
+	corrupt.assign(encoded, encoded + encodedSize);
+	corrupt[SAVE_CATALOG_HEADER_SIZE + 48] ^= 0x01;
+	assert(!saveCatalogDecode(&corrupt[0], (unsigned int)corrupt.size(), "Pokemon.gbc", &decoded));
+
+	corrupt.assign(encoded, encoded + encodedSize);
+	corrupt[4] = 0xFF;
+	refreshHeaderCRC(corrupt);
+	assert(!saveCatalogDecode(&corrupt[0], (unsigned int)corrupt.size(), "Pokemon.gbc", &decoded));
+
+	assert(saveCatalogRemove(&catalog, "Before tower"));
+	assert(catalog.count == 1);
+	assert(saveCatalogRemove(&catalog, "Rare catch"));
+	assert(catalog.count == 0);
+	assert(!saveCatalogRemove(&catalog, "Rare catch"));
+
+	for (int i = 0; i < SAVE_CATALOG_MAX_BACKUPS; i++) {
+		char name[16], filename[32];
+		sprintf(name, "Backup %d", i + 1);
+		sprintf(filename, "BACKUP%02d.PGS", i + 1);
+		assert(saveCatalogAdd(&catalog, name, filename, 0, 1024));
+	}
+	assert(catalog.count == SAVE_CATALOG_MAX_BACKUPS);
+	assert(!saveCatalogAdd(&catalog, "One too many", "BACKUP09.PGS", 0, 1024));
+	assert(saveCatalogEncode(&catalog, encoded, sizeof(encoded), &encodedSize));
+	assert(saveCatalogDecode(encoded, encodedSize, "Pokemon.gbc", &decoded));
+	assert(decoded.count == SAVE_CATALOG_MAX_BACKUPS);
+
+	puts("Save-state catalogue tests passed.");
+	return 0;
+}
