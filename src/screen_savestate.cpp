@@ -1,9 +1,11 @@
 #include "platform.h"
 #include "screen_savestate.h"
 #include "screen_play.h"
+#include "savestate_storage.h"
 
 void screen_savestate::setup() {
 	selectedSlot = 0;
+	statusMessage[0] = 0;
 }
 
 bool screen_savestate::hasActiveGame() {
@@ -65,8 +67,17 @@ void screen_savestate::draw() {
 	Print(20, 99, active ? "GAME STATE IS LOADED" : "LOAD A GAME BEFORE USING SLOTS", false,
 		active ? getUIAccentColor() : getUIWarningColor());
 
+	save_backup_catalog backupCatalog;
+	unsigned char backupCount = 0;
+	if (emulator.settings.selectedRom[0] &&
+		saveBackupCatalogLoad(emulator.settings.selectedRom, &backupCatalog))
+		backupCount = backupCatalog.count;
+	char backupText[32];
+	sprintf(backupText, "NAMED BACKUPS: %d / %d", backupCount, SAVE_CATALOG_MAX_BACKUPS);
+	Print(20, 108, backupText, false, getUISecondaryTextColor());
+
 	for (int i = 0; i < 3; i++) {
-		int y = 119 + i * 19;
+		int y = 124 + i * 17;
 		if (i == selectedSlot) {
 			display_fill highlight;
 			highlight.x1 = 15; highlight.x2 = 258; highlight.y1 = y - 3; highlight.y2 = y + 13; highlight.mode = 1;
@@ -104,10 +115,11 @@ void screen_savestate::draw() {
 	footer.x1 = 0; footer.x2 = 383; footer.y1 = 192; footer.y2 = 215; footer.mode = 1;
 	Bdisp_AreaClr(&footer, 1, getUIHeaderColor());
 	Print(8, 198, "UP/DN SLOT", false, getUISecondaryTextColor());
-	Print(105, 198, "EXE SELECT", false, getUIAccentColor());
-	Print(207, 198, "F3 SAVE", false, getUIWarningColor());
+	Print(94, 198, "F2 BACKUP", false, getUIAccentColor());
+	Print(194, 198, "F3 SAVE", false, getUIWarningColor());
 	Print(278, 198, "F4 LOAD", false, getUIAccentColor());
-	Print(344, 198, "F1", false, getUISecondaryTextColor());
+	Print(350, 198, "F1", false, getUISecondaryTextColor());
+	if (statusMessage[0]) Print(20, 178, statusMessage, false, getUIWarningColor());
 	DrawFrame(0);
 }
 
@@ -126,6 +138,49 @@ void screen_savestate::handleDown() {
 void screen_savestate::handleSelect() {
 	emulator.settings.saveSlot = (unsigned char)selectedSlot;
 	emulator.saveSettings();
+	draw();
+}
+
+void screen_savestate::handleF2() {
+	if (!hasActiveGame()) {
+		strcpy(statusMessage, "LOAD A GAME FIRST");
+		draw();
+		return;
+	}
+	if (!emulator.hasSaveState(selectedSlot)) {
+		strcpy(statusMessage, "SAVE THIS SLOT FIRST");
+		draw();
+		return;
+	}
+	save_backup_catalog catalog;
+	if (!saveBackupCatalogLoad(emulator.settings.selectedRom, &catalog)) {
+		strcpy(statusMessage, "CATALOGUE UNAVAILABLE");
+		draw();
+		return;
+	}
+	if (catalog.count >= SAVE_CATALOG_MAX_BACKUPS) {
+		strcpy(statusMessage, "BACKUP LIMIT REACHED");
+		draw();
+		return;
+	}
+	char backupName[SAVE_CATALOG_NAME_SIZE];
+	bool foundName = false;
+	for (int candidate = 1; candidate <= SAVE_CATALOG_MAX_BACKUPS; candidate++) {
+		sprintf(backupName, "Backup %d", candidate);
+		foundName = true;
+		for (int i = 0; i < SAVE_CATALOG_MAX_BACKUPS; i++) {
+			if (catalog.entries[i].used && !strcmp(catalog.entries[i].name, backupName)) {
+				foundName = false;
+				break;
+			}
+		}
+		if (foundName) break;
+	}
+	if (!foundName || !emulator.createNamedBackup(selectedSlot, backupName)) {
+		strcpy(statusMessage, "BACKUP FAILED");
+	} else {
+		strcpy(statusMessage, "BACKUP CREATED");
+	}
 	draw();
 }
 
