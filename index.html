@@ -177,6 +177,44 @@ footer{background:linear-gradient(180deg,transparent,#ffffff03)}
 .device.fx-cg50 .device-bottom{display:flex;justify-content:space-between;padding:8px 4px 0;color:#aeb7ad;font-size:6px;letter-spacing:1.5px;font-weight:900}
 @media(max-width:760px){.device.fx-cg50{width:260px;height:440px}.device.fx-cg50 .keygrid{gap:5px}.device.fx-cg50 .keygrid i{height:15px}}
 
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{--campaign-ink:#f3f5ef;--campaign-muted:#aab4aa;--campaign-green:#c2f47d;--campaign-shadow:rgba(0,0,0,.42)}
+body{font-family:'DM Sans',Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:0}
+h1,h2,h3,.brand,.eyebrow,.num,.roadmap-version,.tag,.btn{font-family:'Space Grotesk','DM Sans',sans-serif}
+.hero-band{background:radial-gradient(ellipse at 76% 34%,rgba(172,220,117,.13),transparent 38%),radial-gradient(ellipse at 14% 90%,rgba(96,133,91,.12),transparent 38%),linear-gradient(128deg,#222b24 0%,#171d19 46%,#101511 100%);box-shadow:inset 0 -1px #ffffff12}
+.hero-band:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;background:linear-gradient(120deg,transparent 0 45%,#d4e4d21a 45.1%,transparent 45.3%),radial-gradient(ellipse at 50% 0%,#ffffff0d,transparent 65%);mix-blend-mode:screen}
+.hero{position:relative;z-index:1}
+.hero h1{font-weight:700;letter-spacing:-.085em;line-height:.86;text-wrap:balance}
+.hero .lede{font-size:15px;line-height:1.85;color:#b5c0b5}
+.hero .eyebrow{letter-spacing:2.6px}
+.hero .actions .btn{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:.5px}
+.device-stage{min-height:570px;isolation:isolate;background:radial-gradient(ellipse at 52% 47%,rgba(186,239,125,.19),rgba(99,135,90,.07) 36%,transparent 68%)}
+.device-stage:before{width:90%;height:90%;aspect-ratio:auto;background:radial-gradient(ellipse,rgba(183,243,107,.14),transparent 66%);filter:blur(30px)}
+.device-stage:after{width:390px;height:390px;border-color:#c3ef9b25;box-shadow:0 0 0 30px #b7f36b0b,0 0 0 65px #b7f36b08,0 0 100px #b7f36b12}
+.device-svg{position:relative;z-index:1;width:min(100%,360px);height:auto;overflow:visible;filter:drop-shadow(0 35px 36px #0009);transform:rotate(2deg);animation:calc-float 7s ease-in-out infinite;transition:filter .5s ease,transform .6s cubic-bezier(.16,1,.3,1)}
+.device-stage:hover .device-svg{filter:drop-shadow(0 42px 45px #000b);transform:translateY(-7px) rotate(0deg) scale(1.015)}
+@keyframes calc-float{0%,100%{translate:0 0}50%{translate:0 -10px}}
+.hero-meta{font-family:'Space Grotesk',sans-serif}
+.hero-meta span{border-color:#ffffff25}
+.sectionhead h2{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-.075em}
+.feature,.release,.roadmap-card{background:linear-gradient(145deg,#222a23 0%,#191f1a 52%,#151a16 100%);border-color:#ffffff17;box-shadow:inset 0 1px #ffffff0c,0 18px 45px #0002}
+.feature:before,.release:before,.roadmap-card:before{height:1px;background:linear-gradient(90deg,transparent,#d4e9bd7a,transparent);opacity:.7}
+.feature:after,.release:after,.roadmap-card:after{background:radial-gradient(360px circle at var(--px,50%) var(--py,50%),#c6f18a20,transparent 70%)}
+.feature:hover,.release:hover,.roadmap-card:hover{border-color:#c4ec9a66;box-shadow:0 26px 65px #0007,inset 0 1px #ffffff16}
+.downloads{background:radial-gradient(ellipse at 85% 12%,#b7f36b0b,transparent 35%),linear-gradient(180deg,#171e19,#111612);border-color:#ffffff15}
+.release{background:linear-gradient(150deg,#1d251f,#121713 80%)}
+.release h3,.roadmap-card h3,.feature h3{font-family:'Space Grotesk',sans-serif;font-weight:650;letter-spacing:-.055em}
+.roadmap-card.featured{background:radial-gradient(ellipse at 100% 0%,#b7f36b14,transparent 55%),linear-gradient(145deg,#283629,#1a211b 70%);border-color:#82966f}
+.btn{font-family:'Space Grotesk',sans-serif;box-shadow:inset 0 1px #ffffff12,0 7px 22px #0002}
+.btn.primary{background:linear-gradient(115deg,#c8f68a,#a9dd6a);border-color:#c8f68a;color:#121910}
+.btn.primary:hover{background:linear-gradient(115deg,#e1ffb5,#b9ed7b)}
+header{background:rgba(14,19,15,.88);box-shadow:0 15px 40px #0004}
+.brand{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-1.1px}
+footer{background:linear-gradient(90deg,#121713,#171e18);border-color:#ffffff16}
+@media(max-width:760px){.device-stage{min-height:480px}.device-svg{width:min(90%,320px)}.hero-band:after{opacity:.08}.hero{gap:4px}}
+@media(prefers-reduced-motion:reduce){.device-svg{animation:none}}
+
 </style>
 </head>
 <body>
@@ -185,16 +223,88 @@ footer{background:linear-gradient(180deg,transparent,#ffffff03)}
 <main>
 <div class="hero-band"><section class="hero wrap">
 <div><div class="eyebrow">A COMMUNITY PROJECT FOR THE CASIO FX-CG50</div><h1>GAME BOY.<br>IN YOUR<br><span>CALCULATOR.</span></h1><p class="lede">PrizmGBC brings two generations of handheld games to the fx-CG50. It is built around the things that matter on a calculator: a useful library, controls that make sense and save states you can rely on.</p><div class="actions"><a class="btn primary" href="https://github.com/Jzx12348/PrizmGBC/releases/latest/download/PrizmGBC.g3a">DOWNLOAD STABLE .G3A ↗</a><a class="btn" href="https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.5.0">VIEW STABLE NOTES ↗</a></div><div class="hero-meta"><span><b>.GB / .GBC</b> ROM SUPPORT</span><span><b>.G3A</b> INSTALL</span><span><b>v1.5.0</b> LATEST RELEASE</span></div></div>
-<div class="device-stage" role="img" aria-label="Stylized Casio graphing calculator running PrizmGBC"><div class="device fx-cg50" role="img" aria-label="Stylised Casio fx-CG50 graphing calculator running PrizmGBC">
-  <div class="device-top"><span>CASIO</span><span>GRAPH 90+E</span></div>
-  <div class="screen"><div class="screen-ui"><small>PRIZMGBC&nbsp;&nbsp; / &nbsp;&nbsp;GAME BOY COLOR</small><strong>POCKET<br>WORLDS.</strong><i>READY TO PLAY</i></div></div>
-  <div class="device-model">fx-CG50</div>
-  <div class="function-keys"><i>F1</i><i>F2</i><i>F3</i><i>F4</i><i>F5</i><i>F6</i></div>
-  <div class="control-row"><div class="nav-pad"><b></b><i></i></div><div class="action-keys"><i>EXIT</i><i>MENU</i><i>OPTN</i><i>VARS</i></div></div>
-  <div class="keygrid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="device-bottom"><span>CASIO</span><span>fx-CG50</span></div>
-</div></div>
-</section></div>
+<div class="device-stage" aria-label="Casio fx-CG50 calculator running PrizmGBC">
+<svg class="device-svg" viewBox="0 0 340 550" role="img" aria-labelledby="calc-title calc-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="calc-title">PrizmGBC on a Casio fx-CG50</title><desc id="calc-desc">A detailed graphite Casio fx-CG50 graphing calculator with a colour screen, function keys, directional pad and numeric keypad.</desc>
+<defs>
+ <linearGradient id="calc-shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#657066"/><stop offset=".18" stop-color="#303a32"/><stop offset=".58" stop-color="#1b211c"/><stop offset="1" stop-color="#101511"/></linearGradient>
+ <linearGradient id="calc-face" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#465047"/><stop offset=".38" stop-color="#252d26"/><stop offset="1" stop-color="#151a16"/></linearGradient>
+ <linearGradient id="calc-screen" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d9edb7"/><stop offset="1" stop-color="#a8c77d"/></linearGradient>
+ <linearGradient id="calc-key" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9ca69b"/><stop offset=".4" stop-color="#667166"/><stop offset="1" stop-color="#394239"/></linearGradient>
+ <linearGradient id="calc-fn" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7e8a7f"/><stop offset="1" stop-color="#39433b"/></linearGradient>
+ <filter id="calc-shadow" x="-40%" y="-20%" width="180%" height="160%"><feGaussianBlur stdDeviation="13"/></filter>
+ <filter id="calc-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="15"/></filter>
+</defs>
+<ellipse cx="176" cy="522" rx="120" ry="17" fill="#000" opacity=".42" filter="url(#calc-shadow)"/>
+<g transform="rotate(3 170 275)">
+ <rect x="25" y="8" width="290" height="520" rx="19" fill="#080b09" opacity=".7"/>
+ <rect x="20" y="3" width="290" height="520" rx="19" fill="url(#calc-shell)" stroke="#758176" stroke-width="1.2"/>
+ <rect x="27" y="10" width="276" height="506" rx="14" fill="url(#calc-face)" stroke="#111712" stroke-width="1"/>
+ <path d="M37 18 Q165 4 293 18" fill="none" stroke="#ffffff" opacity=".13"/>
+ <text x="45" y="36" fill="#edf2eb" font-size="12" font-family="Arial,sans-serif" font-weight="800" letter-spacing="1.4">CASIO</text>
+ <text x="286" y="35" text-anchor="end" fill="#b7c1b6" font-size="7" font-family="Arial,sans-serif" font-weight="700" letter-spacing="1.1">GRAPH 90+E</text>
+ <rect x="48" y="48" width="234" height="139" rx="5" fill="#080d09" stroke="#768174" stroke-width="1.5"/>
+ <rect x="55" y="55" width="220" height="125" rx="2" fill="url(#calc-screen)"/>
+ <rect x="55" y="55" width="220" height="125" fill="#b9d88d" opacity=".13"/>
+ <text x="66" y="69" fill="#314329" font-size="6.8" font-family="Arial,sans-serif" font-weight="800" letter-spacing="1.1">PRIZMGBC  /  GAME BOY COLOR</text>
+ <path d="M66 76H264" stroke="#506b3d" stroke-width=".7" opacity=".55"/>
+ <g shape-rendering="crispEdges">
+  <rect x="67" y="126" width="196" height="45" fill="#6d9a53"/>
+  <rect x="67" y="138" width="196" height="33" fill="#4d7b48"/>
+  <rect x="76" y="115" width="25" height="11" fill="#89ad65"/>
+  <rect x="91" y="105" width="23" height="21" fill="#89ad65"/>
+  <rect x="105" y="95" width="25" height="31" fill="#89ad65"/>
+  <rect x="124" y="111" width="21" height="15" fill="#89ad65"/>
+  <rect x="146" y="118" width="18" height="8" fill="#89ad65"/>
+  <rect x="185" y="110" width="19" height="16" fill="#89ad65"/>
+  <rect x="198" y="99" width="25" height="27" fill="#89ad65"/>
+  <rect x="218" y="108" width="20" height="18" fill="#89ad65"/>
+  <rect x="235" y="116" width="17" height="10" fill="#89ad65"/>
+  <rect x="82" y="145" width="18" height="8" fill="#c6df9e"/>
+  <rect x="112" y="151" width="12" height="7" fill="#c6df9e"/>
+  <rect x="155" y="142" width="22" height="8" fill="#c6df9e"/>
+  <rect x="202" y="150" width="17" height="8" fill="#c6df9e"/>
+  <rect x="238" y="141" width="12" height="7" fill="#c6df9e"/>
+  <rect x="160" y="122" width="10" height="18" fill="#283f2c"/>
+  <rect x="156" y="117" width="18" height="8" fill="#283f2c"/>
+  <rect x="163" y="112" width="4" height="7" fill="#283f2c"/>
+  <rect x="151" y="137" width="7" height="5" fill="#283f2c"/>
+  <rect x="171" y="137" width="7" height="5" fill="#283f2c"/>
+ </g>
+ <text x="66" y="91" fill="#263a20" font-size="13" font-family="Arial,sans-serif" font-weight="900" letter-spacing="-.5">POCKET WORLDS</text>
+ <text x="66" y="101" fill="#405a32" font-size="5.5" font-family="Arial,sans-serif" font-weight="700" letter-spacing="1.2">A GAME BOY ON YOUR CALCULATOR</text>
+ <text x="165" y="200" text-anchor="middle" fill="#cbd4ca" font-size="9" font-family="Arial,sans-serif" font-weight="800" letter-spacing="1.6">fx-CG50</text>
+ <g font-family="Arial,sans-serif" font-size="6.5" font-weight="800" text-anchor="middle">
+  <g fill="url(#calc-fn)" stroke="#111711" stroke-width="1">
+   <rect x="42" y="211" width="35" height="17" rx="4"/><rect x="82" y="211" width="35" height="17" rx="4"/><rect x="122" y="211" width="35" height="17" rx="4"/><rect x="162" y="211" width="35" height="17" rx="4"/><rect x="202" y="211" width="35" height="17" rx="4"/><rect x="242" y="211" width="35" height="17" rx="4"/>
+  </g>
+  <g fill="#e9eee7"><text x="59" y="222">F1</text><text x="99" y="222">F2</text><text x="139" y="222">F3</text><text x="179" y="222">F4</text><text x="219" y="222">F5</text><text x="259" y="222">F6</text></g>
+ </g>
+ <g transform="translate(0 3)">
+  <circle cx="103" cy="273" r="31" fill="#0c110d" stroke="#586358" stroke-width="2"/>
+  <path d="M103 247V299M77 273H129" stroke="#586358" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="103" cy="273" r="8" fill="#aeb9ad" stroke="#252d26" stroke-width="2"/>
+  <path d="M103 250l-4 5h8zM103 296l-4-5h8zM80 273l5-4v8zM126 273l-5-4v8z" fill="#dbe3d9"/>
+  <g fill="url(#calc-fn)" stroke="#101510" stroke-width="1">
+   <rect x="167" y="247" width="49" height="19" rx="6"/><rect x="223" y="247" width="49" height="19" rx="6"/>
+   <rect x="167" y="274" width="49" height="19" rx="6"/><rect x="223" y="274" width="49" height="19" rx="6"/>
+  </g>
+  <g fill="#e8eee6" font-size="6.5" font-family="Arial,sans-serif" font-weight="800" text-anchor="middle">
+   <text x="191" y="259">EXIT</text><text x="247" y="259">MENU</text><text x="191" y="286">OPTN</text><text x="247" y="286">VARS</text>
+  </g>
+ </g>
+ <g fill="url(#calc-key)" stroke="#121812" stroke-width="1">
+  <rect x="43" y="320" width="43" height="23" rx="5"/><rect x="94" y="320" width="43" height="23" rx="5"/><rect x="145" y="320" width="43" height="23" rx="5"/><rect x="196" y="320" width="43" height="23" rx="5"/><rect x="247" y="320" width="43" height="23" rx="5"/><rect x="43" y="350" width="43" height="23" rx="5"/><rect x="94" y="350" width="43" height="23" rx="5"/><rect x="145" y="350" width="43" height="23" rx="5"/><rect x="196" y="350" width="43" height="23" rx="5"/><rect x="247" y="350" width="43" height="23" rx="5"/><rect x="43" y="380" width="43" height="23" rx="5"/><rect x="94" y="380" width="43" height="23" rx="5"/><rect x="145" y="380" width="43" height="23" rx="5"/><rect x="196" y="380" width="43" height="23" rx="5"/><rect x="247" y="380" width="43" height="23" rx="5"/><rect x="43" y="410" width="43" height="23" rx="5"/><rect x="94" y="410" width="43" height="23" rx="5"/><rect x="145" y="410" width="43" height="23" rx="5"/><rect x="196" y="410" width="43" height="23" rx="5"/><rect x="247" y="410" width="43" height="23" rx="5"/><rect x="43" y="440" width="43" height="23" rx="5"/><rect x="94" y="440" width="43" height="23" rx="5"/><rect x="145" y="440" width="43" height="23" rx="5"/><rect x="196" y="440" width="43" height="23" rx="5"/><rect x="247" y="440" width="43" height="23" rx="5"/><rect x="43" y="470" width="43" height="23" rx="5"/><rect x="94" y="470" width="43" height="23" rx="5"/><rect x="145" y="470" width="43" height="23" rx="5"/><rect x="196" y="470" width="43" height="23" rx="5"/><rect x="247" y="470" width="43" height="23" rx="5"/>
+ </g>
+ <g fill="#e7ece5" font-family="Arial,sans-serif" font-size="6.5" font-weight="700" text-anchor="middle">
+  <text x="64" y="335">SHIFT</text><text x="115" y="335">ALPHA</text><text x="166" y="335">x²</text><text x="217" y="335">^</text><text x="268" y="335">EXIT</text><text x="64" y="365">OPTN</text><text x="115" y="365">VARS</text><text x="166" y="365">MENU</text><text x="217" y="365">7</text><text x="268" y="365">8</text><text x="64" y="395">9</text><text x="115" y="395">DEL</text><text x="166" y="395">AC</text><text x="217" y="395">4</text><text x="268" y="395">5</text><text x="64" y="425">6</text><text x="115" y="425">×</text><text x="166" y="425">÷</text><text x="217" y="425">1</text><text x="268" y="425">2</text><text x="64" y="455">3</text><text x="115" y="455">+</text><text x="166" y="455">−</text><text x="217" y="455">0</text><text x="268" y="455">.</text><text x="64" y="485">(-)</text><text x="115" y="485">EXE</text><text x="166" y="485">×10ˣ</text><text x="217" y="485">Ans</text><text x="268" y="485">EXE</text>
+ </g>
+ <path d="M43 506H287" stroke="#ffffff" opacity=".12"/>
+ <text x="48" y="516" fill="#9ca79b" font-size="6" font-family="Arial,sans-serif" font-weight="700" letter-spacing="1.2">CASIO</text>
+ <text x="286" y="516" text-anchor="end" fill="#9ca79b" font-size="6" font-family="Arial,sans-serif" font-weight="700" letter-spacing="1.2">GRAPHING CALCULATOR</text>
+</g>
+</svg>
+</div></section></div>
 
 <section class="section wrap" id="features"><div class="sectionhead"><div><div class="eyebrow">WHAT IS IN THE EMULATOR</div><h2>Made to work<br>on a calculator.</h2></div><p>The library, controls and save system are designed around the fx-CG50 rather than squeezed onto it as an afterthought.</p></div><div class="featuregrid">
 <article class="feature"><div class="num">01 / LIBRARY</div><h3>Keep your games organised</h3><p>Use favourites, recent games, filters, sorting and custom collections to find the game you want.</p></article>
