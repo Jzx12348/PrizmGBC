@@ -70,6 +70,7 @@ void screen_savestate::draw() {
 		active ? getUIAccentColor() : getUIWarningColor());
 
 	save_backup_catalog backupCatalog;
+	memset(&backupCatalog, 0, sizeof(backupCatalog));
 	unsigned char backupCount = 0;
 	if (emulator.settings.selectedRom[0] &&
 		saveBackupCatalogLoad(emulator.settings.selectedRom, &backupCatalog))
