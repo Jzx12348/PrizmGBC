@@ -594,6 +594,13 @@ static void fillSaveStateSiblingPath(unsigned short* pFile, const char* suffix) 
 	Bfile_StrToName_ncpy(pFile, filepath, strlen(filepath) + 2);
 }
 
+static bool saveStateFileExists(const unsigned short* path) {
+	int handle = Bfile_OpenFile_OS(path, READ, 0);
+	if (handle < 0) return false;
+	Bfile_CloseFile_OS(handle);
+	return true;
+}
+
 static bool saveStateFileHasIdentity(const unsigned short* path, int expectedSize) {
 	int handle = Bfile_OpenFile_OS(path, READ, 0);
 	if (handle < 0) return false;
@@ -611,8 +618,10 @@ static bool writeSaveStateAtomically(const unsigned short* target,
 	const unsigned char* data, int size, int expectedSize) {
 	unsigned short temporary[256];
 	unsigned short recovery[256];
+	unsigned short quarantined[256];
 	fillSaveStateSiblingPath(temporary, ".tmp");
 	fillSaveStateSiblingPath(recovery, ".bak");
+	fillSaveStateSiblingPath(quarantined, ".bad");
 
 	Bfile_DeleteEntry(temporary);
 	size_t createSize = (size_t)size;
@@ -623,7 +632,6 @@ static bool writeSaveStateAtomically(const unsigned short* target,
 		return false;
 	}
 
-	bool written = true;
 	for (int offset = 0; offset < size; offset += 0x4000) {
 		int chunk = size - offset;
 		if (chunk > 0x4000) chunk = 0x4000;
@@ -633,13 +641,17 @@ static bool writeSaveStateAtomically(const unsigned short* target,
 
 	// A completed write is not trusted until its exact size and ROM identity
 	// can be read back from the temporary file.
-	written = saveStateFileHasIdentity(temporary, expectedSize);
-	if (!written) {
+	if (!saveStateFileHasIdentity(temporary, expectedSize)) {
 		Bfile_DeleteEntry(temporary);
 		return false;
 	}
 
+	bool targetExists = saveStateFileExists(target);
 	bool hadValidTarget = saveStateFileHasIdentity(target, expectedSize);
+	bool hadValidRecovery = saveStateFileHasIdentity(recovery, expectedSize);
+	bool movedToRecovery = false;
+	bool movedToQuarantine = false;
+
 	if (hadValidTarget) {
 		// Keep the previous valid generation until the new file is in place.
 		Bfile_DeleteEntry(recovery);
@@ -647,13 +659,25 @@ static bool writeSaveStateAtomically(const unsigned short* target,
 			Bfile_DeleteEntry(temporary);
 			return false;
 		}
-	} else {
-		// Do not let a corrupt primary replace an older known-good recovery copy.
+		movedToRecovery = true;
+	} else if (targetExists && hadValidRecovery) {
+		// A valid recovery copy already exists, so the invalid primary can be
+		// replaced without sacrificing the last known-good state.
 		Bfile_DeleteEntry(target);
+	} else if (targetExists) {
+		// Preserve an invalid primary for diagnosis rather than deleting the
+		// only remaining copy if the replacement commit later fails.
+		Bfile_DeleteEntry(quarantined);
+		if (Bfile_RenameEntry(target, quarantined)) {
+			Bfile_DeleteEntry(temporary);
+			return false;
+		}
+		movedToQuarantine = true;
 	}
 
 	if (Bfile_RenameEntry(temporary, target)) {
-		if (hadValidTarget) Bfile_RenameEntry(recovery, target);
+		if (movedToRecovery) Bfile_RenameEntry(recovery, target);
+		else if (movedToQuarantine) Bfile_RenameEntry(quarantined, target);
 		Bfile_DeleteEntry(temporary);
 		return false;
 	}
@@ -670,15 +694,10 @@ bool emulator_type::hasSaveState(int slot) {
 	fillSaveStateSiblingPath(recovery, ".bak");
 	settings.saveSlot = previousSlot;
 
-	int handle = Bfile_OpenFile_OS(primary, READ, 0);
-	if (handle >= 0) {
-		Bfile_CloseFile_OS(handle);
-		return true;
-	}
-	handle = Bfile_OpenFile_OS(recovery, READ, 0);
-	if (handle < 0) return false;
-	Bfile_CloseFile_OS(handle);
-	return true;
+	unsigned int ramSize;
+	int expectedSize = getSaveStateSize(ramSize);
+	return saveStateFileHasIdentity(primary, expectedSize) ||
+		saveStateFileHasIdentity(recovery, expectedSize);
 }
 
 bool emulator_type::hasSaveStateRecovery(int slot) {
@@ -688,10 +707,9 @@ bool emulator_type::hasSaveStateRecovery(int slot) {
 	unsigned short recovery[256];
 	fillSaveStateSiblingPath(recovery, ".bak");
 	settings.saveSlot = previousSlot;
-	int handle = Bfile_OpenFile_OS(recovery, READ, 0);
-	if (handle < 0) return false;
-	Bfile_CloseFile_OS(handle);
-	return true;
+	unsigned int ramSize;
+	int expectedSize = getSaveStateSize(ramSize);
+	return saveStateFileHasIdentity(recovery, expectedSize);
 }
 
 static void fillSavePreviewPath(unsigned short* pFile, int slot) {
