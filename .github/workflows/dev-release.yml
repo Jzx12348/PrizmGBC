@@ -67,7 +67,7 @@ jobs:
 
             *v1.5.0 development build for the Casio fx-CG50.*
 
-            Stable v1.4.0 remains the recommended version for everyday use. This early v1.5.0 build contains the first working implementation of the Game Library Evolution features, but still needs physical fx-CG50 testing.
+            This is the archived v1.5.0 development pre-release. It has been superseded by the stable v1.5.0 release, which is the recommended download. The development package is retained for release history only.
 
             ## Implemented in this build
 
@@ -81,15 +81,14 @@ jobs:
 
             Initial storage limits: 8 collections, 64 game-membership records and 16-character ASCII collection names.
 
-            ## Remaining v1.5.0 work
+            ## Release status
 
-            - **Hardware validation:** Verify collection persistence, search input, membership management and the updated Game Information layout on a physical fx-CG50.
-            - **Recovery testing:** Confirm dual-slot recovery and write-failure handling with real calculator storage behaviour.
-            - **Upgrade safety:** Verify a v1.4.0 upgrade preserves settings, favourites, playtime, profiles, saves, previews and Quick Resume.
-            - **Navigation refinement:** Use hardware testing to tune collection/search indicators and list/grid behaviour within the 384 × 216 display.
+            Stable v1.5.0 has been published. The stable release includes the completed Game Library Evolution feature set and has passed the release build, storage regression tests and GBZ compressor smoke tests.
 
-            ## Testing notes
+            Use the [stable v1.5.0 release](https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.5.0) for normal installation. This pre-release is kept as a historical development entry and is not the recommended download.
 
-            Back up important calculator data before testing. Verify collection persistence, multi-membership, rename/delete, search and filter combinations. Confirm collection deletion never changes ROMs, SRAM, manual saves, previews or Quick Resume. Test missing, truncated, corrupt and unsupported-version data files. Verify upgrading from stable v1.4.0 preserves all existing settings and save data.
+            ## Historical testing notes
 
-            This is an experimental development build. Automated compilation does not replace testing on a physical Casio fx-CG50.
+            The v1.5.0 development cycle covered collection persistence, multi-membership, rename/delete, search and filter combinations, malformed metadata handling, upgrade safety and Game Information layout. Back up important calculator data before testing any experimental build.
+
+            This pre-release is archived and superseded by stable v1.5.0.
