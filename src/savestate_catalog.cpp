@@ -215,8 +215,12 @@ bool saveCatalogDecode(const unsigned char* input, unsigned int inputSize,
 		catalogRead32(input + 12) != catalogCRC32(input + SAVE_CATALOG_HEADER_SIZE, payloadSize))
 		return false;
 
+	unsigned int expectedLength = 0;
+	while (expectedLength < SAVE_CATALOG_FILENAME_SIZE && expectedRomFilename[expectedLength])
+		expectedLength++;
+	if (expectedLength == 0 || expectedLength >= SAVE_CATALOG_FILENAME_SIZE) return false;
 	for (unsigned int i = 0; i < SAVE_CATALOG_FILENAME_SIZE; i++) {
-		unsigned char expected = expectedRomFilename[i] ? (unsigned char)expectedRomFilename[i] : 0;
+		unsigned char expected = i < expectedLength ? (unsigned char)expectedRomFilename[i] : 0;
 		if (input[16 + i] != expected) return false;
 	}
 
