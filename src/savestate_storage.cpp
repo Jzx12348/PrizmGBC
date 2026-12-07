@@ -266,3 +266,280 @@ bool saveBackupCreateFromState(const char* romFilename,
 	free(payload);
 	return true;
 }
+
+
+static bool storageReadBackupFile(const char* filename, const char* romFilename,
+	unsigned char checksum0, unsigned char checksum1,
+	unsigned char** bytesOut, unsigned int* sizeOut) {
+	if (bytesOut) *bytesOut = 0;
+	if (sizeOut) *sizeOut = 0;
+	if (!filename || !romFilename || !bytesOut || !sizeOut) return false;
+	char path[256];
+	storageBuildBackupPath(filename, path);
+	unsigned short nativePath[256];
+	storageToName(path, nativePath);
+	int handle = Bfile_OpenFile_OS(nativePath, READ, 0);
+	if (handle < 0) return false;
+	int fileSize = Bfile_GetFileSize_OS(handle);
+	if (fileSize < SAVE_BACKUP_HEADER_SIZE ||
+		fileSize > SAVE_BACKUP_HEADER_SIZE + SAVE_BACKUP_MAX_PAYLOAD_SIZE) {
+		Bfile_CloseFile_OS(handle);
+		return false;
+	}
+	unsigned char* bytes = (unsigned char*)malloc((unsigned int)fileSize);
+	if (!bytes) { Bfile_CloseFile_OS(handle); return false; }
+	Bfile_ReadFile_OS(handle, bytes, fileSize, -1);
+	Bfile_CloseFile_OS(handle);
+	const unsigned char* payload = 0;
+	unsigned int payloadSize = 0;
+	if (!saveBackupValidate(bytes, (unsigned int)fileSize, romFilename,
+		checksum0, checksum1, &payload, &payloadSize)) {
+		free(bytes);
+		return false;
+	}
+	*bytesOut = bytes;
+	*sizeOut = (unsigned int)fileSize;
+	return true;
+}
+
+static bool storageWriteVerified(const unsigned short* target,
+	const unsigned short* temporary, const unsigned char* bytes, unsigned int size) {
+	Bfile_DeleteEntry(temporary);
+	size_t createSize = size;
+	if (Bfile_CreateEntry_OS(temporary, CREATEMODE_FILE, &createSize)) return false;
+	int handle = Bfile_OpenFile_OS(temporary, WRITE, 0);
+	if (handle < 0) { Bfile_DeleteEntry(temporary); return false; }
+	Bfile_WriteFile_OS(handle, bytes, (int)size);
+	Bfile_CloseFile_OS(handle);
+	handle = Bfile_OpenFile_OS(temporary, READ, 0);
+	bool verified = handle >= 0 && Bfile_GetFileSize_OS(handle) == (int)size;
+	unsigned char chunk[0x4000];
+	for (unsigned int offset = 0; verified && offset < size; offset += sizeof(chunk)) {
+		unsigned int amount = size - offset;
+		if (amount > sizeof(chunk)) amount = sizeof(chunk);
+		Bfile_ReadFile_OS(handle, chunk, (int)amount, -1);
+		verified = !memcmp(chunk, bytes + offset, amount);
+	}
+	if (handle >= 0) Bfile_CloseFile_OS(handle);
+	if (!verified) { Bfile_DeleteEntry(temporary); return false; }
+	Bfile_DeleteEntry(target);
+	if (Bfile_RenameEntry(temporary, target)) {
+		Bfile_DeleteEntry(temporary);
+		return false;
+	}
+	return true;
+}
+
+save_backup_status saveBackupInspect(const char* romFilename, int entryIndex,
+	unsigned char romChecksum0, unsigned char romChecksum1) {
+	if (!romFilename || entryIndex < 0 || entryIndex >= SAVE_CATALOG_MAX_BACKUPS)
+		return SAVE_BACKUP_INVALID;
+	save_backup_catalog catalog;
+	if (!saveBackupCatalogLoad(romFilename, &catalog) ||
+		!catalog.entries[entryIndex].used) return SAVE_BACKUP_MISSING;
+	char path[256];
+	storageBuildBackupPath(catalog.entries[entryIndex].filename, path);
+	unsigned short nativePath[256];
+	storageToName(path, nativePath);
+	int handle = Bfile_OpenFile_OS(nativePath, READ, 0);
+	if (handle < 0) return SAVE_BACKUP_MISSING;
+	Bfile_CloseFile_OS(handle);
+	unsigned char* bytes = 0;
+	unsigned int size = 0;
+	bool valid = storageReadBackupFile(catalog.entries[entryIndex].filename,
+		romFilename, romChecksum0, romChecksum1, &bytes, &size);
+	if (bytes) free(bytes);
+	return valid ? SAVE_BACKUP_VALID : SAVE_BACKUP_INVALID;
+}
+
+bool saveBackupRename(const char* romFilename, int entryIndex, const char* newName,
+	unsigned char romChecksum0, unsigned char romChecksum1) {
+	if (!romFilename || !newName || entryIndex < 0 ||
+		entryIndex >= SAVE_CATALOG_MAX_BACKUPS) return false;
+	save_backup_catalog catalog;
+	if (!saveBackupCatalogLoad(romFilename, &catalog) ||
+		!catalog.entries[entryIndex].used) return false;
+	unsigned char* bytes = 0;
+	unsigned int size = 0;
+	if (!storageReadBackupFile(catalog.entries[entryIndex].filename, romFilename,
+		romChecksum0, romChecksum1, &bytes, &size)) return false;
+	const unsigned char* payload = bytes + SAVE_BACKUP_HEADER_SIZE;
+	unsigned int payloadSize = size - SAVE_BACKUP_HEADER_SIZE;
+	unsigned char header[SAVE_BACKUP_HEADER_SIZE];
+	if (!saveBackupBuildHeader(header, payload, payloadSize, romFilename, newName,
+		romChecksum0, romChecksum1)) { free(bytes); return false; }
+	memcpy(bytes, header, SAVE_BACKUP_HEADER_SIZE);
+
+	char path[256], tempPath[260], oldPath[260];
+	storageBuildBackupPath(catalog.entries[entryIndex].filename, path);
+	strcpy(tempPath, path); strcat(tempPath, ".tmp");
+	strcpy(oldPath, path); strcat(oldPath, ".old");
+	unsigned short target[256], temporary[256], previous[256];
+	storageToName(path, target); storageToName(tempPath, temporary); storageToName(oldPath, previous);
+	if (!storageWriteVerified(target, temporary, bytes, size)) { free(bytes); return false; }
+	free(bytes);
+	Bfile_DeleteEntry(previous);
+	if (Bfile_RenameEntry(target, previous)) { Bfile_DeleteEntry(temporary); return false; }
+	if (Bfile_RenameEntry(temporary, target)) {
+		Bfile_RenameEntry(previous, target);
+		return false;
+	}
+	char oldName[SAVE_CATALOG_NAME_SIZE];
+	strcpy(oldName, catalog.entries[entryIndex].name);
+	if (!saveCatalogRename(&catalog, oldName, newName) ||
+		!saveBackupCatalogSave(romFilename, &catalog)) {
+		Bfile_DeleteEntry(target);
+		Bfile_RenameEntry(previous, target);
+		return false;
+	}
+	Bfile_DeleteEntry(previous);
+	return true;
+}
+
+bool saveBackupDelete(const char* romFilename, int entryIndex) {
+	if (!romFilename || entryIndex < 0 || entryIndex >= SAVE_CATALOG_MAX_BACKUPS)
+		return false;
+	save_backup_catalog catalog;
+	if (!saveBackupCatalogLoad(romFilename, &catalog) ||
+		!catalog.entries[entryIndex].used) return false;
+	save_backup_catalog previous = catalog;
+	char filename[SAVE_CATALOG_FILENAME_SIZE];
+	strcpy(filename, catalog.entries[entryIndex].filename);
+	char name[SAVE_CATALOG_NAME_SIZE];
+	strcpy(name, catalog.entries[entryIndex].name);
+	if (!saveCatalogRemove(&catalog, name) ||
+		!saveBackupCatalogSave(romFilename, &catalog)) return false;
+	char path[256];
+	storageBuildBackupPath(filename, path);
+	unsigned short nativePath[256];
+	storageToName(path, nativePath);
+	if (Bfile_DeleteEntry(nativePath)) {
+		saveBackupCatalogSave(romFilename, &previous);
+		return false;
+	}
+	return true;
+}
+
+bool saveBackupRestore(const char* romFilename, int entryIndex,
+	const unsigned short* primaryStatePath, const unsigned short* recoveryStatePath,
+	unsigned int expectedStateSize, unsigned char romChecksum0, unsigned char romChecksum1) {
+	if (!romFilename || !primaryStatePath || !recoveryStatePath ||
+		entryIndex < 0 || entryIndex >= SAVE_CATALOG_MAX_BACKUPS) return false;
+	save_backup_catalog catalog;
+	if (!saveBackupCatalogLoad(romFilename, &catalog) ||
+		!catalog.entries[entryIndex].used) return false;
+	unsigned char* bytes = 0;
+	unsigned int size = 0;
+	if (!storageReadBackupFile(catalog.entries[entryIndex].filename, romFilename,
+		romChecksum0, romChecksum1, &bytes, &size)) return false;
+	const unsigned char* payload = bytes + SAVE_BACKUP_HEADER_SIZE;
+	unsigned int payloadSize = size - SAVE_BACKUP_HEADER_SIZE;
+	if (payloadSize != expectedStateSize || payloadSize < 2 ||
+		payload[0] != romChecksum0 || payload[1] != romChecksum1) {
+		free(bytes);
+		return false;
+	}
+	char primaryText[256], temporaryText[260];
+	Bfile_NameToStr_ncpy(primaryText, primaryStatePath, 256);
+	strcpy(temporaryText, primaryText); strcat(temporaryText, ".tmp");
+	unsigned short temporary[256];
+	storageToName(temporaryText, temporary);
+	if (!storageWriteVerified(primaryStatePath, temporary, payload, payloadSize)) {
+		free(bytes);
+		return false;
+	}
+	free(bytes);
+
+	// Keep the current primary as recovery only when it passes identity checks.
+	unsigned char* current = (unsigned char*)malloc(expectedStateSize);
+	bool currentValid = current && storageReadState(primaryStatePath, current,
+		expectedStateSize, romChecksum0, romChecksum1);
+	if (currentValid) {
+		char recoveryText[256];
+		Bfile_NameToStr_ncpy(recoveryText, recoveryStatePath, 256);
+		unsigned short recoveryTemp[256];
+		char recoveryOldText[260];
+		strcpy(recoveryOldText, recoveryText); strcat(recoveryOldText, ".old");
+		storageToName(recoveryOldText, recoveryTemp);
+		Bfile_DeleteEntry(recoveryStatePath);
+		if (Bfile_RenameEntry(primaryStatePath, recoveryStatePath)) {
+			free(current);
+			return false;
+		}
+		// The restored primary is already verified in the temporary-write path.
+		(void)recoveryTemp;
+	}
+	if (current) free(current);
+	return true;
+}
+
+bool saveBackupExport(const char* romFilename, int entryIndex) {
+	if (!romFilename || entryIndex < 0 || entryIndex >= SAVE_CATALOG_MAX_BACKUPS) return false;
+	save_backup_catalog catalog;
+	if (!saveBackupCatalogLoad(romFilename, &catalog) || !catalog.entries[entryIndex].used) return false;
+	char sourceText[256], targetText[256], tempText[260];
+	storageBuildBackupPath(catalog.entries[entryIndex].filename, sourceText);
+	strcpy(targetText, "\\\\fls0\\PRIZMEXP.PGS");
+	strcpy(tempText, targetText); strcat(tempText, ".tmp");
+	unsigned short source[256], target[256], temporary[256];
+	storageToName(sourceText, source); storageToName(targetText, target); storageToName(tempText, temporary);
+	int handle = Bfile_OpenFile_OS(source, READ, 0);
+	if (handle < 0) return false;
+	int size = Bfile_GetFileSize_OS(handle);
+	if (size < SAVE_BACKUP_HEADER_SIZE || size > SAVE_BACKUP_HEADER_SIZE + SAVE_BACKUP_MAX_PAYLOAD_SIZE) {
+		Bfile_CloseFile_OS(handle); return false;
+	}
+	unsigned char* bytes = (unsigned char*)malloc((unsigned int)size);
+	if (!bytes) { Bfile_CloseFile_OS(handle); return false; }
+	Bfile_ReadFile_OS(handle, bytes, size, -1); Bfile_CloseFile_OS(handle);
+	bool ok = storageWriteVerified(target, temporary, bytes, (unsigned int)size);
+	free(bytes);
+	return ok;
+}
+
+bool saveBackupImport(const char* romFilename, unsigned char romChecksum0, unsigned char romChecksum1) {
+	if (!romFilename) return false;
+	char importText[64] = "\\\\fls0\\PRIZMIMP.PGS";
+	unsigned short importPath[256];
+	storageToName(importText, importPath);
+	int handle = Bfile_OpenFile_OS(importPath, READ, 0);
+	if (handle < 0) return false;
+	int size = Bfile_GetFileSize_OS(handle);
+	if (size < SAVE_BACKUP_HEADER_SIZE || size > SAVE_BACKUP_HEADER_SIZE + SAVE_BACKUP_MAX_PAYLOAD_SIZE) {
+		Bfile_CloseFile_OS(handle); return false;
+	}
+	unsigned char* bytes = (unsigned char*)malloc((unsigned int)size);
+	if (!bytes) { Bfile_CloseFile_OS(handle); return false; }
+	Bfile_ReadFile_OS(handle, bytes, size, -1); Bfile_CloseFile_OS(handle);
+	const unsigned char* payload = 0;
+	unsigned int payloadSize = 0;
+	if (!saveBackupValidate(bytes, (unsigned int)size, romFilename, romChecksum0,
+		romChecksum1, &payload, &payloadSize)) { free(bytes); return false; }
+	char backupName[SAVE_CATALOG_NAME_SIZE];
+	memcpy(backupName, bytes + 52, sizeof(backupName));
+	backupName[sizeof(backupName) - 1] = 0;
+	save_backup_catalog catalog;
+	if (!saveBackupCatalogLoad(romFilename, &catalog) ||
+		catalog.count >= SAVE_CATALOG_MAX_BACKUPS) { free(bytes); return false; }
+	int index = -1;
+	for (int i = 0; i < SAVE_CATALOG_MAX_BACKUPS; i++)
+		if (!catalog.entries[i].used) { index = i; break; }
+	if (index < 0) { free(bytes); return false; }
+	unsigned int hash = storageFilenameHash(romFilename, romChecksum0, romChecksum1);
+	char filename[SAVE_CATALOG_FILENAME_SIZE];
+	sprintf(filename, "I%08X%02d.PGS", hash, index + 1);
+	char targetText[256], tempText[260];
+	storageBuildBackupPath(filename, targetText);
+	strcpy(tempText, targetText); strcat(tempText, ".tmp");
+	unsigned short target[256], temporary[256];
+	storageToName(targetText, target); storageToName(tempText, temporary);
+	bool written = storageWriteVerified(target, temporary, bytes, (unsigned int)size);
+	free(bytes);
+	if (!written) return false;
+	if (!saveCatalogAdd(&catalog, backupName, filename, 0, payloadSize) ||
+		!saveBackupCatalogSave(romFilename, &catalog)) {
+		Bfile_DeleteEntry(target);
+		return false;
+	}
+	return true;
+}
