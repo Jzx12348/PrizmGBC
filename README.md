@@ -215,36 +215,33 @@ Published as the stable release on November 29, 2026. The release includes the c
 
 ### v1.5.0 · Game Library Evolution
 
-The next release focuses on making larger ROM libraries easier to browse, classify and maintain. The scope is deliberately limited to library management rather than emulator-core changes.
+Released December 8, 2026. v1.5.0 expands the library without moving or modifying ROM files.
 
-**Planned deliverables**
-- **Custom collections:** Create, rename and delete named collections, add or remove games without moving or renaming ROM files, and see each collection's current game count.
-- **Collection membership:** Support a game appearing in more than one collection. Keep built-in views such as All, Favourites and Recently Played separate from user collections.
-- **Enhanced search:** Search by ROM filename and internal Game Boy title, with clear empty-result handling and a quick way to clear the query.
-- **Richer game details:** Show available metadata consistently, including internal title, format, mapper, ROM/RAM size, file size, playtime and user-assigned collection labels. Missing or invalid ROM headers must remain safe to display.
-- **Persistent library data:** Store user-created collection data separately from the fixed-size settings record, validate it on load, and recover safely from missing, truncated or unknown-version data.
-- **Navigation polish:** Keep the selected game stable when changing collections, filters or search terms; provide clear collection/search status in both list and grid layouts.
+**Included in stable v1.5.0**
+- **Custom collections:** Create, rename and delete up to eight collections, assign games to multiple collections, and see live member counts.
+- **Collection-safe organisation:** Membership is stored separately from ROMs and save data. Removing a collection removes only its metadata.
+- **Enhanced search:** Search filenames and readable internal Game Boy titles, including preserved headers in supported GBZ containers.
+- **Combined filtering:** Use search alongside built-in library filters and an active custom collection.
+- **Richer game details:** View internal title, filename, format, file size, mapper, ROM/RAM capacity, header checksum, playtime and collection memberships.
+- **Versioned library data:** CRC-checked PGCL storage with alternating recovery slots, bounded capacity and safe handling of missing, truncated or invalid metadata.
 
-**Acceptance criteria**
-- Existing v1.4.0 settings, favourites, playtime, profiles, save states and Quick Resume survive upgrade unchanged.
-- Collection changes persist after exiting and relaunching the add-in.
-- Deleting a collection never deletes a ROM or its save data.
-- Search and collection filters work together predictably and handle zero matches.
-- The library remains responsive with the 64-entry scan limit and fits the fx-CG50 screen without text overlap.
-- A damaged or unsupported library-data file cannot prevent the emulator from starting or loading games.
+**Release validation**
+- Windows SDK build completed successfully.
+- Library metadata regression tests passed, including corruption, partial-write and generation-wrap cases.
+- GBZ compressor build and smoke tests passed.
+- User testing has reported no known outstanding bugs.
 
-**Implementation status:** The v1.5.0 development source now includes the initial PGCL storage layer, a collection manager and library search. Open the collection manager with **OPTN**: F1 creates, F2 renames, F3 assigns or removes the selected ROM, F4 deletes, F5 clears the active collection view and F6 opens the selected collection. Press **ALPHA** in the library to search filenames and readable internal game titles. EXE applies the query, EXIT cancels and AC clears it. These features are experimental and still require physical calculator testing.
+See the [v1.5.0 release notes](RELEASE_NOTES_v1.5.0.md), [testing guide](TESTING.md) and [release workflow](https://github.com/Jzx12348/PrizmGBC/actions/workflows/release.yml).
 
-**Initial capacity:** up to 8 collections, 64 game-membership records, 16-character ASCII collection names and filenames within the current library's 31-character limit.
-
-Next steps are physical fx-CG50 persistence and UI testing, further recovery tests, and validation of the active-collection/search indicators and Game Information collection row.
+**Storage capacity:** up to 8 collections, 64 game-membership records and 16-character ASCII collection names. ROM filenames remain within the existing 31-character library limit.
 
 ### v1.6.0 · Save System
 
-- Expanded save-state management.
-- Save-state organisation.
-- Backup and restore options.
-- Improved save reliability.
+- Export and import save states with validation before changes are committed.
+- Keep multiple named backups per game.
+- Protect existing save data if an import is invalid or interrupted.
+- Show backup sizes and available storage space.
+- Integrate backup management into the existing save-state interface.
 
 ### v1.7.0 · Emulator Performance
 
