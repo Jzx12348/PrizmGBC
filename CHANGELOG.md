@@ -2,6 +2,11 @@
 
 All notable user-facing changes to PrizmGBC are documented here. New development changes should be recorded under **Unreleased** as they are merged. When a version is published, move the relevant entries into a dated version section and keep the GitHub release notes consistent.
 
+## Unreleased · v1.6.0 development
+
+- Started the Save-State Management milestone. Scope and acceptance criteria are tracked in [docs/ROADMAP_v1.6.0.md](docs/ROADMAP_v1.6.0.md).
+- Initial engineering focus: transactional save writes and recovery detection, followed by named backups and validated import/export.
+
 ## v1.5.0 - 2026-12-08
 
 - **Game Library Evolution:** Added up to eight custom collections with create, rename, delete, assignment and live member counts.
