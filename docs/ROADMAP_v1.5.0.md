@@ -70,10 +70,12 @@ Make larger Game Boy and Game Boy Color libraries easier to organise and search,
 
 **Still unverified:** physical fx-CG50 persistence, actual Bfile failure behaviour, text-entry interaction and UI layout. The development build remains experimental; host tests and a successful build do not replace calculator testing.
 
-## Remaining implementation order
-1. Run and expand the host-side storage regression suite as new format cases are added.
-2. Verify dual-slot recovery and write-failure behaviour on the fx-CG50.
-3. Test collection creation, rename, membership, deletion and filter persistence on hardware.
-4. Test filename and internal-title search, including GBZ header handling and empty results.
-5. Show collection names in the Game Information library panel, while keeping checksum status in the cartridge panel (implemented in the current development source).
-6. Complete upgrade/regression scenarios and refine the UI from physical testing.
+## Remaining validation before stable release
+1. Run the host-side storage regression suite, including 32-bit generation wrap-around and fallback to the previous valid slot.
+2. Verify dual-slot recovery and write-failure behaviour on a physical fx-CG50.
+3. Test collection creation, rename, membership, live counts, deletion and filter persistence on hardware.
+4. Test filename and internal-title search, including GBZ header handling, cancellation, clearing and empty results.
+5. Verify the Game Information layout and all metadata fields on the 384 × 216 display.
+6. Complete upgrade/regression scenarios from v1.4.0 and refine navigation based on physical testing.
+
+The current feature scope is implemented. These are validation and hardware-driven refinement tasks, not claims that calculator testing has already passed.
