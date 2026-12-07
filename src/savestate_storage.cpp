@@ -302,8 +302,8 @@ static bool storageReadBackupFile(const char* filename, const char* romFilename,
 	return true;
 }
 
-static bool storageWriteVerified(const unsigned short* target,
-	const unsigned short* temporary, const unsigned char* bytes, unsigned int size) {
+static bool storageWriteTemporaryVerified(const unsigned short* temporary,
+	const unsigned char* bytes, unsigned int size) {
 	Bfile_DeleteEntry(temporary);
 	size_t createSize = size;
 	if (Bfile_CreateEntry_OS(temporary, CREATEMODE_FILE, &createSize)) return false;
@@ -322,11 +322,6 @@ static bool storageWriteVerified(const unsigned short* target,
 	}
 	if (handle >= 0) Bfile_CloseFile_OS(handle);
 	if (!verified) { Bfile_DeleteEntry(temporary); return false; }
-	Bfile_DeleteEntry(target);
-	if (Bfile_RenameEntry(temporary, target)) {
-		Bfile_DeleteEntry(temporary);
-		return false;
-	}
 	return true;
 }
 
@@ -376,7 +371,7 @@ bool saveBackupRename(const char* romFilename, int entryIndex, const char* newNa
 	strcpy(oldPath, path); strcat(oldPath, ".old");
 	unsigned short target[256], temporary[256], previous[256];
 	storageToName(path, target); storageToName(tempPath, temporary); storageToName(oldPath, previous);
-	if (!storageWriteVerified(target, temporary, bytes, size)) { free(bytes); return false; }
+	if (!storageWriteTemporaryVerified(temporary, bytes, size)) { free(bytes); return false; }
 	free(bytes);
 	Bfile_DeleteEntry(previous);
 	if (Bfile_RenameEntry(target, previous)) { Bfile_DeleteEntry(temporary); return false; }
@@ -439,37 +434,48 @@ bool saveBackupRestore(const char* romFilename, int entryIndex,
 		free(bytes);
 		return false;
 	}
-	char primaryText[256], temporaryText[260];
+	char primaryText[256], temporaryText[260], recoveryText[256], badText[260];
 	Bfile_NameToStr_ncpy(primaryText, primaryStatePath, 256);
+	Bfile_NameToStr_ncpy(recoveryText, recoveryStatePath, 256);
 	strcpy(temporaryText, primaryText); strcat(temporaryText, ".tmp");
-	unsigned short temporary[256];
-	storageToName(temporaryText, temporary);
-	if (!storageWriteVerified(primaryStatePath, temporary, payload, payloadSize)) {
-		free(bytes);
-		return false;
-	}
+	strcpy(badText, primaryText); strcat(badText, ".bad");
+	unsigned short temporary[256], badPath[256];
+	storageToName(temporaryText, temporary); storageToName(badText, badPath);
+	bool staged = storageWriteTemporaryVerified(temporary, payload, payloadSize);
 	free(bytes);
+	if (!staged) return false;
 
-	// Keep the current primary as recovery only when it passes identity checks.
 	unsigned char* current = (unsigned char*)malloc(expectedStateSize);
-	bool currentValid = current && storageReadState(primaryStatePath, current,
+	bool primaryValid = current && storageReadState(primaryStatePath, current,
 		expectedStateSize, romChecksum0, romChecksum1);
-	if (currentValid) {
-		char recoveryText[256];
-		Bfile_NameToStr_ncpy(recoveryText, recoveryStatePath, 256);
-		unsigned short recoveryTemp[256];
-		char recoveryOldText[260];
-		strcpy(recoveryOldText, recoveryText); strcat(recoveryOldText, ".old");
-		storageToName(recoveryOldText, recoveryTemp);
+	if (current) free(current);
+	bool movedPrimary = false;
+	bool quarantinedPrimary = false;
+	if (primaryValid) {
 		Bfile_DeleteEntry(recoveryStatePath);
 		if (Bfile_RenameEntry(primaryStatePath, recoveryStatePath)) {
-			free(current);
+			Bfile_DeleteEntry(temporary);
 			return false;
 		}
-		// The restored primary is already verified in the temporary-write path.
-		(void)recoveryTemp;
+		movedPrimary = true;
+	} else {
+		int primaryHandle = Bfile_OpenFile_OS(primaryStatePath, READ, 0);
+		if (primaryHandle >= 0) {
+			Bfile_CloseFile_OS(primaryHandle);
+			Bfile_DeleteEntry(badPath);
+			if (Bfile_RenameEntry(primaryStatePath, badPath)) {
+				Bfile_DeleteEntry(temporary);
+				return false;
+			}
+			quarantinedPrimary = true;
+		}
 	}
-	if (current) free(current);
+	if (Bfile_RenameEntry(temporary, primaryStatePath)) {
+		if (movedPrimary) Bfile_RenameEntry(recoveryStatePath, primaryStatePath);
+		else if (quarantinedPrimary) Bfile_RenameEntry(badPath, primaryStatePath);
+		Bfile_DeleteEntry(temporary);
+		return false;
+	}
 	return true;
 }
 
@@ -492,7 +498,7 @@ bool saveBackupExport(const char* romFilename, int entryIndex) {
 	unsigned char* bytes = (unsigned char*)malloc((unsigned int)size);
 	if (!bytes) { Bfile_CloseFile_OS(handle); return false; }
 	Bfile_ReadFile_OS(handle, bytes, size, -1); Bfile_CloseFile_OS(handle);
-	bool ok = storageWriteVerified(target, temporary, bytes, (unsigned int)size);
+	bool ok = storageWriteTemporaryVerified(temporary, bytes, (unsigned int)size);\n\tif (ok) { Bfile_DeleteEntry(target); ok = Bfile_RenameEntry(temporary, target) == 0; }
 	free(bytes);
 	return ok;
 }
@@ -533,7 +539,7 @@ bool saveBackupImport(const char* romFilename, unsigned char romChecksum0, unsig
 	strcpy(tempText, targetText); strcat(tempText, ".tmp");
 	unsigned short target[256], temporary[256];
 	storageToName(targetText, target); storageToName(tempText, temporary);
-	bool written = storageWriteVerified(target, temporary, bytes, (unsigned int)size);
+	bool written = storageWriteTemporaryVerified(temporary, bytes, (unsigned int)size);\n\tif (written) written = Bfile_RenameEntry(temporary, target) == 0;
 	free(bytes);
 	if (!written) return false;
 	if (!saveCatalogAdd(&catalog, backupName, filename, 0, payloadSize) ||
