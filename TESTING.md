@@ -1,5 +1,13 @@
 # PrizmGBC testing programme
 
+## v1.6.0 development focus
+
+The next milestone is save-state safety. Follow the [v1.6.0 roadmap](docs/ROADMAP_v1.6.0.md). Do not treat planned features as implemented until the corresponding checklist and CI coverage are added. During development, preserve a separate copy of important calculator data and test on a non-essential game save.
+
+Planned regression areas include interrupted writes, recovery-copy selection, multiple named backups, malformed imports, wrong-ROM rejection, insufficient storage, rollback after failed restoration, preview consistency and compatibility with v1.5.0 saves.
+
+
+
 This guide records the v1.5.0 release regression checks and provides a repeatable checklist for future development builds. The current stable release is v1.5.0. Back up important calculator data before testing any experimental build, and never rely on a single copy of important saves.
 
 ## Stable release · v1.5.0
