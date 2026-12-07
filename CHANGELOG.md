@@ -1,5 +1,9 @@
 # Changelog
 
+## Website update · 2026-12-08
+
+- Refined the website typography around a Neue Helvetica 75 Bold-inspired campaign treatment: lowercase display headings, tighter tracking and a restrained Helvetica Neue/Helvetica/Arial fallback stack. The proprietary Neue Helvetica font is used when installed and is not redistributed.
+
 All notable user-facing changes to PrizmGBC are documented here. New development changes should be recorded under **Unreleased** as they are merged. When a version is published, move the relevant entries into a dated version section and keep the GitHub release notes consistent.
 
 ## Unreleased · v1.6.0 development
