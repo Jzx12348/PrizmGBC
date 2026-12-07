@@ -76,8 +76,9 @@ jobs:
             - **Recovery copies:** the previous valid state is retained as a recovery companion file.
             - **Interrupted-write recovery:** if the primary state is missing, truncated or belongs to another ROM, the loader checks the last recovery copy.
             - **Save State Manager:** slots with a recovery copy are marked so the user can distinguish them from ordinary saved slots.
+            - **Portable PGSB v1 container:** added a versioned backup header with ROM identity, payload length, header CRC-32 and payload CRC-32 validation. Host-side tests cover malformed and mismatched containers.
 
-            This is the first safety layer only. Named backups, portable import/export, protected restore and storage reporting remain planned. See the [v1.6.0 roadmap](https://github.com/Jzx12348/PrizmGBC/blob/master/docs/ROADMAP_v1.6.0.md).
+            Named per-game backup management, calculator file import/export, protected restore and storage reporting are still in development. See the [v1.6.0 roadmap](https://github.com/Jzx12348/PrizmGBC/blob/master/docs/ROADMAP_v1.6.0.md).
 
             ## Testing status
 
