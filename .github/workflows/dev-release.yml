@@ -9,8 +9,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: v1.6.0-development-${{ github.ref }}
-  cancel-in-progress: true
+  group: v1.6.0-development
+  cancel-in-progress: false
 
 jobs:
   publish-development:
