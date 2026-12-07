@@ -566,6 +566,8 @@ void emulator_type::getPalette(unsigned char paletteNum, colorpalette_type& into
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 // Save states
 
+int getSaveStateSize(unsigned int& withRAMSize);
+
 static void buildSaveStatePath(char* filepath) {
 	strcpy(filepath, "\\\\fls0\\");
 	strcat(filepath, emulator.settings.selectedRom);
