@@ -2,7 +2,7 @@
 
 <p align="center"><img src="PrizmGBC-logo.svg" alt="PrizmGBC logo" width="420"></p>
 <p align="center"><strong>A Game Boy and Game Boy Color emulator for the Casio fx-CG50.</strong><br>Built for the calculator and distributed as a native <code>.g3a</code> add-in.</p>
-<p align="center"><a href="https://github.com/Jzx12348/PrizmGBC/releases/latest"><strong>Latest stable release: v1.4.0</strong></a> · <a href="https://jzx12348.github.io/PrizmGBC/">Project website</a> · <a href="https://github.com/Jzx12348/PrizmGBC/releases">All releases</a></p>
+<p align="center"><a href="https://github.com/Jzx12348/PrizmGBC/releases/latest"><strong>Latest stable release: v1.5.0</strong></a> · <a href="https://jzx12348.github.io/PrizmGBC/">Project website</a> · <a href="https://github.com/Jzx12348/PrizmGBC/releases">All releases</a></p>
 
 ---
 
@@ -10,7 +10,7 @@
 
 PrizmGBC is a community-developed fork of [Prizoop](https://github.com/tswilliamson/prizoop), bringing classic handheld gaming to Casio Prizm graphing calculators.
 
-The project is primarily developed for the **Casio fx-CG50**. Compatibility and performance can vary between games, calculator models and OS versions. The current stable release is v1.4.0, published November 29, 2026.
+The project is primarily developed for the **Casio fx-CG50**. Compatibility and performance can vary between games, calculator models and OS versions. The current stable release is v1.5.0, published December 8, 2026.
 
 ## Core emulator features
 
@@ -26,22 +26,32 @@ The project is primarily developed for the **Casio fx-CG50**. Compatibility and 
 - **Native calculator installation** through a .g3a add-in.
 
 
-## v1.5.0 development · Game Library Evolution
+## v1.5.0 release · Game Library Evolution
 
-The current development build expands the library without moving or modifying ROM files:
+v1.5.0 expands the library without moving or modifying ROM files:
 
-- **Custom collections:** create, rename and delete up to eight collections, assign a game to multiple collections, and see live game counts.
-- **Collection-safe organisation:** membership is stored separately from ROMs and save data. Removing a collection removes only its metadata.
-- **Enhanced search:** search filenames and readable internal Game Boy titles, including preserved headers in supported GBZ containers.
-- **Combined filtering:** use search alongside the built-in library filters and an active collection.
-- **Richer Game Information:** view internal title, filename, format, file size, mapper, ROM/RAM capacity, header checksum, playtime and collection memberships.
-- **Versioned library storage:** CRC-checked data with alternating recovery slots, bounded capacity and safe handling of missing or invalid metadata.
+- **Custom collections:** Create, rename and delete up to eight collections, assign games to multiple collections, and see live member counts.
+- **Collection-safe organisation:** Membership is stored separately from ROMs and save data. Removing a collection removes only its metadata.
+- **Enhanced search:** Search filenames and readable internal Game Boy titles, including preserved headers in supported GBZ containers.
+- **Combined filtering:** Use search alongside built-in library filters and an active custom collection.
+- **Richer Game Information:** View internal title, filename, format, file size, mapper, ROM/RAM capacity, header checksum, playtime and collection memberships.
+- **Versioned library storage:** CRC-checked PGCL data with alternating recovery slots, bounded capacity and safe handling of missing, truncated or invalid metadata.
 
-The v1.5.0 development build is experimental. Automated storage regression tests and calculator builds are available through [GitHub Actions](https://github.com/Jzx12348/PrizmGBC/actions), but persistence, text entry, screen layout and upgrade safety still require physical fx-CG50 testing. The [testing checklist](TESTING.md) covers those checks. Stable v1.4.0 remains the recommended everyday release until v1.5.0 has completed hardware validation.
+The stable v1.5.0 release has completed its automated build and regression checks. User testing has reported no known outstanding bugs. See the [v1.5.0 release notes](RELEASE_NOTES_v1.5.0.md), [testing guide](TESTING.md) and [GitHub Actions](https://github.com/Jzx12348/PrizmGBC/actions) for project validation details.
 
 ## v1.3.2 patch
 
 - **F5 NOTES safety:** Hardened notes-file loading and rendering with validated offsets, a null-terminated read buffer and bounds-checked line rendering.
+
+## v1.5.0 release highlights
+
+- Custom collections with create, rename, delete, assignment and live member counts.
+- Multi-collection membership without moving or renaming ROM files.
+- ALPHA search across ROM filenames and readable internal Game Boy titles.
+- Search combined with built-in filters and custom collections.
+- Versioned PGCL library storage with CRC-32 validation, generation tracking and alternating recovery files.
+- Expanded Game Information with collection memberships and cartridge metadata.
+- Preserved original ROM headers in GBZ containers for reliable title and cartridge metadata.
 
 ## v1.4.0 release highlights
 
@@ -95,7 +105,7 @@ The default mappings are listed below. They can be changed in the in-emulator Co
 | Increase volume | + |
 | Decrease volume | - |
 
-In v1.4.0, **F1** launches the most recently played game from the library and restores its dedicated Quick Resume state when available. From other menus, **F1** returns to the library. **F5** opens the selected game's matching `.txt` notes file; during gameplay, **F5** retains its Game Boy Select mapping.
+In v1.5.0, **F1** launches the most recently played game from the library and restores its dedicated Quick Resume state when available. From other menus, **F1** returns to the library. **F5** opens the selected game's matching `.txt` notes file; during gameplay, **F5** retains its Game Boy Select mapping.
 
 The **MENU** key exits the current game to the emulator menu. Press MENU again to return to the calculator's main system.
 
