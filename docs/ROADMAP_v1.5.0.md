@@ -50,7 +50,7 @@ Make larger Game Boy and Game Boy Color libraries easier to organise and search,
 - Physical fx-CG50 testing confirms persistence, navigation, responsiveness and upgrade safety.
 
 ## Out of scope for v1.5.0
-- Save-state backup/restore redesign (planned for v1.6.0).
+- Save-state backup/restore redesign (now in development for v1.6.0).
 - Emulator CPU/GPU/audio engine rewrites.
 - Online metadata lookup, cover-art downloads or cloud sync.
 - Increasing the ROM scan limit unless memory profiling demonstrates it is safe.
