@@ -12,6 +12,7 @@
 #include "screen_faq.h"
 #include "screen_savestate.h"
 #include "library_data.h"
+#include "savestate_storage.h"
 
 emulator_type emulator;
 
@@ -700,6 +701,21 @@ bool emulator_type::hasSaveState(int slot) {
 	int expectedSize = getSaveStateSize(ramSize);
 	return saveStateFileHasIdentity(primary, expectedSize) ||
 		saveStateFileHasIdentity(recovery, expectedSize);
+}
+
+bool emulator_type::createNamedBackup(int slot, const char* name) {
+	if (slot < 0 || slot > 2 || !settings.selectedRom[0] || !name || !name[0]) return false;
+	unsigned char previousSlot = settings.saveSlot;
+	settings.saveSlot = (unsigned char)slot;
+	unsigned short primary[256];
+	unsigned short recovery[256];
+	fillSaveStatePath(primary);
+	fillSaveStateSiblingPath(recovery, ".bak");
+	settings.saveSlot = previousSlot;
+	unsigned int ramSize = 0;
+	unsigned int expectedSize = (unsigned int)getSaveStateSize(ramSize);
+	return saveBackupCreateFromState(settings.selectedRom, primary, recovery, name,
+		expectedSize, cart[0x14E], cart[0x14F]);
 }
 
 bool emulator_type::hasSaveStateRecovery(int slot) {
