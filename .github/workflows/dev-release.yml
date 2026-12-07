@@ -77,9 +77,11 @@ jobs:
             - **Interrupted-write recovery:** if the primary state is missing, truncated or belongs to another ROM, the loader checks the last recovery copy.
             - **Save State Manager:** slots with a recovery copy are marked so the user can distinguish them from ordinary saved slots.
             - **Portable PGSB v1 container:** added a versioned backup header with ROM identity, payload length, header CRC-32 and payload CRC-32 validation. Host-side tests cover malformed and mismatched containers.
-            - **Named backup catalogue foundation:** added PGBI v1 for up to eight named backups per game, with unique names and file references, timestamps, payload sizes, add/rename/remove operations and CRC-validated catalogue storage. Host-side regression tests pass.
+            - **Calculator-side PGBI persistence:** the named-backup catalogue is stored with verified temporary-file writes and a recovery companion.
+            - **F2 named backup creation:** the Save State Manager creates a real PGSB backup from the selected manual slot, verifies the file in bounded chunks, then commits the catalogue. It can fall back to a valid recovery copy.
+            - **Backup count:** the Save State Manager displays the per-game count. Up to eight automatic names are supported.
 
-            Calculator-side catalogue persistence, backup file creation, import/export, protected restore and storage reporting are still in development. See the [v1.6.0 roadmap](https://github.com/Jzx12348/PrizmGBC/blob/master/docs/ROADMAP_v1.6.0.md).
+            Backup browsing, rename/delete, portable import/export, protected restore and storage reporting are still in development. See the [v1.6.0 roadmap](https://github.com/Jzx12348/PrizmGBC/blob/master/docs/ROADMAP_v1.6.0.md).
 
             ## Testing status
 
