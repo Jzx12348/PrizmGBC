@@ -233,6 +233,79 @@ html,body{font-family:var(--campaign-font)}
   font-weight:700;
 }
 
+
+/* Layout cleanup: one spacing scale and predictable responsive grids */
+:root{--space-section:clamp(4.5rem,8vw,7.25rem);--space-card:clamp(1.25rem,2.4vw,1.8rem);--grid-gap:clamp(12px,1.5vw,18px)}
+body{overflow-x:hidden}
+.wrap{width:min(1160px,calc(100% - clamp(32px,7vw,96px)))}
+nav{min-height:76px;height:auto;padding-block:14px}
+.hero{min-height:0;padding:clamp(76px,9vw,118px) 0 clamp(64px,7vw,92px);gap:clamp(38px,6vw,82px);grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr)}
+.hero>div:first-child{min-width:0}
+.hero h1{max-width:760px;margin:22px 0 24px;font-size:clamp(3.9rem,8.2vw,7.35rem);line-height:.86;letter-spacing:-.085em}
+.hero .lede{max-width:490px;margin:0;line-height:1.75}
+.hero-meta{row-gap:12px;line-height:1.55}
+.device-stage{min-height:500px;min-width:0}
+.device-svg{display:block;width:min(100%,340px);height:auto;max-height:520px;overflow:visible}
+.section{padding:var(--space-section) 0}
+.sectionhead{align-items:flex-end;gap:clamp(22px,5vw,60px);margin-bottom:clamp(28px,4vw,44px);padding-bottom:clamp(20px,3vw,30px)}
+.sectionhead>div{min-width:0;flex:1}
+.sectionhead h2{margin-top:12px;max-width:760px}
+.sectionhead p{flex:0 1 360px;max-width:360px;line-height:1.75}
+.featuregrid,.releasegrid,.roadmap-grid,.installsteps{gap:var(--grid-gap);align-items:stretch}
+.feature,.release,.roadmap-card{min-width:0;padding:var(--space-card);border-radius:7px}
+.feature{min-height:0;display:flex;flex-direction:column}
+.feature h3{margin:clamp(22px,3vw,30px) 0 10px;line-height:1.08;max-width:28ch}
+.feature p,.release p,.roadmap-card p{line-height:1.7}
+.release{min-height:0}
+.release h3{line-height:1.04;margin:16px 0 10px}
+.release p{margin-bottom:22px}
+.release .btn{width:100%;text-align:center;min-height:48px;line-height:1.35}
+.release .textlink{align-self:flex-start}
+.installsteps .feature{min-height:0}
+.roadmap-card{height:100%}
+.roadmap-card h3{line-height:1.04}
+.roadmap-card li{padding:10px 0;line-height:1.6}
+.note,.roadmap-note{margin-top:22px;line-height:1.75}
+.actions{gap:12px}
+.btn{min-height:48px;line-height:1.35}
+footer{padding:30px 0}
+.foot{align-items:center;row-gap:12px}
+@media(max-width:900px){
+ .hero{grid-template-columns:minmax(0,1fr) minmax(260px,.8fr);gap:26px}
+ .device-stage{min-height:420px}
+ .featuregrid,.releasegrid,.roadmap-grid,.installsteps{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .wrap{width:calc(100% - 34px)}
+ nav{min-height:64px;padding-block:9px}
+ .hero{grid-template-columns:1fr;padding:68px 0 50px;gap:18px}
+ .hero h1{font-size:clamp(3.65rem,14vw,6.1rem);max-width:11ch}
+ .hero .lede{font-size:15px;max-width:55ch}
+ .hero-meta{gap:0;flex-wrap:wrap}
+ .hero-meta span{padding:0 11px;font-size:10px}
+ .device-stage{min-height:390px;margin-top:4px}
+ .device-svg{width:min(78vw,300px)}
+ .section{padding:70px 0}
+ .sectionhead{display:block;margin-bottom:28px}
+ .sectionhead p{max-width:56ch;margin-top:16px}
+ .featuregrid,.releasegrid,.roadmap-grid,.installsteps{grid-template-columns:1fr}
+ .feature,.release,.roadmap-card{padding:22px}
+ .feature h3{margin-top:20px}
+ .release .btn{width:100%}
+ .foot{flex-direction:column;align-items:flex-start;gap:8px}
+}
+@media(max-width:390px){
+ .hero h1{font-size:clamp(3.25rem,13.8vw,4.2rem)}
+ .hero-meta span{padding:0 8px;font-size:9px}
+ .actions .btn{width:100%}
+ .device-stage{min-height:350px}
+}
+
+/* Small calculator illustration refinement */
+.device-svg{filter:drop-shadow(0 26px 34px #0005)}
+.device-svg rect:first-of-type{shape-rendering:geometricPrecision}
+.device-stage:hover .device-svg{filter:drop-shadow(0 32px 42px #0007)}
+@media(prefers-reduced-motion:reduce){.device-svg{filter:none!important}}
 </style>
 </head>
 <body>
@@ -260,7 +333,8 @@ html,body{font-family:var(--campaign-font)}
  <rect x="27" y="10" width="276" height="506" rx="14" fill="url(#calc-face)" stroke="#111712" stroke-width="1"/>
  <path d="M37 18 Q165 4 293 18" fill="none" stroke="#ffffff" opacity=".13"/>
  <text x="45" y="36" fill="#edf2eb" font-size="12" font-family="Arial,sans-serif" font-weight="800" letter-spacing="1.4">CASIO</text>
- <text x="286" y="35" text-anchor="end" fill="#b7c1b6" font-size="7" font-family="Arial,sans-serif" font-weight="700" letter-spacing="1.1">GRAPH 90+E</text>
+ <text x="286" y="35" text-anchor="end" fill="#c6d0c4" font-size="7" font-family="Arial,sans-serif" font-weight="700" letter-spacing="1.1">GRAPH 90+E</text>
+ <path d="M43 42H287" stroke="#b7f36b" stroke-width=".7" opacity=".24"/>
  <rect x="48" y="48" width="234" height="139" rx="5" fill="#080d09" stroke="#768174" stroke-width="1.5"/>
  <rect x="55" y="55" width="220" height="125" rx="2" fill="url(#calc-screen)"/>
  <rect x="55" y="55" width="220" height="125" fill="#b9d88d" opacity=".13"/>
@@ -291,7 +365,8 @@ html,body{font-family:var(--campaign-font)}
  </g>
  <text x="66" y="91" fill="#263a20" font-size="13" font-family="Arial,sans-serif" font-weight="900" letter-spacing="-.5">POCKET WORLDS</text>
  <text x="66" y="101" fill="#405a32" font-size="5.5" font-family="Arial,sans-serif" font-weight="700" letter-spacing="1.2">A GAME BOY ON YOUR CALCULATOR</text>
- <text x="165" y="200" text-anchor="middle" fill="#cbd4ca" font-size="9" font-family="Arial,sans-serif" font-weight="800" letter-spacing="1.6">fx-CG50</text>
+ <text x="165" y="200" text-anchor="middle" fill="#dbe4d9" font-size="9" font-family="Arial,sans-serif" font-weight="800" letter-spacing="1.8">fx-CG50</text>
+ <path d="M74 193H256" stroke="#ffffff" stroke-width=".6" opacity=".12"/>
  <g font-family="Arial,sans-serif" font-size="6.5" font-weight="800" text-anchor="middle">
   <g fill="url(#calc-fn)" stroke="#111711" stroke-width="1">
    <rect x="42" y="211" width="35" height="17" rx="4"/><rect x="82" y="211" width="35" height="17" rx="4"/><rect x="122" y="211" width="35" height="17" rx="4"/><rect x="162" y="211" width="35" height="17" rx="4"/><rect x="202" y="211" width="35" height="17" rx="4"/><rect x="242" y="211" width="35" height="17" rx="4"/>
