@@ -4,6 +4,8 @@
 
 struct screen_savestate : public emulator_screen {
 	int selectedSlot;
+	int selectedBackup;
+	bool backupView;
 	char statusMessage[32];
 
 	virtual void setup() override;
@@ -11,6 +13,8 @@ struct screen_savestate : public emulator_screen {
 	virtual void postStateChange() override;
 	virtual void handleUp() override;
 	virtual void handleDown() override;
+	virtual void handleLeft() override;
+	virtual void handleRight() override;
 	virtual void handleSelect() override;
 	virtual void handleF2() override;
 	virtual void handleF3() override;
