@@ -63,11 +63,13 @@ void screen_savestate::draw() {
 	panel.x1 = 8; panel.x2 = 375; panel.y1 = 54; panel.y2 = 184; panel.mode = 1;
 	Bdisp_AreaClr(&panel, 1, getUIPanelColor());
 
-	Print(20, 62, "CURRENT GAME", false, getUIAccentColor());
-	Print(20, 80, emulator.settings.selectedRom[0] ? emulator.settings.selectedRom : "NO GAME SELECTED", true, getUITextColor());
 	bool active = hasActiveGame();
-	Print(20, 99, active ? "GAME STATE IS LOADED" : "LOAD A GAME BEFORE USING SLOTS", false,
-		active ? getUIAccentColor() : getUIWarningColor());
+	if (!backupView) {
+		Print(20, 62, "CURRENT GAME", false, getUIAccentColor());
+		Print(20, 80, emulator.settings.selectedRom[0] ? emulator.settings.selectedRom : "NO GAME SELECTED", true, getUITextColor());
+		Print(20, 99, active ? "GAME STATE IS LOADED" : "LOAD A GAME BEFORE USING SLOTS", false,
+			active ? getUIAccentColor() : getUIWarningColor());
+	}
 
 	save_backup_catalog backupCatalog;
 	memset(&backupCatalog, 0, sizeof(backupCatalog));
@@ -77,7 +79,7 @@ void screen_savestate::draw() {
 		backupCount = backupCatalog.count;
 	char backupText[32];
 	sprintf(backupText, "NAMED BACKUPS: %d / %d", backupCount, SAVE_CATALOG_MAX_BACKUPS);
-	Print(20, 108, backupText, false, getUISecondaryTextColor());
+	if (!backupView) Print(20, 108, backupText, false, getUISecondaryTextColor());
 
 	if (!backupView) {
 		for (int i = 0; i < 3; i++) {
@@ -119,8 +121,10 @@ void screen_savestate::draw() {
 		Print(20, 80, "NAME", false, getUISecondaryTextColor());
 		Print(285, 80, "SIZE", false, getUISecondaryTextColor());
 		int visible = 5;
-		for (int i = 0; i < visible; i++) {
-			int y = 99 + i * 15;
+		int firstVisible = selectedBackup >= visible ? selectedBackup - visible + 1 : 0;
+		for (int row = 0; row < visible; row++) {
+			int i = firstVisible + row;
+			int y = 99 + row * 15;
 			if (i < backupCatalog.count) {
 				const save_catalog_entry* entry = &backupCatalog.entries[i];
 				if (!entry->used) continue;
