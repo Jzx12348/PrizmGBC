@@ -16,6 +16,14 @@ v1.5.0 delivers Game Library Evolution: versioned library storage, custom collec
 
 Regression testing from v1.4.0 remains important. Continue checking all four themes, accent persistence, Quick Resume isolation, manual save slots and previews, MENU return, control profiles, all six built-in filters, all seven sort modes, F5 Notes and calculator launcher visibility.
 
+## v1.6.0 Backup Manager browse and rename/delete checks
+
+- [ ] Browse all named backups for the selected ROM and confirm names and payload sizes match the PGBI catalogue.
+- [ ] Confirm missing, truncated, wrong-ROM and CRC-invalid PGSB files are marked invalid and cannot be restored.
+- [ ] Rename a backup and verify both its catalogue entry and PGSB header name remain consistent after restart.
+- [ ] Delete a backup and verify only its PGSB file and catalogue entry are removed; manual slots, recovery files and other games remain untouched.
+- [ ] Interrupt rename/delete at each commit stage where practical; confirm no catalogue entry points to a partially-written file.
+
 ## v1.6.0 transactional save-state checks
 
 - [ ] Save over each manual slot and confirm the new state replaces the old state only after the temporary file passes read-back size and ROM-identity checks.
