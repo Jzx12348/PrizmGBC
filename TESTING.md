@@ -25,7 +25,7 @@ Regression testing from v1.4.0 remains important. Continue checking all four the
 - [ ] Confirm a corrupt primary does not overwrite an existing recovery copy during a subsequent save.
 - [ ] Confirm Quick Resume remains separate from the three manual slots and its recovery file does not appear as a manual slot.
 - [ ] Verify the Save State Manager marks slots with recovery copies and does not mislabel ordinary saved slots.
-- [ ] Host-side PGSB v1 parser tests cover valid containers, payload CRC, header CRC, truncated input, unsupported versions, wrong ROM/checksum, invalid names and payload size limits.
+- [x] Host-side PGSB v1 parser tests cover valid containers, payload CRC, header CRC, truncated input, unsupported versions, wrong ROM/checksum, invalid names and payload size limits. CI output: `Save-state backup container tests passed.`
 
 ## v1.5.0 release regression checklist
 
