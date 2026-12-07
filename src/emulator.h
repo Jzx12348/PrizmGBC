@@ -90,6 +90,7 @@ struct emulator_screen {
 	virtual void handleRight() {}
 	virtual void handleSelect() {}
 	virtual void handleF1() {}
+	virtual void handleF2() {}
 	virtual void handleF3() {}
 	virtual void handleF4() {}
 
@@ -143,6 +144,7 @@ struct emulator_type {
 	bool applyGameProfile(const char* filename);
 	bool hasSaveState(int slot);
 	bool hasSaveStateRecovery(int slot);
+	bool createNamedBackup(int slot, const char* name);
 	bool saveStatePreview(int slot);
 	bool loadSaveStatePreview(int slot);
 
