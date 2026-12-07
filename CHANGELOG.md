@@ -2,17 +2,18 @@
 
 All notable user-facing changes to PrizmGBC are documented here. New development changes should be recorded under **Unreleased** as they are merged. When a version is published, move the relevant entries into a dated version section and keep the GitHub release notes consistent.
 
-## Unreleased · v1.5.0 development
+## v1.5.0 - 2026-12-08
 
-- **Game Library Evolution implementation complete for the current scope.** The versioned library-data store is separate from the fixed-size settings record and uses a PGCL signature, generation counter, CRC-32 validation and alternating recovery files.
-- **Collections UI:** Added the OPTN collection manager with create, rename, assign/unassign, delete and collection-view actions. Each collection now displays its current number of assigned games.
-- **Search:** Added ALPHA search across ROM filenames and readable internal Game Boy titles. Search combines with built-in filters and active collections; selection is retained when possible.
-- **GBZ metadata:** Read the preserved raw 0x180-byte header at the start of `.gbz` containers, allowing title and cartridge metadata to be searched and displayed safely.
-- **Game Information:** Give collection memberships a dedicated library row, keep cartridge checksum status visible alongside ROM/RAM details, and retain the active collection label in the library header while search remains active.
-- **Game Information metadata:** Show internal title, filename, format, file size, mapper, ROM/RAM capacity, header checksum, playtime and collection memberships, with bounded text fitting for the calculator display.
-- **Storage recovery hardening:** Made generation ordering explicitly safe across 32-bit counter wrap-around, preserving correct newest-slot selection even when the counter rolls from `0xFFFFFFFF` to `0`.
-- **Tests:** Expanded the host-side regression harness around the actual storage implementation with a fake Bfile layer. Coverage includes CRUD, multi-membership, dual-slot recovery, generation wrap-around, partial writes, bad signatures, CRC mismatch, unterminated strings, invalid membership masks, invalid names/paths, idempotent membership changes and capacity limits.
-- **Validation remaining:** Physical fx-CG50 testing is still required for Bfile persistence/recovery, text entry, screen layout, navigation and v1.4.0 upgrade safety.
+- **Game Library Evolution:** Added up to eight custom collections with create, rename, delete, assignment and live member counts.
+- **Multi-collection membership:** Games can belong to multiple collections without moving or renaming ROM files.
+- **Library search:** Added ALPHA search across ROM filenames and readable internal Game Boy titles. Search combines with built-in filters and custom collections.
+- **Versioned library storage:** Added PGCL data with versioning, generation tracking, CRC-32 validation and alternating recovery files.
+- **Storage hardening:** Improved handling of partial writes, corrupted or truncated data, unsupported versions, invalid membership records and 32-bit generation-counter wrap-around.
+- **GBZ metadata:** Preserved the original 0x180-byte ROM header in compressed containers so title and cartridge metadata remain accessible.
+- **Game Information:** Added collection memberships alongside filename, format, mapper, ROM/RAM capacity, file size, playtime and header-checksum information.
+- **Library polish:** Added active-collection and search indicators, live collection counts and improved selection preservation across filters.
+- **Regression coverage:** Expanded host-side tests for collection operations, multi-membership, dual-slot recovery, write failures, malformed data and capacity limits.
+- **Validation:** Windows SDK build, library metadata regression tests and GBZ compressor smoke tests are part of the release workflow. User testing has reported no known outstanding bugs.
 
 ## v1.4.0 - 2026-11-29
 
