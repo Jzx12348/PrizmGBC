@@ -142,6 +142,7 @@ struct emulator_type {
 	bool saveGameProfile(const char* filename);
 	bool applyGameProfile(const char* filename);
 	bool hasSaveState(int slot);
+	bool hasSaveStateRecovery(int slot);
 	bool saveStatePreview(int slot);
 	bool loadSaveStatePreview(int slot);
 
