@@ -4,6 +4,9 @@
 #include <string.h>
 #include <vector>
 
+#undef assert
+#define assert(expression) do { if (!(expression)) { fprintf(stderr, "CHECK FAILED at line %d: %s\\n", __LINE__, #expression); return 1; } } while (0)
+
 static void refreshHeaderCRC(std::vector<unsigned char>& file) {
 	unsigned int crc = 0xFFFFFFFFu;
 	for (unsigned int i = 0; i < 52; i++) {
