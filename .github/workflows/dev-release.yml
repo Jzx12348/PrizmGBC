@@ -1,4 +1,4 @@
-name: Publish v1.5.0 development
+name: Publish v1.6.0 development
 
 on:
   push:
@@ -9,12 +9,12 @@ permissions:
   contents: write
 
 concurrency:
-  group: v1.5.0-development-${{ github.ref }}
+  group: v1.6.0-development-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   publish-development:
-    name: Build and publish v1.5.0 development
+    name: Build and publish v1.6.0 development
     runs-on: windows-latest
     steps:
       - name: Check out PrizmSDK
@@ -46,15 +46,15 @@ jobs:
         shell: pwsh
         working-directory: PrizmSDK/projects/PrizmGBC
         run: |
-          git tag -f v1.5.0-development $env:GITHUB_SHA
-          git push origin refs/tags/v1.5.0-development --force
+          git tag -f v1.6.0-development $env:GITHUB_SHA
+          git push origin refs/tags/v1.6.0-development --force
 
       - name: Publish development pre-release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.5.0-development
+          tag_name: v1.6.0-development
           target_commitish: master
-          name: v1.5.0-development
+          name: v1.6.0-development
           draft: false
           prerelease: true
           make_latest: false
@@ -65,30 +65,20 @@ jobs:
           body: |
             ## **Development build · PRE-RELEASE**
 
-            *v1.5.0 development build for the Casio fx-CG50.*
+            *v1.6.0 development build for the Casio fx-CG50.*
 
-            This is the archived v1.5.0 development pre-release. It has been superseded by the stable v1.5.0 release, which is the recommended download. The development package is retained for release history only.
+            This is an experimental development build. The current stable release remains [v1.5.0](https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.5.0).
 
-            ## Implemented in this build
+            ## v1.6.0 · Save-State Management
 
-            - **Versioned library storage:** PGCL format with versioning, generation counter, CRC-32 validation and two alternating files for recovery.
-            - **Custom collections:** Press OPTN in the library. F1 creates, F2 renames, F3 assigns or removes the selected ROM, F4 deletes with confirmation, F5 clears the active collection filter and F6 opens the selected collection. The manager displays the current number of games in each collection.
-            - **Multi-collection membership:** A game can belong to more than one collection without moving or renaming its ROM file.
-            - **Library search:** Press ALPHA to search filenames and readable internal Game Boy titles. EXE applies, EXIT cancels and AC clears the query.
-            - **GBZ metadata:** The original 0x180-byte ROM header is retained at the start of .gbz files and can be used for title and cartridge metadata.
-            - **Game Information:** Collection memberships appear in a dedicated library row. Cartridge details retain ROM/RAM capacity and header-checksum status.
-            - **Library status:** The active collection remains visible in the library header while search state is shown in the list status row.
+            - **Transactional save writes:** manual slots and Quick Resume are written to a temporary file before replacement.
+            - **Read-back verification:** the temporary state must match the expected file size and ROM identity before it can replace the active file.
+            - **Recovery copies:** the previous valid state is retained as a recovery companion file.
+            - **Interrupted-write recovery:** if the primary state is missing, truncated or belongs to another ROM, the loader checks the last recovery copy.
+            - **Save State Manager:** slots with a recovery copy are marked so the user can distinguish them from ordinary saved slots.
 
-            Initial storage limits: 8 collections, 64 game-membership records and 16-character ASCII collection names.
+            This is the first safety layer only. Named backups, portable import/export, protected restore and storage reporting remain planned. See the [v1.6.0 roadmap](https://github.com/Jzx12348/PrizmGBC/blob/master/docs/ROADMAP_v1.6.0.md).
 
-            ## Release status
+            ## Testing status
 
-            Stable v1.5.0 has been published. The stable release includes the completed Game Library Evolution feature set and has passed the release build, storage regression tests and GBZ compressor smoke tests.
-
-            Use the [stable v1.5.0 release](https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.5.0) for normal installation. This pre-release is kept as a historical development entry and is not the recommended download.
-
-            ## Historical testing notes
-
-            The v1.5.0 development cycle covered collection persistence, multi-membership, rename/delete, search and filter combinations, malformed metadata handling, upgrade safety and Game Information layout. Back up important calculator data before testing any experimental build.
-
-            This pre-release is archived and superseded by stable v1.5.0.
+            The build and automated regression checks run in GitHub Actions. This development pre-release is not a stable release and has not been declared physically tested on every supported calculator configuration. Back up important calculator data before trying experimental builds.
