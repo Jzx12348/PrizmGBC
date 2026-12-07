@@ -54,6 +54,16 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Library metadata storage tests failed." }
           Remove-Item library_data_test.exe, library_data_test.obj -ErrorAction SilentlyContinue
 
+      - name: Test save-state backup container
+        shell: pwsh
+        working-directory: PrizmSDK/projects/PrizmGBC
+        run: |
+          cl /nologo /EHsc /O2 /std:c++14 src\savestate_backup.cpp tests\savestate_backup_test.cpp /Fe:savestate_backup_test.exe
+          if ($LASTEXITCODE -ne 0) { throw "Save-state backup test compilation failed." }
+          .\savestate_backup_test.exe
+          if ($LASTEXITCODE -ne 0) { throw "Save-state backup container tests failed." }
+          Remove-Item savestate_backup_test.exe, savestate_backup_test.obj, savestate_backup.obj -ErrorAction SilentlyContinue
+
       - name: Build and smoke-test GBZ compressor
         shell: pwsh
         working-directory: PrizmSDK/projects/PrizmGBC/comp-gb
