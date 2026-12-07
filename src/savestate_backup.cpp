@@ -116,7 +116,7 @@ bool saveBackupValidate(const unsigned char* fileData, unsigned int fileSize,
 		return false;
 
 	unsigned int expectedLength = 0;
-	while (expectedRomFilename[expectedLength] && expectedLength < 32) expectedLength++;
+	while (expectedLength < 32 && expectedRomFilename[expectedLength]) expectedLength++;
 	if (expectedLength == 0 || expectedLength >= 32) return false;
 	for (unsigned int i = 0; i < 32; i++) {
 		unsigned char expected = i < expectedLength ? (unsigned char)expectedRomFilename[i] : 0;
