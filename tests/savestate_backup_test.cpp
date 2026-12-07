@@ -56,6 +56,11 @@ int main() {
 		"Pokemon.gbc", 0x42, 0x17, &decoded, &decodedSize));
 
 	corrupt = file;
+	corrupt[24] ^= 0x01;
+	assert(!saveBackupValidate(&corrupt[0], (unsigned int)corrupt.size(),
+		"Pokemon.gbc", 0x42, 0x17, &decoded, &decodedSize));
+
+	corrupt = file;
 	corrupt[52] = '/';
 	refreshHeaderCRC(corrupt);
 	assert(!saveBackupValidate(&corrupt[0], (unsigned int)corrupt.size(),
@@ -68,6 +73,10 @@ int main() {
 
 	assert(!saveBackupBuildHeader(header, &payload[0], (unsigned int)payload.size(),
 		"Pokemon.gbc", "../bad", 0x42, 0x17));
+	const unsigned char crcVector[] = { '1', '2', '3', '4', '5', '6', '7', '8', '9' };
+	assert(saveBackupBuildHeader(header, crcVector, sizeof(crcVector), "crc.gb", "CRC vector", 1, 2));
+	assert(header[12] == 0x26 && header[13] == 0x39 && header[14] == 0xF4 && header[15] == 0xCB);
+
 	assert(!saveBackupBuildHeader(header, &payload[0], SAVE_BACKUP_MAX_PAYLOAD_SIZE + 1,
 		"Pokemon.gbc", "Too large", 0x42, 0x17));
 
