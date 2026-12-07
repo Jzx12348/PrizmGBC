@@ -5,6 +5,8 @@
 
 void screen_savestate::setup() {
 	selectedSlot = 0;
+	selectedBackup = 0;
+	backupView = false;
 	statusMessage[0] = 0;
 }
 
@@ -76,66 +78,110 @@ void screen_savestate::draw() {
 	sprintf(backupText, "NAMED BACKUPS: %d / %d", backupCount, SAVE_CATALOG_MAX_BACKUPS);
 	Print(20, 108, backupText, false, getUISecondaryTextColor());
 
-	for (int i = 0; i < 3; i++) {
-		int y = 124 + i * 17;
-		if (i == selectedSlot) {
-			display_fill highlight;
-			highlight.x1 = 15; highlight.x2 = 258; highlight.y1 = y - 3; highlight.y2 = y + 13; highlight.mode = 1;
-			Bdisp_AreaClr(&highlight, 1, getUISelectionColor());
-			display_fill marker;
-			marker.x1 = 15; marker.x2 = 18; marker.y1 = y - 3; marker.y2 = y + 13; marker.mode = 1;
-			Bdisp_AreaClr(&marker, 1, getUIAccentColor());
+	if (!backupView) {
+		for (int i = 0; i < 3; i++) {
+			int y = 124 + i * 17;
+			if (i == selectedSlot) {
+				display_fill highlight;
+				highlight.x1 = 15; highlight.x2 = 258; highlight.y1 = y - 3; highlight.y2 = y + 13; highlight.mode = 1;
+				Bdisp_AreaClr(&highlight, 1, getUISelectionColor());
+				display_fill marker;
+				marker.x1 = 15; marker.x2 = 18; marker.y1 = y - 3; marker.y2 = y + 13; marker.mode = 1;
+				Bdisp_AreaClr(&marker, 1, getUIAccentColor());
+			}
+			char slotText[24];
+			sprintf(slotText, "SLOT %d", i + 1);
+			Print(25, y, slotText, i == selectedSlot, getUITextColor());
+			bool saved = active && emulator.hasSaveState(i);
+			bool recovery = active && emulator.hasSaveStateRecovery(i);
+			Print(193, y, recovery ? "RECOVERY" : (saved ? "SAVED" : (active ? "EMPTY" : "N/A")), false,
+				recovery ? getUIWarningColor() : (saved ? getUIAccentColor() : getUISecondaryTextColor()));
 		}
-		char slotText[24];
-		sprintf(slotText, "SLOT %d", i + 1);
-		Print(25, y, slotText, i == selectedSlot, getUITextColor());
-		bool saved = active && emulator.hasSaveState(i);
-		bool recovery = active && emulator.hasSaveStateRecovery(i);
-		Print(193, y, recovery ? "RECOVERY" : (saved ? "SAVED" : (active ? "EMPTY" : "N/A")), false,
-			recovery ? getUIWarningColor() : (saved ? getUIAccentColor() : getUISecondaryTextColor()));
-	}
 
-	Print(280, 62, "SLOT PREVIEW", false, getUIAccentColor());
-	display_fill previewBorder;
-	previewBorder.x1 = 277; previewBorder.x2 = 363;
-	previewBorder.y1 = 73; previewBorder.y2 = 151; previewBorder.mode = 1;
-	Bdisp_AreaClr(&previewBorder, 1, getUIBorderColor());
-	display_fill previewCanvas;
-	previewCanvas.x1 = 279; previewCanvas.x2 = 361;
-	previewCanvas.y1 = 75; previewCanvas.y2 = 149; previewCanvas.mode = 1;
-	Bdisp_AreaClr(&previewCanvas, 1, getUICardColor());
-	if (emulator.pausePreviewValid &&
-		!strcmp(emulator.pausePreviewRom, emulator.settings.selectedRom)) {
-		DrawPausePreview(280, 76);
+		Print(280, 62, "SLOT PREVIEW", false, getUIAccentColor());
+		display_fill previewBorder;
+		previewBorder.x1 = 277; previewBorder.x2 = 363;
+		previewBorder.y1 = 73; previewBorder.y2 = 151; previewBorder.mode = 1;
+		Bdisp_AreaClr(&previewBorder, 1, getUIBorderColor());
+		display_fill previewCanvas;
+		previewCanvas.x1 = 279; previewCanvas.x2 = 361;
+		previewCanvas.y1 = 75; previewCanvas.y2 = 149; previewCanvas.mode = 1;
+		Bdisp_AreaClr(&previewCanvas, 1, getUICardColor());
+		if (emulator.pausePreviewValid &&
+			!strcmp(emulator.pausePreviewRom, emulator.settings.selectedRom)) {
+			DrawPausePreview(280, 76);
+		} else {
+			Print(289, 108, "NO PREVIEW", false, getUISecondaryTextColor());
+		}
 	} else {
-		Print(289, 108, "NO PREVIEW", false, getUISecondaryTextColor());
+		Print(20, 62, "BACKUP LIBRARY", false, getUIAccentColor());
+		Print(20, 80, "NAME", false, getUISecondaryTextColor());
+		Print(285, 80, "SIZE", false, getUISecondaryTextColor());
+		int visible = 5;
+		for (int i = 0; i < visible; i++) {
+			int y = 99 + i * 15;
+			if (i < backupCatalog.count) {
+				const save_catalog_entry* entry = &backupCatalog.entries[i];
+				if (!entry->used) continue;
+				if (i == selectedBackup) {
+					display_fill highlight;
+					highlight.x1 = 15; highlight.x2 = 365; highlight.y1 = y - 3; highlight.y2 = y + 11; highlight.mode = 1;
+					Bdisp_AreaClr(&highlight, 1, getUISelectionColor());
+				}
+				char sizeText[20];
+				sprintf(sizeText, "%u KB", (entry->payloadSize + 1023) / 1024);
+				Print(24, y, entry->name, i == selectedBackup, getUITextColor());
+				Print(290, y, sizeText, false, getUISecondaryTextColor());
+			}
+		}
+		if (!backupCatalog.count) Print(24, 112, "NO NAMED BACKUPS", false, getUISecondaryTextColor());
+		if (backupCatalog.count && selectedBackup < backupCatalog.count) {
+			const save_catalog_entry* entry = &backupCatalog.entries[selectedBackup];
+			char detail[32];
+			sprintf(detail, "SELECTED: %s", entry->name);
+			Print(20, 178, detail, false, getUIAccentColor());
+		}
 	}
 
 	display_fill footer;
 	footer.x1 = 0; footer.x2 = 383; footer.y1 = 192; footer.y2 = 215; footer.mode = 1;
 	Bdisp_AreaClr(&footer, 1, getUIHeaderColor());
-	Print(8, 198, "UP/DN SLOT", false, getUISecondaryTextColor());
-	Print(94, 198, "F2 BACKUP", false, getUIAccentColor());
+	Print(8, 198, "L/R VIEW  UP/DN", false, getUISecondaryTextColor());
+	Print(130, 198, "F2 BACKUP", false, getUIAccentColor());
 	Print(194, 198, "F3 SAVE", false, getUIWarningColor());
 	Print(278, 198, "F4 LOAD", false, getUIAccentColor());
 	Print(350, 198, "F1", false, getUISecondaryTextColor());
-	if (statusMessage[0]) Print(20, 178, statusMessage, false, getUIWarningColor());
+	if (statusMessage[0]) if (statusMessage[0] && !backupView) Print(20, 178, statusMessage, false, getUIWarningColor());
 	DrawFrame(0);
 }
 
 void screen_savestate::handleUp() {
-	selectedSlot = (selectedSlot + 2) % 3;
-	loadSelectedPreview();
+	if (backupView) {
+		save_backup_catalog catalog;
+		if (saveBackupCatalogLoad(emulator.settings.selectedRom, &catalog) && catalog.count) selectedBackup = (selectedBackup + catalog.count - 1) % catalog.count;
+	} else {
+		selectedSlot = (selectedSlot + 2) % 3;
+		loadSelectedPreview();
+	}
 	draw();
 }
 
 void screen_savestate::handleDown() {
-	selectedSlot = (selectedSlot + 1) % 3;
-	loadSelectedPreview();
+	if (backupView) {
+		save_backup_catalog catalog;
+		if (saveBackupCatalogLoad(emulator.settings.selectedRom, &catalog) && catalog.count) selectedBackup = (selectedBackup + 1) % catalog.count;
+	} else {
+		selectedSlot = (selectedSlot + 1) % 3;
+		loadSelectedPreview();
+	}
 	draw();
 }
 
+void screen_savestate::handleLeft() { backupView = false; draw(); }
+void screen_savestate::handleRight() { backupView = true; selectedBackup = 0; draw(); }
+
 void screen_savestate::handleSelect() {
+	if (backupView) { draw(); return; }
 	emulator.settings.saveSlot = (unsigned char)selectedSlot;
 	emulator.saveSettings();
 	draw();
