@@ -235,13 +235,9 @@ See the [v1.5.0 release notes](RELEASE_NOTES_v1.5.0.md), [testing guide](TESTING
 
 **Storage capacity:** up to 8 collections, 64 game-membership records and 16-character ASCII collection names. ROM filenames remain within the existing 31-character library limit.
 
-### v1.6.0 · Save System
+### v1.6.0 · Save-State Management (in development)
 
-- Export and import save states with validation before changes are committed.
-- Keep multiple named backups per game.
-- Protect existing save data if an import is invalid or interrupted.
-- Show backup sizes and available storage space.
-- Integrate backup management into the existing save-state interface.
+The next release is focused on protecting save data and making backups easier to manage. The roadmap starts with transactional save writes and recovery copies, followed by named per-game backups, validated import/export, protected restore and storage visibility. See the [v1.6.0 development roadmap](docs/ROADMAP_v1.6.0.md) for scope and acceptance criteria.
 
 ### v1.7.0 · Emulator Performance
 
@@ -276,7 +272,7 @@ A substantial evolution of the emulator and the overall user experience.
 - **Personalisation:** themes, accent colours and configurable interface options.
 - **Reliability:** broader compatibility testing, better error handling, settings and save migration, and improved stability and memory management.
 
-The v2.0.0 scope will be refined as earlier releases establish what is practical on the fx-CG50. The existing PrizmGBC logo and application icon are staying unchanged.
+The v1.6.0 roadmap is tracked in [`docs/ROADMAP_v1.6.0.md`](docs/ROADMAP_v1.6.0.md). The v2.0.0 scope will be refined as earlier releases establish what is practical on the fx-CG50. The existing PrizmGBC logo and application icon are staying unchanged.
 
 ## Community and contributing
 
@@ -287,7 +283,7 @@ PrizmGBC is open to community bug reports, feature ideas, compatibility testing 
 - **[Submit a game compatibility report](https://github.com/Jzx12348/PrizmGBC/issues/new?template=compatibility_report.yml):** record how a game performs on a specific build and calculator.
 - **[Contribution guide](CONTRIBUTING.md):** learn how to propose code, documentation and testing changes.
 - **[Compatibility tracker](COMPATIBILITY.md):** review community game test results.
-- **[v1.5.0 development pre-release](https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.5.0-development):** download the latest experimental calculator build.
+- **[v1.6.0 development pre-release](https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.6.0-development):** download the current experimental calculator build. Stable users should remain on v1.5.0.
 - **[Development testing programme](TESTING.md):** follow the test checklist and submit feedback.
 - **[Changelog](CHANGELOG.md):** follow user-facing changes across releases.
 
