@@ -1,18 +1,16 @@
-# Development build testing programme
+# PrizmGBC testing programme
 
-The testing programme helps identify regressions and compatibility problems before changes become stable releases.
+This guide records the v1.5.0 release regression checks and provides a repeatable checklist for future development builds. The current stable release is v1.5.0. Back up important calculator data before testing any experimental build, and never rely on a single copy of important saves.
 
-Development builds are experimental. They may contain unfinished features, bugs or save-state incompatibilities. Back up important calculator data and avoid using experimental builds with the only copy of important saves.
+## Stable release · v1.5.0
 
-## Current development focus · v1.5.0
-
-v1.5.0 focuses on Game Library Evolution: a versioned library-data store, custom collections with multi-collection membership, enhanced search across ROM filenames and readable internal titles, richer game metadata, and more predictable navigation across collections, filters and search results. The full scope and acceptance criteria are documented in [ROADMAP_v1.5.0.md](docs/ROADMAP_v1.5.0.md).
+v1.5.0 delivers Game Library Evolution: versioned library storage, custom collections with multi-collection membership, search across ROM filenames and readable internal titles, richer game metadata, and improved navigation across collections, filters and search results. The release passed its automated build and storage checks. User testing has reported no known outstanding bugs. The full scope and implementation record are documented in [ROADMAP_v1.5.0.md](docs/ROADMAP_v1.5.0.md).
 
 Regression testing from v1.4.0 remains important. Continue checking all four themes, accent persistence, Quick Resume isolation, manual save slots and previews, MENU return, control profiles, all six built-in filters, all seven sort modes, F5 Notes and calculator launcher visibility.
 
-## v1.5.0 library-data tests
+## v1.5.0 release regression checklist
 
-The current v1.5.0 development source includes the collection manager (OPTN), library search (ALPHA), collection counts and expanded Game Information metadata. Host-side tests cover the storage parser and mutation paths; test the following on a physical fx-CG50:
+The v1.5.0 release includes the collection manager (OPTN), library search (ALPHA), collection counts and expanded Game Information metadata. The following checklist documents the key hardware regression scenarios for future verification and maintenance:
 
 - [ ] Start with no `PRIZM1A.DAT` or `PRIZM1B.DAT`; PrizmGBC must launch normally with no custom collections.
 - [ ] Open the collection manager with OPTN. Confirm each collection shows the correct game count; assign and remove games and verify the count updates. Create with F1, rename with F2 and delete with F4 plus EXE confirmation; confirm each change survives a full add-in exit and relaunch.
@@ -28,14 +26,14 @@ The current v1.5.0 development source includes the collection manager (OPTN), li
 - [ ] Open Game Information for games assigned to one or more custom collections; confirm collection names appear in the library panel, multiple memberships are represented, unassigned games show `NO COLLECTION`, and the cartridge panel still reports header checksum status.
 - [ ] Test the documented capacity boundaries (8 collections, 64 membership records and 16-character ASCII names) and verify a full collection store fails safely without corrupting existing data.
 
-## Where to find development builds
+## Archived v1.5.0 development build
 
-- **Latest v1.5.0 development pre-release:** [Download PrizmGBC.g3a](https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.5.0-development). This pre-release is automatically rebuilt from `master` after each push when the build succeeds.
+- **v1.5.0 development pre-release (historical):** [Download PrizmGBC.g3a](https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.5.0-development). This pre-release is automatically rebuilt from `master` after each push when the build succeeds.
 - **Build history:** open the repository's [Actions](https://github.com/Jzx12348/PrizmGBC/actions) page to inspect build logs, commit details and earlier artifacts.
 
-The development tag is intentionally updated as new commits are published. Check the release page's updated date and source commit before testing.
+This pre-release was used during v1.5.0 development. Stable users should install the [v1.5.0 stable release](https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.5.0).
 
-Do not treat an Actions build as a stable release. The official stable add-in is published on the [Releases page](https://github.com/Jzx12348/PrizmGBC/releases).
+Do not treat an Actions artifact or archived development pre-release as a stable release. The official stable add-in is published on the [v1.5.0 release page](https://github.com/Jzx12348/PrizmGBC/releases/tag/v1.5.0).
 
 ## Before testing
 
