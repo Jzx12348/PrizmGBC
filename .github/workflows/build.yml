@@ -71,7 +71,7 @@ jobs:
           cl /nologo /EHsc /O2 /std:c++14 src\savestate_catalog.cpp tests\savestate_catalog_test.cpp /Fe:savestate_catalog_test.exe
           if ($LASTEXITCODE -ne 0) { throw "Save-state catalogue test compilation failed." }
           .\savestate_catalog_test.exe
-          if ($LASTEXITCODE -ne 0) { throw "Save-state catalogue tests failed." }
+          if ($LASTEXITCODE -ne 0) { throw "Save-state catalogue test failed at source line $LASTEXITCODE." }
           Remove-Item savestate_catalog_test.exe, savestate_catalog_test.obj, savestate_catalog.obj -ErrorAction SilentlyContinue
 
       - name: Build and smoke-test GBZ compressor
