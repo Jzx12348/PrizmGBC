@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.6.0 development · Backup Manager browsing
+
+- Added a named-backup browser to the Save State Manager. LEFT/RIGHT switches between manual slots and the catalogue list; UP/DOWN selects entries.
+- The list displays stored backup names and payload sizes. File-level validation, rename/delete and restore actions remain in progress.
+
 ## Website update · 2026-12-08
 
 - Refined the website typography around a Neue Helvetica 75 Bold-inspired campaign treatment: lowercase display headings, tighter tracking and a restrained Helvetica Neue/Helvetica/Arial fallback stack. The proprietary Neue Helvetica font is used when installed and is not redistributed.
