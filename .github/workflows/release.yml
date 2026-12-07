@@ -44,6 +44,9 @@ jobs:
           call make.bat DEFINES="-DTARGET_PRIZM=1 -DDEBUG=0" CONFIG=DeviceRelease
           if not exist PrizmGBC.g3a exit /b 1
 
+      - name: Set up MSVC for regression tests and GBZ utility
+        uses: ilammy/msvc-dev-cmd@v1
+
       - name: Test library metadata storage
         shell: pwsh
         working-directory: PrizmSDK/projects/PrizmGBC
@@ -63,10 +66,24 @@ jobs:
           $rom = New-Object byte[] 32768
           $random = [System.Random]::new(12345)
           $random.NextBytes($rom)
-          .\\comp-gb.exe smoke.gb smoke.gbz
+          [IO.File]::WriteAllBytes("smoke.gb", $rom)
+          .\comp-gb.exe smoke.gb smoke.gbz
           if ($LASTEXITCODE -ne 0) { throw "GBZ compressor smoke test failed." }
           $gbz = [IO.File]::ReadAllBytes("smoke.gbz")
           if ($gbz.Length -lt 0x192) { throw "GBZ output is too short." }
+          if ([Convert]::ToInt32($gbz[0x180].ToString("X2") + $gbz[0x181].ToString("X2"), 16) -ne 8) { throw "Incorrect GBZ page count." }
+          for ($i = 0; $i -lt 0x180; $i++) {
+            if ($gbz[$i] -ne $rom[$i]) { throw "GBZ header does not match source ROM at byte $i." }
+          }
+          $payloadStart = 0x182 + (8 * 2)
+          $totalPayload = 0
+          for ($i = 0; $i -lt 8; $i++) {
+            $entry = 0x182 + ($i * 2)
+            $size = ([int]$gbz[$entry] * 256) + [int]$gbz[$entry + 1]
+            if ($size -le 0 -or $size -gt 4098) { throw "Invalid GBZ page size in entry $i." }
+            $totalPayload += $size
+          }
+          if ($payloadStart + $totalPayload -ne $gbz.Length) { throw "GBZ page table does not match payload length." }
           Remove-Item smoke.gb, smoke.gbz -ErrorAction SilentlyContinue
 
       - name: Publish v1.5.0 stable release
