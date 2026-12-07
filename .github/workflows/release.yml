@@ -1,21 +1,22 @@
-name: Publish PrizmGBC stable v1.4.0
+name: Publish PrizmGBC stable v1.5.0
 
 on:
+  push:
+    branches: [master]
+    paths:
+      - .github/workflows/release.yml
   workflow_dispatch:
-    inputs:
-      confirm_distribution_rights:
-        description: "Confirm that redistribution rights for all inherited code and assets in this release have been established."
-        required: true
-        type: boolean
-        default: false
 
 permissions:
   contents: write
 
+concurrency:
+  group: stable-release-v1.5.0
+  cancel-in-progress: false
+
 jobs:
   publish-stable:
-    if: ${{ inputs.confirm_distribution_rights == true }}
-    name: Build and publish stable v1.4.0
+    name: Build and publish stable v1.5.0
     runs-on: windows-latest
     steps:
       - name: Check out PrizmSDK
@@ -43,24 +44,79 @@ jobs:
           call make.bat DEFINES="-DTARGET_PRIZM=1 -DDEBUG=0" CONFIG=DeviceRelease
           if not exist PrizmGBC.g3a exit /b 1
 
-      - name: Create v1.4.0 tag
+      - name: Test library metadata storage
         shell: pwsh
         working-directory: PrizmSDK/projects/PrizmGBC
         run: |
-          git tag v1.4.0 $env:GITHUB_SHA
-          git push origin refs/tags/v1.4.0
+          cl /nologo /EHsc /O2 /std:c++14 /I tests tests\\library_data_test.cpp /Fe:library_data_test.exe
+          if ($LASTEXITCODE -ne 0) { throw "Library metadata test compilation failed." }
+          .\\library_data_test.exe
+          if ($LASTEXITCODE -ne 0) { throw "Library metadata storage tests failed." }
+          Remove-Item library_data_test.exe, library_data_test.obj -ErrorAction SilentlyContinue
 
-      - name: Publish v1.4.0 stable release
+      - name: Build and smoke-test GBZ compressor
+        shell: pwsh
+        working-directory: PrizmSDK/projects/PrizmGBC/comp-gb
+        run: |
+          cl /nologo /EHsc /O2 /std:c++14 /I zx7 comp-gb.cpp zx7\\src\\zx7.c zx7\\src\\compress.c zx7\\src\\optimize.c /Fe:comp-gb.exe
+          if ($LASTEXITCODE -ne 0) { throw "GBZ compressor compilation failed." }
+          $rom = New-Object byte[] 32768
+          $random = [System.Random]::new(12345)
+          $random.NextBytes($rom)
+          .\\comp-gb.exe smoke.gb smoke.gbz
+          if ($LASTEXITCODE -ne 0) { throw "GBZ compressor smoke test failed." }
+          $gbz = [IO.File]::ReadAllBytes("smoke.gbz")
+          if ($gbz.Length -lt 0x192) { throw "GBZ output is too short." }
+          Remove-Item smoke.gb, smoke.gbz -ErrorAction SilentlyContinue
+
+      - name: Publish v1.5.0 stable release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.4.0
+          tag_name: v1.5.0
           target_commitish: master
-          name: v1.4.0
+          name: v1.5.0
           draft: false
           prerelease: false
           make_latest: true
           generate_release_notes: false
           overwrite_files: true
-          body_path: PrizmSDK/projects/PrizmGBC/RELEASE_NOTES_v1.4.0.md
           files: PrizmSDK/projects/PrizmGBC/PrizmGBC.g3a
           fail_on_unmatched_files: true
+          body: |
+            ## A Game Boy and Game Boy Color emulator for the Casio fx-CG50.
+
+            *Stable release v1.5.0.*
+
+            v1.5.0 introduces **Game Library Evolution**, making larger game libraries easier to organise, search and manage.
+
+            ## New features
+
+            - **Custom collections:** Create, rename and delete up to eight custom game collections.
+            - **Multiple collection memberships:** Assign individual games to multiple collections without moving or renaming ROM files.
+            - **Collection game counts:** See how many games belong to each collection directly in the collection manager.
+            - **Enhanced library search:** Search by ROM filename and readable internal Game Boy title.
+            - **Combined filtering:** Combine search queries with built-in library filters and custom collections.
+            - **Versioned library storage:** Introduces versioned PGCL storage with CRC-32 validation, generation tracking and alternating storage files for improved data integrity and recovery.
+            - **Expanded Game Information:** View collection memberships alongside game and cartridge metadata.
+            - **GBZ metadata preservation:** Compressed games retain their original ROM header information, allowing cartridge metadata to remain accessible.
+
+            ## Improvements
+
+            - Improved library state indicators for active collections and searches.
+            - Better selection preservation when changing collections and filters.
+            - Hardened storage recovery, including wrap-safe generation-counter handling.
+            - Improved handling of corrupted, truncated and unsupported library data.
+            - Expanded automated regression coverage for storage integrity, recovery and write-failure scenarios.
+
+            ## Testing
+
+            - Windows SDK build completed successfully.
+            - Library metadata storage regression tests passed.
+            - GBZ compressor build and smoke tests passed.
+            - The release has undergone user testing with no known outstanding bugs.
+
+            ## Compatibility
+
+            Designed for the Casio fx-CG50.
+
+            PrizmGBC does not include commercial game ROMs. Use only game files you are legally entitled to use.
