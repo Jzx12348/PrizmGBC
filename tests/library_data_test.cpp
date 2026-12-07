@@ -78,6 +78,29 @@ void Bfile_StrToName_ncpy(unsigned short* destination, const char* source, size_
 
 #include "../src/library_data.cpp"
 
+
+static void setFakeGeneration(int slot, unsigned int generation) {
+	if (slot < 0 || slot >= 2 || !fakeExists[slot] || fakeSizes[slot] < 15) return;
+	fakeFiles[slot][5] = (unsigned char)generation;
+	fakeFiles[slot][6] = (unsigned char)(generation >> 8);
+	fakeFiles[slot][7] = (unsigned char)(generation >> 16);
+	fakeFiles[slot][8] = (unsigned char)(generation >> 24);
+	unsigned int crc = 0xFFFFFFFFUL;
+	for (size_t i = 0; i < fakeSizes[slot] - 4; i++) {
+		crc ^= fakeFiles[slot][i];
+		for (int bit = 0; bit < 8; bit++) {
+			unsigned int mask = (unsigned int)-(int)(crc & 1);
+			crc = (crc >> 1) ^ (0xEDB88320UL & mask);
+		}
+	}
+	crc = ~crc;
+	size_t offset = fakeSizes[slot] - 4;
+	fakeFiles[slot][offset] = (unsigned char)crc;
+	fakeFiles[slot][offset + 1] = (unsigned char)(crc >> 8);
+	fakeFiles[slot][offset + 2] = (unsigned char)(crc >> 16);
+	fakeFiles[slot][offset + 3] = (unsigned char)(crc >> 24);
+}
+
 static int failures = 0;
 static void check(bool condition, const char* message) {
 	if (!condition) {
@@ -132,6 +155,17 @@ int main() {
 	fakeFiles[0][fakeSizes[0] - 1] ^= 0x5A;
 	check(libraryDataLoad(), "dual-slot: recover from corrupt newest copy");
 	check(libraryDataCollectionCount() == 2, "dual-slot: previous valid copy is retained");
+
+
+	resetStore();
+	check(libraryDataCreateCollection("BeforeWrap"), "generation wrap: create first slot");
+	check(libraryDataCreateCollection("AfterWrap"), "generation wrap: create second slot");
+	setFakeGeneration(0, 0xFFFFFFFFUL);
+	setFakeGeneration(1, 0);
+	check(libraryDataLoad(), "generation wrap: both slots remain valid");
+	check(libraryDataCollectionCount() == 2, "generation wrap: zero is newer than FFFFFFFF");
+	check(std::strcmp(libraryDataCollectionName(1), "AfterWrap") == 0,
+		"generation wrap: newest wrapped generation is selected");
 
 	resetStore();
 	check(libraryDataCreateCollection("Safe"), "write-failure: create baseline");
