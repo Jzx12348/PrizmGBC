@@ -27,7 +27,7 @@ Regression testing from v1.4.0 remains important. Continue checking all four the
 - [ ] Confirm Quick Resume remains separate from the three manual slots and its recovery file does not appear as a manual slot.
 - [ ] Verify the Save State Manager marks slots with recovery copies and does not mislabel ordinary saved slots.
 - [x] Host-side PGSB v1 parser tests cover valid containers, payload CRC, header CRC, truncated input, unsupported versions, wrong ROM/checksum, invalid names and payload size limits. CI output: `Save-state backup container tests passed.`
-- [ ] Host-side PGBI v1 catalogue tests cover add, rename, remove, duplicate rejection, eight-entry capacity, ROM ownership, header and payload CRC, truncation and invalid records. Initial CI run failed and is under investigation.
+- [x] Host-side PGBI v1 catalogue tests cover add, rename, remove, duplicate rejection, eight-entry capacity, ROM ownership, header and payload CRC, truncation and invalid records. CI output confirms the catalogue round-trip and validation tests pass.
 
 ## v1.5.0 release regression checklist
 
