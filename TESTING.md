@@ -2,7 +2,7 @@
 
 ## v1.6.0 development focus
 
-The next milestone is save-state safety. Follow the [v1.6.0 roadmap](docs/ROADMAP_v1.6.0.md). Do not treat planned features as implemented until the corresponding checklist and CI coverage are added. During development, preserve a separate copy of important calculator data and test on a non-essential game save.
+The current milestone is save-state safety and backup portability. Follow the [v1.6.0 roadmap](docs/ROADMAP_v1.6.0.md). The PGSB v1 container parser now has host-side CI coverage; calculator-side named backup and import/export flows are still being built. Do not treat planned features as implemented until the corresponding checklist and CI coverage are added. During development, preserve a separate copy of important calculator data and test on a non-essential game save.
 
 Planned regression areas include interrupted writes, recovery-copy selection, multiple named backups, malformed imports, wrong-ROM rejection, insufficient storage, rollback after failed restoration, preview consistency and compatibility with v1.5.0 saves.
 
@@ -25,6 +25,7 @@ Regression testing from v1.4.0 remains important. Continue checking all four the
 - [ ] Confirm a corrupt primary does not overwrite an existing recovery copy during a subsequent save.
 - [ ] Confirm Quick Resume remains separate from the three manual slots and its recovery file does not appear as a manual slot.
 - [ ] Verify the Save State Manager marks slots with recovery copies and does not mislabel ordinary saved slots.
+- [x] Host-side PGSB v1 parser tests cover valid containers, payload CRC, header CRC, truncated input, unsupported versions, wrong ROM/checksum, invalid names and payload size limits.
 
 ## v1.5.0 release regression checklist
 
