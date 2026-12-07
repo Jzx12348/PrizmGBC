@@ -9,7 +9,8 @@ All notable user-facing changes to PrizmGBC are documented here. New development
 - **Save State Manager:** slots with a recovery copy are visibly marked.
 - **Portable backup format foundation:** added PGSB v1 headers with ROM identity, payload length, header CRC-32 and payload CRC-32 validation.
 - **Backup parser tests:** added host-side coverage for corruption, truncation, unsupported versions, wrong-ROM/checksum files, invalid names and payload limits.
-- Named per-game backup management, calculator file import/export, protected restore and storage reporting remain in development. See [docs/ROADMAP_v1.6.0.md](docs/ROADMAP_v1.6.0.md).
+- **Named-backup catalogue foundation:** added a portable PGBI v1 catalogue format for up to eight named backups per game, including filenames, timestamps and payload sizes, with add, rename, remove and validation functions. Its first CI run failed and is being diagnosed before the catalogue is treated as verified.
+- Calculator-side catalogue persistence, backup file management, portable import/export, protected restore and storage reporting remain in development. See [docs/ROADMAP_v1.6.0.md](docs/ROADMAP_v1.6.0.md).
 
 ## v1.5.0 - 2026-12-08
 
