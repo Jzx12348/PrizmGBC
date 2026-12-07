@@ -4,8 +4,10 @@ All notable user-facing changes to PrizmGBC are documented here. New development
 
 ## Unreleased · v1.6.0 development
 
-- Started the Save-State Management milestone. Scope and acceptance criteria are tracked in [docs/ROADMAP_v1.6.0.md](docs/ROADMAP_v1.6.0.md).
-- Initial engineering focus: transactional save writes and recovery detection, followed by named backups and validated import/export.
+- **Transactional save writes:** manual slots and Quick Resume now write to a temporary file and verify its size and ROM identity before replacing the active state.
+- **Recovery copies:** the previous valid state is retained as a `.bak` file; loading checks this copy when the primary is missing, truncated or belongs to another ROM.
+- **Save State Manager:** slots with a recovery copy are visibly marked.
+- Named per-game backups, portable import/export, protected restore and storage reporting remain in development. See [docs/ROADMAP_v1.6.0.md](docs/ROADMAP_v1.6.0.md).
 
 ## v1.5.0 - 2026-12-08
 
