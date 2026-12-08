@@ -281,11 +281,18 @@ static bool storageReadBackupFile(const char* filename, const char* romFilename,
 	if (bytesOut) *bytesOut = 0;
 	if (sizeOut) *sizeOut = 0;
 	if (!filename || !romFilename || !bytesOut || !sizeOut) return false;
-	char path[256];
+	char path[256], oldPath[260];
 	storageBuildBackupPath(filename, path);
-	unsigned short nativePath[256];
+	strcpy(oldPath, path); strcat(oldPath, ".old");
+	unsigned short nativePath[256], nativeOld[256];
 	storageToName(path, nativePath);
+	storageToName(oldPath, nativeOld);
 	int handle = Bfile_OpenFile_OS(nativePath, READ, 0);
+	bool recoveredOld = false;
+	if (handle < 0) {
+		handle = Bfile_OpenFile_OS(nativeOld, READ, 0);
+		recoveredOld = handle >= 0;
+	}
 	if (handle < 0) return false;
 	int fileSize = Bfile_GetFileSize_OS(handle);
 	if (fileSize < SAVE_BACKUP_HEADER_SIZE ||
@@ -304,11 +311,17 @@ static bool storageReadBackupFile(const char* filename, const char* romFilename,
 		free(bytes);
 		return false;
 	}
+	if (recoveredOld) {
+		// Complete an interrupted rename by restoring the last known-good file.
+		if (Bfile_RenameEntry(nativeOld, nativePath)) {
+			free(bytes);
+			return false;
+		}
+	}
 	*bytesOut = bytes;
 	*sizeOut = (unsigned int)fileSize;
 	return true;
 }
-
 
 static bool storageGetFreeSpace(unsigned int* bytesAvailable) {
 	if (!bytesAvailable) return false;
