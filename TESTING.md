@@ -2,7 +2,7 @@
 
 ## v1.6.0 development focus
 
-The current milestone is save-state safety and backup portability. Follow the [v1.6.0 roadmap](docs/ROADMAP_v1.6.0.md). The PGSB v1 container parser and PGBI v1 catalogue have host-side CI coverage. Calculator-side catalogue persistence and F2 named-backup creation are now implemented, but require physical fx-CG50 validation. Rename/delete, import/export and protected restore are still being built. Do not treat planned features as implemented until the corresponding checklist and CI coverage are added. During development, preserve a separate copy of important calculator data and test on a non-essential game save.
+The current milestone is save-state safety and backup portability. Follow the [v1.6.0 roadmap](docs/ROADMAP_v1.6.0.md). The PGSB v1 container parser and PGBI v1 catalogue have host-side CI coverage. Calculator-side catalogue persistence, the Backup Manager browser, file validation, rename/delete, protected restore, portable import/export and free-storage reporting are implemented in the current development source. These operations still require physical fx-CG50 validation and interruption testing. Do not treat a successful desktop build as hardware verification. During development, preserve a separate copy of important calculator data and test on a non-essential game save.
 
 Planned regression areas include interrupted writes, recovery-copy selection, multiple named backups, malformed imports, wrong-ROM rejection, insufficient storage, rollback after failed restoration, preview consistency and compatibility with v1.5.0 saves.
 
@@ -16,14 +16,20 @@ v1.5.0 delivers Game Library Evolution: versioned library storage, custom collec
 
 Regression testing from v1.4.0 remains important. Continue checking all four themes, accent persistence, Quick Resume isolation, manual save slots and previews, MENU return, control profiles, all six built-in filters, all seven sort modes, F5 Notes and calculator launcher visibility.
 
-## v1.6.0 Backup Manager browse and rename/delete checks
+## v1.6.0 Backup Manager checks
 
-- [x] Browse the named-backup catalogue with LEFT/RIGHT and select entries with UP/DOWN; confirm names and payload sizes match the PGBI catalogue. (Catalogue display implemented; target hardware check remains outstanding.)
-- [ ] Verify each displayed PGSB file on read and mark missing, truncated, wrong-ROM and CRC-invalid files as invalid.
-- [ ] Confirm missing, truncated, wrong-ROM and CRC-invalid PGSB files are marked invalid and cannot be restored.
-- [ ] Rename a backup and verify both its catalogue entry and PGSB header name remain consistent after restart.
-- [ ] Delete a backup and verify only its PGSB file and catalogue entry are removed; manual slots, recovery files and other games remain untouched.
-- [ ] Interrupt rename/delete at each commit stage where practical; confirm no catalogue entry points to a partially-written file.
+- [x] Browse the named-backup catalogue with LEFT/RIGHT and select entries with UP/DOWN.
+- [x] Inspect the selected PGSB file and distinguish valid, missing and invalid files while a game is loaded.
+- [x] Rename a backup and update both the catalogue entry and PGSB header with a staged replacement.
+- [x] Delete a selected backup after confirmation, without touching manual slots or unrelated files.
+- [x] Restore a validated backup to the selected manual slot using a verified temporary state and recovery copy.
+- [x] Import from `PRIZMIMP.PGS` and export to `PRIZMEXP.PGS` in the calculator storage root.
+- [x] Display available storage and refuse large temporary writes when the reported free space is insufficient.
+- [ ] On fx-CG50, test the full browse, rename, delete, import, export and restore flow after a full add-in restart.
+- [ ] Test malformed, truncated, wrong-ROM and CRC-invalid import files. Confirm the current manual slot remains unchanged.
+- [ ] Interrupt rename, delete, import, export and restore at practical commit boundaries. Confirm recovery behaviour and absence of catalogue entries pointing to incomplete files.
+- [ ] Confirm exported `PRIZMEXP.PGS` can be copied to a computer, renamed to `PRIZMIMP.PGS`, transferred back and imported for the same ROM.
+- [ ] Verify free-storage display against the calculator's Memory application and test near-full storage conditions.
 
 ## v1.6.0 transactional save-state checks
 
@@ -39,7 +45,7 @@ Regression testing from v1.4.0 remains important. Continue checking all four the
 - [x] Host-side PGBI v1 catalogue tests cover add, rename, remove, duplicate rejection, eight-entry capacity, ROM ownership, header and payload CRC, truncation and invalid records. CI output confirms the catalogue round-trip and validation tests pass.
 - [ ] On fx-CG50, save a manual slot, press F2 in Save State Manager and confirm a named backup is created and the count increments.
 - [ ] Exit and relaunch PrizmGBC; confirm the named-backup count persists for the same ROM.
-- [ ] Create backups from all three manual slots and confirm each backup restores the expected game state after the restore UI is implemented.
+- [ ] Create backups from all three manual slots and confirm each backup restores the expected state into the selected slot.
 - [ ] Confirm F2 can create a backup from a valid recovery copy when the primary state is unavailable.
 - [ ] Confirm the ninth backup is blocked without changing existing backups.
 
