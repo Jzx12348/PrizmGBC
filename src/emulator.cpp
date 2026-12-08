@@ -730,6 +730,19 @@ bool emulator_type::restoreNamedBackup(int slot, int backupIndex) {
 	unsigned int expectedSize = (unsigned int)getSaveStateSize(ramSize);
 	bool restored = saveBackupRestore(settings.selectedRom, backupIndex, primary, recovery, expectedSize, cart[0x14E], cart[0x14F]);
 	settings.saveSlot = previousSlot;
+	if (restored) {
+		// A restored state no longer matches the previous slot thumbnail.
+		char previewPath[256];
+		strcpy(previewPath, "\\\\fls0\\");
+		strcat(previewPath, settings.selectedRom);
+		char* extension = strrchr(previewPath, '.');
+		if (extension) *extension = 0;
+		char suffix[5] = { '.', 'p', 'v', (char)('1' + slot), 0 };
+		strcat(previewPath, suffix);
+		unsigned short nativePreview[256];
+		Bfile_StrToName_ncpy(nativePreview, previewPath, strlen(previewPath) + 2);
+		Bfile_DeleteEntry(nativePreview);
+	}
 	return restored;
 }
 
