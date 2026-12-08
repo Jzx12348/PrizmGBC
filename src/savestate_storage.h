@@ -11,6 +11,7 @@ enum save_backup_status {
 	SAVE_BACKUP_INVALID = 2
 };
 
+bool saveBackupGetFreeSpace(unsigned int* bytesAvailable);
 save_backup_status saveBackupInspect(const char* romFilename, int entryIndex,
 	unsigned char romChecksum0, unsigned char romChecksum1);
 bool saveBackupRename(const char* romFilename, int entryIndex, const char* newName,
