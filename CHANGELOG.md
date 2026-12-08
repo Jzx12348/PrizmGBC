@@ -5,7 +5,7 @@
 - Added file-level PGSB validation in the backup browser, including missing, invalid and valid states.
 - Added backup rename with a bounded name editor and a recoverable temporary-file replacement.
 - Added backup deletion that updates the PGBI catalogue and removes only the selected backup file.
-- Added protected restore to the selected manual slot. The backup is validated first, the new state is staged and verified, and the previous valid primary state is retained as recovery.
+- Added protected restore to the selected manual slot. The backup is validated first, the new state is staged and verified, the previous valid primary state is retained as recovery, and the old slot thumbnail is invalidated.
 - Added portable import from `PRIZMIMP.PGS` and export to `PRIZMEXP.PGS` in calculator storage root. Import rejects incompatible ROM identities and invalid containers.
 - Added free-storage reporting and a preflight capacity check before large temporary writes.
 - Added recovery for an interrupted backup rename by restoring the preserved `.old` file when the active filename is missing.
