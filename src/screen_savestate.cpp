@@ -180,7 +180,7 @@ void screen_savestate::draw() {
 				Print(24, y, entry->name, ordinal == selectedBackup, getUITextColor());
 				Print(290, y, sizeText, false, getUISecondaryTextColor());
 				const char* integrity = "UNCHECKED";
-				if (active) {
+				if (active && ordinal == selectedBackup) {
 					save_backup_status state = saveBackupInspect(emulator.settings.selectedRom, index, cart[0x14E], cart[0x14F]);
 					integrity = state == SAVE_BACKUP_VALID ? "VALID" : (state == SAVE_BACKUP_MISSING ? "MISSING" : "INVALID");
 				}
@@ -197,8 +197,8 @@ void screen_savestate::draw() {
 	Print(112, 198, backupView ? "F1 IMPORT" : "F2 BACKUP", false, getUIAccentColor());
 	Print(205, 198, backupView ? "F3 EXPORT" : "F3 SAVE", false, getUIWarningColor());
 	Print(290, 198, backupView ? "F4 DELETE" : "F4 LOAD", false, getUIAccentColor());
-	Print(350, 198, "F1", false, getUISecondaryTextColor());
-	if (statusMessage[0] && (!backupView || !backupCatalog.count)) Print(20, 178, statusMessage, false, getUIWarningColor());
+	
+	if (statusMessage[0]) Print(20, 178, statusMessage, false, getUIWarningColor());
 	DrawFrame(0);
 }
 
