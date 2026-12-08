@@ -145,7 +145,7 @@ struct emulator_type {
 	bool hasSaveState(int slot);
 	bool hasSaveStateRecovery(int slot);
 	bool createNamedBackup(int slot, const char* name);
-	bool restoreNamedBackup(int backupIndex);
+	bool restoreNamedBackup(int slot, int backupIndex);
 	bool saveStatePreview(int slot);
 	bool loadSaveStatePreview(int slot);
 
