@@ -302,6 +302,21 @@ static bool storageReadBackupFile(const char* filename, const char* romFilename,
 	return true;
 }
 
+
+static bool storageGetFreeSpace(unsigned int* bytesAvailable) {
+	if (!bytesAvailable) return false;
+	static const unsigned short mediaPath[] = { '\\\\', '\\\\', 'f', 'l', 's', '0', 0 };
+	int freeSpace[2] = { 0, 0 };
+	int result = Bfile_GetMediaFree_OS((unsigned short*)mediaPath, freeSpace);
+	if (result < 0) return false;
+	*bytesAvailable = freeSpace[0] ? (unsigned int)freeSpace[0] : (unsigned int)freeSpace[1];
+	return true;
+}
+
+bool saveBackupGetFreeSpace(unsigned int* bytesAvailable) {
+	return storageGetFreeSpace(bytesAvailable);
+}
+
 static bool storageWriteTemporaryVerified(const unsigned short* temporary,
 	const unsigned char* bytes, unsigned int size) {
 	Bfile_DeleteEntry(temporary);
