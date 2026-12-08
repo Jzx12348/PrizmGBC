@@ -108,7 +108,7 @@ void screen_savestate::draw() {
 	bool active = hasActiveGame();
 	unsigned int freeBytes = 0;
 	char freeText[24];
-	if (saveBackupGetFreeSpace(&freeBytes)) {
+	if (backupView && saveBackupGetFreeSpace(&freeBytes)) {
 		sprintf(freeText, "FREE %u KB", freeBytes / 1024);
 		Print(272, 62, freeText, false, getUISecondaryTextColor());
 	}
