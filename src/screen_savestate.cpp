@@ -106,6 +106,12 @@ void screen_savestate::draw() {
 	Bdisp_AreaClr(&panel, 1, getUIPanelColor());
 
 	bool active = hasActiveGame();
+	unsigned int freeBytes = 0;
+	char freeText[24];
+	if (saveBackupGetFreeSpace(&freeBytes)) {
+		sprintf(freeText, "FREE %u KB", freeBytes / 1024);
+		Print(272, 62, freeText, false, getUISecondaryTextColor());
+	}
 	if (!backupView) {
 		Print(20, 62, "CURRENT GAME", false, getUIAccentColor());
 		Print(20, 80, emulator.settings.selectedRom[0] ? emulator.settings.selectedRom : "NO GAME SELECTED", true, getUITextColor());
@@ -203,6 +209,7 @@ void screen_savestate::draw() {
 }
 
 void screen_savestate::handleUp() {
+	statusMessage[0] = 0;
 	if (backupView) {
 		save_backup_catalog catalog;
 		if (saveBackupCatalogLoad(emulator.settings.selectedRom, &catalog) && catalog.count) selectedBackup = (selectedBackup + catalog.count - 1) % catalog.count;
@@ -214,6 +221,7 @@ void screen_savestate::handleUp() {
 }
 
 void screen_savestate::handleDown() {
+	statusMessage[0] = 0;
 	if (backupView) {
 		save_backup_catalog catalog;
 		if (saveBackupCatalogLoad(emulator.settings.selectedRom, &catalog) && catalog.count) selectedBackup = (selectedBackup + 1) % catalog.count;
@@ -224,8 +232,8 @@ void screen_savestate::handleDown() {
 	draw();
 }
 
-void screen_savestate::handleLeft() { backupView = false; draw(); }
-void screen_savestate::handleRight() { backupView = true; selectedBackup = 0; draw(); }
+void screen_savestate::handleLeft() { statusMessage[0] = 0; backupView = false; draw(); }
+void screen_savestate::handleRight() { statusMessage[0] = 0; backupView = true; selectedBackup = 0; draw(); }
 
 void screen_savestate::handleSelect() {
 	if (backupView) {
