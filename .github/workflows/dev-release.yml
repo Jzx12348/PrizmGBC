@@ -80,9 +80,13 @@ jobs:
             - **Calculator-side PGBI persistence:** the named-backup catalogue is stored with verified temporary-file writes and a recovery companion.
             - **F2 named backup creation:** the Save State Manager creates a real PGSB backup from the selected manual slot, verifies the file in bounded chunks, then commits the catalogue. It can fall back to a valid recovery copy.
             - **Backup count:** the Save State Manager displays the per-game count. Up to eight automatic names are supported.
-            - **Backup browser:** LEFT/RIGHT switches between manual slots and the named-backup list; UP/DOWN selects entries. Names and stored payload sizes are shown.
+            - **Backup browser and integrity status:** LEFT/RIGHT switches between slots and backups; UP/DOWN selects entries. The selected PGSB file is checked for ROM identity, header CRC, payload CRC and file length.
+            - **Rename and delete:** F2 opens a bounded name editor; F4 requires confirmation and removes only the selected backup.
+            - **Protected restore:** EXE restores a validated backup to the selected manual slot through a verified temporary file, retaining the previous valid primary as recovery.
+            - **Portable import/export:** F1 imports `PRIZMIMP.PGS` from the storage root; F3 exports `PRIZMEXP.PGS`.
+            - **Storage visibility:** shows free storage and checks available space before large temporary writes.
 
-            File-level validation indicators, rename/delete, portable import/export, protected restore and storage reporting are still in development. See the [v1.6.0 roadmap](https://github.com/Jzx12348/PrizmGBC/blob/master/docs/ROADMAP_v1.6.0.md).
+            Physical fx-CG50 validation, interrupted-operation testing and import/export round-trip checks remain outstanding. See the [v1.6.0 roadmap](https://github.com/Jzx12348/PrizmGBC/blob/master/docs/ROADMAP_v1.6.0.md).
 
             ## Testing status
 
