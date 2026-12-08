@@ -498,7 +498,8 @@ bool saveBackupExport(const char* romFilename, int entryIndex) {
 	unsigned char* bytes = (unsigned char*)malloc((unsigned int)size);
 	if (!bytes) { Bfile_CloseFile_OS(handle); return false; }
 	Bfile_ReadFile_OS(handle, bytes, size, -1); Bfile_CloseFile_OS(handle);
-	bool ok = storageWriteTemporaryVerified(temporary, bytes, (unsigned int)size);\n\tif (ok) { Bfile_DeleteEntry(target); ok = Bfile_RenameEntry(temporary, target) == 0; }
+	bool ok = storageWriteTemporaryVerified(temporary, bytes, (unsigned int)size);
+	if (ok) { Bfile_DeleteEntry(target); ok = Bfile_RenameEntry(temporary, target) == 0; }
 	free(bytes);
 	return ok;
 }
@@ -539,7 +540,8 @@ bool saveBackupImport(const char* romFilename, unsigned char romChecksum0, unsig
 	strcpy(tempText, targetText); strcat(tempText, ".tmp");
 	unsigned short target[256], temporary[256];
 	storageToName(targetText, target); storageToName(tempText, temporary);
-	bool written = storageWriteTemporaryVerified(temporary, bytes, (unsigned int)size);\n\tif (written) written = Bfile_RenameEntry(temporary, target) == 0;
+	bool written = storageWriteTemporaryVerified(temporary, bytes, (unsigned int)size);
+	if (written) written = Bfile_RenameEntry(temporary, target) == 0;
 	free(bytes);
 	if (!written) return false;
 	if (!saveCatalogAdd(&catalog, backupName, filename, 0, payloadSize) ||
