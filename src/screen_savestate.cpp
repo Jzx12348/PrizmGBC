@@ -1,6 +1,7 @@
 #include "platform.h"
 #include "screen_savestate.h"
 #include "screen_play.h"
+#include "memory.h"
 #include "savestate_storage.h"
 
 static int backupEntryAt(const save_backup_catalog* catalog, int ordinal) {
