@@ -82,7 +82,7 @@ jobs:
             - **Backup count:** the Save State Manager displays the per-game count. Up to eight automatic names are supported.
             - **Backup browser and integrity status:** LEFT/RIGHT switches between slots and backups; UP/DOWN selects entries. The selected PGSB file is checked for ROM identity, header CRC, payload CRC and file length.
             - **Rename and delete:** F2 opens a bounded name editor; F4 requires confirmation and removes only the selected backup.
-            - **Protected restore:** EXE restores a validated backup to the selected manual slot through a verified temporary file, retaining the previous valid primary as recovery.
+            - **Protected restore:** EXE restores a validated backup to the selected manual slot through a verified temporary file, retaining the previous valid primary as recovery and invalidating the old slot thumbnail.
             - **Portable import/export:** F1 imports `PRIZMIMP.PGS` from the storage root; F3 exports `PRIZMEXP.PGS`.
             - **Storage visibility:** shows free storage and checks available space before large temporary writes.
 
