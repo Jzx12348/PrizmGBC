@@ -234,7 +234,7 @@ void emulator_type::run() {
 				if (curScreen == 0) ((screen_rom*)screens[0])->handleCollections();
 				break;
 			case KEY_CTRL_F1:
-				if (curScreen == 0) screens[curScreen]->handleF1();
+				if (curScreen == 0 || curScreen == 4) screens[curScreen]->handleF1();
 				else tryScreenChange(1);
 				break;
 			case KEY_CTRL_F2:
