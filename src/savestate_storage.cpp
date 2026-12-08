@@ -2,6 +2,8 @@
 #include "savestate_storage.h"
 #include "savestate_backup.h"
 
+static bool storageGetFreeSpace(unsigned int* bytesAvailable);
+
 static void storageBuildCatalogPath(const char* romFilename, char* output) {
 	strcpy(output, "\\\\fls0\\");
 	strcat(output, romFilename);
@@ -225,6 +227,11 @@ bool saveBackupCreateFromState(const char* romFilename,
 	storageToName(temporaryPath, temporary);
 	Bfile_DeleteEntry(temporary);
 	size_t createSize = SAVE_BACKUP_HEADER_SIZE + expectedStateSize;
+	unsigned int freeBytes = 0;
+	if (storageGetFreeSpace(&freeBytes) && freeBytes < (unsigned int)createSize + 2048) {
+		free(payload);
+		return false;
+	}
 	if (Bfile_CreateEntry_OS(temporary, CREATEMODE_FILE, &createSize)) {
 		free(payload);
 		return false;
@@ -513,6 +520,12 @@ bool saveBackupExport(const char* romFilename, int entryIndex) {
 	unsigned char* bytes = (unsigned char*)malloc((unsigned int)size);
 	if (!bytes) { Bfile_CloseFile_OS(handle); return false; }
 	Bfile_ReadFile_OS(handle, bytes, size, -1); Bfile_CloseFile_OS(handle);
+	const unsigned char* payload = 0;
+	unsigned int payloadSize = 0;
+	if (!saveBackupValidate(bytes, (unsigned int)size, romFilename, bytes[16], bytes[17], &payload, &payloadSize)) {
+		free(bytes);
+		return false;
+	}
 	bool ok = storageWriteTemporaryVerified(temporary, bytes, (unsigned int)size);
 	if (ok) { Bfile_DeleteEntry(target); ok = Bfile_RenameEntry(temporary, target) == 0; }
 	free(bytes);
