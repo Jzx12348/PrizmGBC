@@ -305,7 +305,7 @@ static bool storageReadBackupFile(const char* filename, const char* romFilename,
 
 static bool storageGetFreeSpace(unsigned int* bytesAvailable) {
 	if (!bytesAvailable) return false;
-	static const unsigned short mediaPath[] = { '\\\\', '\\\\', 'f', 'l', 's', '0', 0 };
+	static const unsigned short mediaPath[] = { 92, 92, 'f', 'l', 's', '0', 0 };
 	int freeSpace[2] = { 0, 0 };
 	int result = Bfile_GetMediaFree_OS((unsigned short*)mediaPath, freeSpace);
 	if (result < 0) return false;
