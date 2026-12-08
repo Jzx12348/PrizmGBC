@@ -719,6 +719,19 @@ bool emulator_type::createNamedBackup(int slot, const char* name) {
 		expectedSize, cart[0x14E], cart[0x14F]);
 }
 
+bool emulator_type::restoreNamedBackup(int backupIndex) {
+	if (backupIndex < 0 || backupIndex >= SAVE_CATALOG_MAX_BACKUPS || !settings.selectedRom[0] || !mbc.romFile) return false;
+	unsigned char previousSlot = settings.saveSlot;
+	unsigned short primary[256], recovery[256];
+	fillSaveStatePath(primary);
+	fillSaveStateSiblingPath(recovery, ".bak");
+	unsigned int ramSize = 0;
+	unsigned int expectedSize = (unsigned int)getSaveStateSize(ramSize);
+	bool restored = saveBackupRestore(settings.selectedRom, backupIndex, primary, recovery, expectedSize, cart[0x14E], cart[0x14F]);
+	settings.saveSlot = previousSlot;
+	return restored;
+}
+
 bool emulator_type::hasSaveStateRecovery(int slot) {
 	if (slot < 0 || slot > 2 || !settings.selectedRom[0]) return false;
 	unsigned char previousSlot = settings.saveSlot;
