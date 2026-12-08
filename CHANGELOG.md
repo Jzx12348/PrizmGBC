@@ -1,9 +1,15 @@
 # Changelog
 
-## v1.6.0 development · Backup Manager browsing
+## v1.6.0 development · Backup Manager
 
-- Added a named-backup browser to the Save State Manager. LEFT/RIGHT switches between manual slots and the catalogue list; UP/DOWN selects entries.
-- The list displays stored backup names and payload sizes. File-level validation, rename/delete and restore actions remain in progress.
+- Added file-level PGSB validation in the backup browser, including missing, invalid and valid states.
+- Added backup rename with a bounded name editor and a recoverable temporary-file replacement.
+- Added backup deletion that updates the PGBI catalogue and removes only the selected backup file.
+- Added protected restore to the selected manual slot. The backup is validated first, the new state is staged and verified, and the previous valid primary state is retained as recovery.
+- Added portable import from `PRIZMIMP.PGS` and export to `PRIZMEXP.PGS` in calculator storage root. Import rejects incompatible ROM identities and invalid containers.
+- Added free-storage reporting and a preflight capacity check before large temporary writes.
+- Added recovery for an interrupted backup rename by restoring the preserved `.old` file when the active filename is missing.
+- Physical fx-CG50 validation and power-loss testing remain outstanding.
 
 ## Website update · 2026-12-08
 
@@ -20,7 +26,7 @@ All notable user-facing changes to PrizmGBC are documented here. New development
 - **Backup parser tests:** added host-side coverage for corruption, truncation, unsupported versions, wrong-ROM/checksum files, invalid names and payload limits.
 - **Calculator-side backup catalogue:** PGBI catalogues now persist on calculator storage through verified temporary-file writes with a recovery companion.
 - **Named backup creation:** F2 in the Save State Manager creates a real PGSB backup from the selected manual slot, verifies the written file, then commits the catalogue. It can use the slot's recovery copy when the primary state is unavailable. The manager displays the current per-game backup count; up to eight backups are supported and receive automatic names.
-- Backup rename/delete controls, portable import/export, protected restore and storage reporting remain in development. Physical fx-CG50 validation is outstanding. See [docs/ROADMAP_v1.6.0.md](docs/ROADMAP_v1.6.0.md).
+- Physical fx-CG50 validation, interruption testing, import/export round trips and restore rollback tests remain outstanding. See [docs/ROADMAP_v1.6.0.md](docs/ROADMAP_v1.6.0.md).
 
 ## v1.5.0 - 2026-12-08
 
