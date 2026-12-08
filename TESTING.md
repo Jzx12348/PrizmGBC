@@ -22,10 +22,10 @@ Regression testing from v1.4.0 remains important. Continue checking all four the
 - [x] Inspect the selected PGSB file and distinguish valid, missing and invalid files while a game is loaded.
 - [x] Rename a backup and update both the catalogue entry and PGSB header with a staged replacement.
 - [x] Delete a selected backup after confirmation, without touching manual slots or unrelated files.
-- [x] Restore a validated backup to the selected manual slot using a verified temporary state and recovery copy.
+- [x] Restore a validated backup to the selected manual slot using a verified temporary state and recovery copy; invalidate the old slot thumbnail.
 - [x] Import from `PRIZMIMP.PGS` and export to `PRIZMEXP.PGS` in the calculator storage root.
 - [x] Display available storage and refuse large temporary writes when the reported free space is insufficient.
-- [ ] On fx-CG50, test the full browse, rename, delete, import, export and restore flow after a full add-in restart.
+- [ ] On fx-CG50, test the full browse, rename, delete, import, export and restore flow after a full add-in restart, including thumbnail invalidation after restore.
 - [ ] Test malformed, truncated, wrong-ROM and CRC-invalid import files. Confirm the current manual slot remains unchanged.
 - [ ] Interrupt rename, delete, import, export and restore at practical commit boundaries. Confirm recovery behaviour and absence of catalogue entries pointing to incomplete files.
 - [ ] Confirm exported `PRIZMEXP.PGS` can be copied to a computer, renamed to `PRIZMIMP.PGS`, transferred back and imported for the same ROM.
