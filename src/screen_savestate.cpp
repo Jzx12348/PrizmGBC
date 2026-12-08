@@ -3,6 +3,16 @@
 #include "screen_play.h"
 #include "savestate_storage.h"
 
+static int backupEntryAt(const save_backup_catalog* catalog, int ordinal) {
+	if (!catalog || ordinal < 0) return -1;
+	int seen = 0;
+	for (int i = 0; i < SAVE_CATALOG_MAX_BACKUPS; i++) {
+		if (!catalog->entries[i].used) continue;
+		if (seen++ == ordinal) return i;
+	}
+	return -1;
+}
+
 void screen_savestate::setup() {
 	selectedSlot = 0;
 	selectedBackup = 0;
@@ -39,6 +49,38 @@ void screen_savestate::select() {
 	selectedSlot = emulator.settings.saveSlot < 3 ? emulator.settings.saveSlot : 0;
 	loadSelectedPreview();
 	draw();
+}
+
+int screen_savestate::selectedBackupEntryIndex() {
+	save_backup_catalog catalog;
+	if (!saveBackupCatalogLoad(emulator.settings.selectedRom, &catalog)) return -1;
+	return backupEntryAt(&catalog, selectedBackup);
+}
+
+bool screen_savestate::promptBackupName(char* name, unsigned int capacity) {
+	if (!name || capacity < 2) return false;
+	unsigned int length = 0;
+	name[0] = 0;
+	while (true) {
+		ResolveBG(bg_menu);
+		Print(18, 62, "RENAME BACKUP", false, getUIAccentColor());
+		Print(18, 88, "TYPE A NAME, EXE TO SAVE", false, getUITextColor());
+		Print(18, 116, name, true, getUIAccentColor());
+		Print(18, 160, "DEL: ERASE   EXIT: CANCEL", false, getUISecondaryTextColor());
+		DrawFrame(0);
+		int key = 0;
+		GetKey(&key);
+		if (key == KEY_CTRL_EXIT) return false;
+		if (key == KEY_CTRL_EXE) return length > 0;
+		if (key == KEY_CTRL_DEL) { if (length) name[--length] = 0; continue; }
+		char ch = 0;
+		if (key >= KEY_CHAR_A && key <= KEY_CHAR_Z) ch = (char)key;
+		else if (key >= KEY_CHAR_0 && key <= KEY_CHAR_9) ch = (char)key;
+		else if (key == KEY_CHAR_SPACE) ch = ' ';
+		else if (key == KEY_CHAR_MINUS) ch = '-';
+		else if (key == KEY_CHAR_PLUS) ch = '_';
+		if (ch && length + 1 < capacity) { name[length++] = ch; name[length] = 0; }
+	}
 }
 
 void screen_savestate::postStateChange() {
@@ -123,40 +165,40 @@ void screen_savestate::draw() {
 		int visible = 5;
 		int firstVisible = selectedBackup >= visible ? selectedBackup - visible + 1 : 0;
 		for (int row = 0; row < visible; row++) {
-			int i = firstVisible + row;
+			int ordinal = firstVisible + row;
+			int index = backupEntryAt(&backupCatalog, ordinal);
 			int y = 99 + row * 15;
-			if (i < backupCatalog.count) {
-				const save_catalog_entry* entry = &backupCatalog.entries[i];
-				if (!entry->used) continue;
-				if (i == selectedBackup) {
+			if (index >= 0) {
+				const save_catalog_entry* entry = &backupCatalog.entries[index];
+				if (ordinal == selectedBackup) {
 					display_fill highlight;
 					highlight.x1 = 15; highlight.x2 = 365; highlight.y1 = y - 3; highlight.y2 = y + 11; highlight.mode = 1;
 					Bdisp_AreaClr(&highlight, 1, getUISelectionColor());
 				}
 				char sizeText[20];
 				sprintf(sizeText, "%u KB", (entry->payloadSize + 1023) / 1024);
-				Print(24, y, entry->name, i == selectedBackup, getUITextColor());
+				Print(24, y, entry->name, ordinal == selectedBackup, getUITextColor());
 				Print(290, y, sizeText, false, getUISecondaryTextColor());
+				const char* integrity = "UNCHECKED";
+				if (active) {
+					save_backup_status state = saveBackupInspect(emulator.settings.selectedRom, index, cart[0x14E], cart[0x14F]);
+					integrity = state == SAVE_BACKUP_VALID ? "VALID" : (state == SAVE_BACKUP_MISSING ? "MISSING" : "INVALID");
+				}
+				if (ordinal == selectedBackup) Print(24, 178, integrity, false, integrity[0] == 'V' ? getUIAccentColor() : getUIWarningColor());
 			}
 		}
 		if (!backupCatalog.count) Print(24, 112, "NO NAMED BACKUPS", false, getUISecondaryTextColor());
-		if (backupCatalog.count && selectedBackup < backupCatalog.count) {
-			const save_catalog_entry* entry = &backupCatalog.entries[selectedBackup];
-			char detail[32];
-			sprintf(detail, "SELECTED: %s", entry->name);
-			Print(20, 178, detail, false, getUIAccentColor());
-		}
 	}
 
 	display_fill footer;
 	footer.x1 = 0; footer.x2 = 383; footer.y1 = 192; footer.y2 = 215; footer.mode = 1;
 	Bdisp_AreaClr(&footer, 1, getUIHeaderColor());
-	Print(8, 198, "L/R VIEW  UP/DN", false, getUISecondaryTextColor());
-	Print(130, 198, "F2 BACKUP", false, getUIAccentColor());
-	Print(194, 198, "F3 SAVE", false, getUIWarningColor());
-	Print(278, 198, "F4 LOAD", false, getUIAccentColor());
+	Print(8, 198, "L/R VIEW UP/DN", false, getUISecondaryTextColor());
+	Print(112, 198, backupView ? "F1 IMPORT" : "F2 BACKUP", false, getUIAccentColor());
+	Print(205, 198, backupView ? "F3 EXPORT" : "F3 SAVE", false, getUIWarningColor());
+	Print(290, 198, backupView ? "F4 DELETE" : "F4 LOAD", false, getUIAccentColor());
 	Print(350, 198, "F1", false, getUISecondaryTextColor());
-	if (statusMessage[0]) if (statusMessage[0] && !backupView) Print(20, 178, statusMessage, false, getUIWarningColor());
+	if (statusMessage[0] && (!backupView || !backupCatalog.count)) Print(20, 178, statusMessage, false, getUIWarningColor());
 	DrawFrame(0);
 }
 
@@ -186,13 +228,41 @@ void screen_savestate::handleLeft() { backupView = false; draw(); }
 void screen_savestate::handleRight() { backupView = true; selectedBackup = 0; draw(); }
 
 void screen_savestate::handleSelect() {
-	if (backupView) { draw(); return; }
+	if (backupView) {
+		int index = selectedBackupEntryIndex();
+		if (!hasActiveGame() || index < 0) { strcpy(statusMessage, "LOAD GAME TO RESTORE"); draw(); return; }
+		if (saveBackupInspect(emulator.settings.selectedRom, index, cart[0x14E], cart[0x14F]) != SAVE_BACKUP_VALID) {
+			strcpy(statusMessage, "BACKUP NOT VALID"); draw(); return;
+		}
+		if (emulator.restoreNamedBackup(index)) strcpy(statusMessage, "BACKUP RESTORED");
+		else strcpy(statusMessage, "RESTORE FAILED");
+		draw(); return;
+	}
 	emulator.settings.saveSlot = (unsigned char)selectedSlot;
 	emulator.saveSettings();
 	draw();
 }
 
+void screen_savestate::handleF1() {
+	if (!backupView) return;
+	if (!hasActiveGame()) { strcpy(statusMessage, "LOAD A GAME TO IMPORT"); draw(); return; }
+	if (saveBackupImport(emulator.settings.selectedRom, cart[0x14E], cart[0x14F])) {
+		selectedBackup = 0; strcpy(statusMessage, "IMPORT COMPLETE");
+	} else strcpy(statusMessage, "IMPORT FAILED: PRIZMIMP.PGS");
+	draw();
+}
+
 void screen_savestate::handleF2() {
+	if (backupView) {
+		int index = selectedBackupEntryIndex();
+		if (index < 0) { strcpy(statusMessage, "NO BACKUP SELECTED"); draw(); return; }
+		char newName[SAVE_CATALOG_NAME_SIZE];
+		if (!promptBackupName(newName, sizeof(newName))) { draw(); return; }
+		if (saveBackupRename(emulator.settings.selectedRom, index, newName, cart[0x14E], cart[0x14F]))
+			strcpy(statusMessage, "BACKUP RENAMED");
+		else strcpy(statusMessage, "RENAME FAILED");
+		draw(); return;
+	}
 	if (!hasActiveGame()) {
 		strcpy(statusMessage, "LOAD A GAME FIRST");
 		draw();
@@ -236,6 +306,13 @@ void screen_savestate::handleF2() {
 }
 
 void screen_savestate::handleF3() {
+	if (backupView) {
+		int index = selectedBackupEntryIndex();
+		if (index >= 0 && saveBackupExport(emulator.settings.selectedRom, index))
+			strcpy(statusMessage, "EXPORTED PRIZMEXP.PGS");
+		else strcpy(statusMessage, "EXPORT FAILED");
+		draw(); return;
+	}
 	if (!hasActiveGame()) {
 		draw();
 		return;
@@ -248,6 +325,18 @@ void screen_savestate::handleF3() {
 }
 
 void screen_savestate::handleF4() {
+	if (backupView) {
+		int index = selectedBackupEntryIndex();
+		if (index < 0) { strcpy(statusMessage, "NO BACKUP SELECTED"); draw(); return; }
+		if (strcmp(statusMessage, "CONFIRM DELETE WITH F4")) {
+			strcpy(statusMessage, "CONFIRM DELETE WITH F4"); draw(); return;
+		}
+		if (saveBackupDelete(emulator.settings.selectedRom, index)) {
+			strcpy(statusMessage, "BACKUP DELETED");
+			if (selectedBackup >= 1) selectedBackup--;
+		} else strcpy(statusMessage, "DELETE FAILED");
+		draw(); return;
+	}
 	if (!hasActiveGame() || !emulator.hasSaveState(selectedSlot)) {
 		draw();
 		return;
