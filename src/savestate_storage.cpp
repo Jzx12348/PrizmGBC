@@ -367,19 +367,22 @@ save_backup_status saveBackupInspect(const char* romFilename, int entryIndex,
 	save_backup_catalog catalog;
 	if (!saveBackupCatalogLoad(romFilename, &catalog) ||
 		!catalog.entries[entryIndex].used) return SAVE_BACKUP_MISSING;
-	char path[256];
-	storageBuildBackupPath(catalog.entries[entryIndex].filename, path);
-	unsigned short nativePath[256];
-	storageToName(path, nativePath);
-	int handle = Bfile_OpenFile_OS(nativePath, READ, 0);
-	if (handle < 0) return SAVE_BACKUP_MISSING;
-	Bfile_CloseFile_OS(handle);
 	unsigned char* bytes = 0;
 	unsigned int size = 0;
 	bool valid = storageReadBackupFile(catalog.entries[entryIndex].filename,
 		romFilename, romChecksum0, romChecksum1, &bytes, &size);
 	if (bytes) free(bytes);
-	return valid ? SAVE_BACKUP_VALID : SAVE_BACKUP_INVALID;
+	if (valid) return SAVE_BACKUP_VALID;
+	char path[256], oldPath[260];
+	storageBuildBackupPath(catalog.entries[entryIndex].filename, path);
+	strcpy(oldPath, path); strcat(oldPath, ".old");
+	unsigned short nativePath[256], nativeOld[256];
+	storageToName(path, nativePath); storageToName(oldPath, nativeOld);
+	int handle = Bfile_OpenFile_OS(nativePath, READ, 0);
+	if (handle >= 0) { Bfile_CloseFile_OS(handle); return SAVE_BACKUP_INVALID; }
+	handle = Bfile_OpenFile_OS(nativeOld, READ, 0);
+	if (handle >= 0) { Bfile_CloseFile_OS(handle); return SAVE_BACKUP_INVALID; }
+	return SAVE_BACKUP_MISSING;
 }
 
 bool saveBackupRename(const char* romFilename, int entryIndex, const char* newName,
@@ -439,11 +442,22 @@ bool saveBackupDelete(const char* romFilename, int entryIndex) {
 	strcpy(name, catalog.entries[entryIndex].name);
 	if (!saveCatalogRemove(&catalog, name) ||
 		!saveBackupCatalogSave(romFilename, &catalog)) return false;
-	char path[256];
+	char path[256], oldPath[260], tempPath[260];
 	storageBuildBackupPath(filename, path);
-	unsigned short nativePath[256];
-	storageToName(path, nativePath);
-	if (Bfile_DeleteEntry(nativePath)) {
+	strcpy(oldPath, path); strcat(oldPath, ".old");
+	strcpy(tempPath, path); strcat(tempPath, ".tmp");
+	unsigned short nativePath[256], nativeOld[256], nativeTemp[256];
+	storageToName(path, nativePath); storageToName(oldPath, nativeOld); storageToName(tempPath, nativeTemp);
+	Bfile_DeleteEntry(nativePath);
+	Bfile_DeleteEntry(nativeOld);
+	Bfile_DeleteEntry(nativeTemp);
+	int handle = Bfile_OpenFile_OS(nativePath, READ, 0);
+	if (handle >= 0) Bfile_CloseFile_OS(handle);
+	int oldHandle = Bfile_OpenFile_OS(nativeOld, READ, 0);
+	if (oldHandle >= 0) Bfile_CloseFile_OS(oldHandle);
+	int tempHandle = Bfile_OpenFile_OS(nativeTemp, READ, 0);
+	if (tempHandle >= 0) Bfile_CloseFile_OS(tempHandle);
+	if (handle >= 0 || oldHandle >= 0 || tempHandle >= 0) {
 		saveBackupCatalogSave(romFilename, &previous);
 		return false;
 	}
