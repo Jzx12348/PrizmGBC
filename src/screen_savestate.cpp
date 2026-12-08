@@ -234,7 +234,7 @@ void screen_savestate::handleSelect() {
 		if (saveBackupInspect(emulator.settings.selectedRom, index, cart[0x14E], cart[0x14F]) != SAVE_BACKUP_VALID) {
 			strcpy(statusMessage, "BACKUP NOT VALID"); draw(); return;
 		}
-		if (emulator.restoreNamedBackup(index)) strcpy(statusMessage, "BACKUP RESTORED");
+		if (emulator.restoreNamedBackup(selectedSlot, index)) strcpy(statusMessage, "BACKUP RESTORED");
 		else strcpy(statusMessage, "RESTORE FAILED");
 		draw(); return;
 	}
