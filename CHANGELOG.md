@@ -97,3 +97,6 @@ For earlier project history, see the Git history and [published releases](https:
 - Make `PRIZMEXP.PGS` replacement rollback-safe and recover interrupted export swaps.
 - Avoid import filename collisions with existing backups and orphaned temporary files.
 - Guard backup rename when no game is loaded.
+
+- Record and display backup creation time as local `HH:MM` when the calculator RTC provides it; older or imported entries without a time display `--:--`.
+- Prevent the selected-backup integrity label from overlapping action feedback.
