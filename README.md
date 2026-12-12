@@ -46,7 +46,7 @@ The active development build expands the save-state manager while keeping the th
 - Transactional manual and Quick Resume writes with read-back verification and recovery copies.
 - PGSB v1 portable backup files with ROM identity, payload length and CRC-32 validation.
 - Up to eight named backups per game, persisted in a recoverable PGBI catalogue.
-- Backup browser with per-file VALID, MISSING and INVALID checks when a game is loaded.
+- Backup browser with per-file VALID, MISSING and INVALID checks when a game is loaded, plus recorded local creation time and file size.
 - Rename, delete, protected restore to the selected manual slot, and free-storage reporting.
 - Import and export through calculator storage root files: copy a compatible backup to `PRIZMIMP.PGS` to import; export writes `PRIZMEXP.PGS`.
 
@@ -252,7 +252,7 @@ See the [v1.5.0 release notes](RELEASE_NOTES_v1.5.0.md), [testing guide](TESTING
 
 **Implemented first:** manual slots and Quick Resume now use temporary-file writes with read-back verification and retain a previous valid state as a recovery copy. The loader can fall back to that copy if the primary file is missing, truncated or belongs to another ROM. The Save State Manager identifies slots with a recovery copy. A portable PGSB v1 backup-container format is also in place, with ROM identity, payload length, header and payload CRC-32 validation. Its host-side regression tests pass in CI and cover CRC-32, corrupt, truncated, unsupported and mismatched data. Physical calculator validation remains outstanding.
 
-**Calculator integration implemented in the development build:** the PGBI catalogue persists on calculator storage with verified temporary-file writes and a recovery companion. The Save State Manager supports creating, browsing, validating, renaming, deleting, importing, exporting and restoring up to eight named backups per game. Restore preserves the previous valid manual slot as a recovery copy, and the manager reports available storage. Corrupt backup primaries can fall back to validated `.old` copies, export replacement is rollback-safe, and import avoids existing or orphaned destination files. Physical fx-CG50 validation, interruption testing and import/export round trips remain outstanding. See the [v1.6.0 development roadmap](docs/ROADMAP_v1.6.0.md) for scope and acceptance criteria.
+**Calculator integration implemented in the development build:** the PGBI catalogue persists on calculator storage with verified temporary-file writes and a recovery companion. The Save State Manager supports creating, browsing, validating, renaming, deleting, importing, exporting and restoring up to eight named backups per game. Restore preserves the previous valid manual slot as a recovery copy, and the manager reports available storage. New backups record the calculator's local time-of-day (`HH:MM`) where available, without claiming a calendar date. Corrupt backup primaries can fall back to validated `.old` copies, export replacement is rollback-safe, and import avoids existing or orphaned destination files. Physical fx-CG50 validation, interruption testing and import/export round trips remain outstanding. See the [v1.6.0 development roadmap](docs/ROADMAP_v1.6.0.md) for scope and acceptance criteria.
 
 ### v1.7.0 · Emulator Performance
 
