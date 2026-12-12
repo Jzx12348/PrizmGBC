@@ -164,3 +164,6 @@ Thank you for helping make PrizmGBC more reliable.
 - [ ] Interrupt export after the old export is moved aside; the next export attempt must recover the previous file before proceeding.
 - [ ] Place an orphaned import destination or `.tmp` file beside the ROM; importing must select another unused filename and must not overwrite the orphan.
 - [ ] Attempt backup rename with no game loaded; the UI must show a clear message and must not read cartridge checksum data.
+
+- [ ] Create a named backup and confirm the displayed `HH:MM` matches the calculator's local time; older/imported entries with no timestamp should display `--:--`.
+- [ ] Trigger backup actions and confirm status feedback does not overlap the selected backup's integrity label.
