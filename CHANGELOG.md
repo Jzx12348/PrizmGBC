@@ -89,3 +89,11 @@ All notable user-facing changes to PrizmGBC are documented here. New development
 ---
 
 For earlier project history, see the Git history and [published releases](https://github.com/Jzx12348/PrizmGBC/releases).
+
+
+## v1.6.0 development follow-up
+
+- Harden named-backup reads so a corrupt primary can fall back to a validated `.old` recovery copy.
+- Make `PRIZMEXP.PGS` replacement rollback-safe and recover interrupted export swaps.
+- Avoid import filename collisions with existing backups and orphaned temporary files.
+- Guard backup rename when no game is loaded.
