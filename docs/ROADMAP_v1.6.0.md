@@ -73,4 +73,4 @@ The Windows SDK build, library metadata tests, PGSB container tests, PGBI catalo
 
 **Additional host/source-level hardening implemented: corrupt-primary recovery fallback, rollback-safe export replacement, interrupted-export recovery, collision-safe import filenames and a no-active-game rename guard. These paths still require calculator-side validation.
 
-**Remaining release gate:**** physical fx-CG50 validation, power-loss/interruption tests, import/export round trips, restore rollback checks and storage-limit tests. The host build cannot verify Bfile behaviour on real hardware. Stable v1.6.0 must wait until those checks have been completed.
+**Remaining release gate:** physical fx-CG50 validation, power-loss/interruption tests, import/export round trips, restore rollback checks and storage-limit tests. The host build cannot verify Bfile behaviour on real hardware. Stable v1.6.0 must wait until those checks have been completed.
