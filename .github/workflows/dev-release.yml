@@ -85,6 +85,9 @@ jobs:
             - **Protected restore:** EXE restores a validated backup to the selected manual slot through a verified temporary file, retaining the previous valid primary as recovery and invalidating the old slot thumbnail.
             - **Portable import/export:** F1 imports `PRIZMIMP.PGS` from the storage root; F3 exports `PRIZMEXP.PGS`.
             - **Storage visibility:** shows free storage and checks available space before large temporary writes.
+            - **Recovery hardening:** corrupt backup primaries fall back to validated `.old` copies; export replacement preserves the previous file and repairs interrupted swaps.
+            - **Collision-safe imports:** import skips existing backup filenames and orphaned temporary files rather than overwriting them.
+            - **Backup timestamps:** records local `HH:MM` time where available, without displaying an unreliable calendar date.
 
             Physical fx-CG50 validation, interrupted-operation testing and import/export round-trip checks remain outstanding. See the [v1.6.0 roadmap](https://github.com/Jzx12348/PrizmGBC/blob/master/docs/ROADMAP_v1.6.0.md).
 
