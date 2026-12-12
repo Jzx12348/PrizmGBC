@@ -168,7 +168,8 @@ void screen_savestate::draw() {
 	} else {
 		Print(20, 62, "BACKUP LIBRARY", false, getUIAccentColor());
 		Print(20, 80, "NAME", false, getUISecondaryTextColor());
-		Print(285, 80, "SIZE", false, getUISecondaryTextColor());
+		Print(210, 80, "TIME", false, getUISecondaryTextColor());
+		Print(290, 80, "SIZE", false, getUISecondaryTextColor());
 		int visible = 5;
 		int firstVisible = selectedBackup >= visible ? selectedBackup - visible + 1 : 0;
 		for (int row = 0; row < visible; row++) {
@@ -183,11 +184,17 @@ void screen_savestate::draw() {
 					Bdisp_AreaClr(&highlight, 1, getUISelectionColor());
 				}
 				char sizeText[20];
+				char timeText[8];
 				sprintf(sizeText, "%u KB", (entry->payloadSize + 1023) / 1024);
+				if (entry->timestamp > 0 && entry->timestamp <= 86400) {
+					unsigned int seconds = entry->timestamp - 1;
+					sprintf(timeText, "%02u:%02u", seconds / 3600, (seconds / 60) % 60);
+				} else strcpy(timeText, "--:--");
 				Print(24, y, entry->name, ordinal == selectedBackup, getUITextColor());
+				Print(210, y, timeText, false, getUISecondaryTextColor());
 				Print(290, y, sizeText, false, getUISecondaryTextColor());
 				const char* integrity = "UNCHECKED";
-				if (active && ordinal == selectedBackup) {
+				if (active && ordinal == selectedBackup && !statusMessage[0]) {
 					save_backup_status state = saveBackupInspect(emulator.settings.selectedRom, index, cart[0x14E], cart[0x14F]);
 					integrity = state == SAVE_BACKUP_VALID ? "VALID" : (state == SAVE_BACKUP_MISSING ? "MISSING" : "INVALID");
 				}
