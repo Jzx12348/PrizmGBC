@@ -275,24 +275,10 @@ bool saveBackupCreateFromState(const char* romFilename,
 }
 
 
-static bool storageReadBackupFile(const char* filename, const char* romFilename,
-	unsigned char checksum0, unsigned char checksum1,
+static bool storageReadAndValidateBackup(const unsigned short* path,
+	const char* romFilename, unsigned char checksum0, unsigned char checksum1,
 	unsigned char** bytesOut, unsigned int* sizeOut) {
-	if (bytesOut) *bytesOut = 0;
-	if (sizeOut) *sizeOut = 0;
-	if (!filename || !romFilename || !bytesOut || !sizeOut) return false;
-	char path[256], oldPath[260];
-	storageBuildBackupPath(filename, path);
-	strcpy(oldPath, path); strcat(oldPath, ".old");
-	unsigned short nativePath[256], nativeOld[256];
-	storageToName(path, nativePath);
-	storageToName(oldPath, nativeOld);
-	int handle = Bfile_OpenFile_OS(nativePath, READ, 0);
-	bool recoveredOld = false;
-	if (handle < 0) {
-		handle = Bfile_OpenFile_OS(nativeOld, READ, 0);
-		recoveredOld = handle >= 0;
-	}
+	int handle = Bfile_OpenFile_OS(path, READ, 0);
 	if (handle < 0) return false;
 	int fileSize = Bfile_GetFileSize_OS(handle);
 	if (fileSize < SAVE_BACKUP_HEADER_SIZE ||
@@ -311,15 +297,37 @@ static bool storageReadBackupFile(const char* filename, const char* romFilename,
 		free(bytes);
 		return false;
 	}
-	if (recoveredOld) {
-		// Complete an interrupted rename by restoring the last known-good file.
-		if (Bfile_RenameEntry(nativeOld, nativePath)) {
-			free(bytes);
-			return false;
-		}
-	}
 	*bytesOut = bytes;
 	*sizeOut = (unsigned int)fileSize;
+	return true;
+}
+
+static bool storageReadBackupFile(const char* filename, const char* romFilename,
+	unsigned char checksum0, unsigned char checksum1,
+	unsigned char** bytesOut, unsigned int* sizeOut) {
+	if (bytesOut) *bytesOut = 0;
+	if (sizeOut) *sizeOut = 0;
+	if (!filename || !romFilename || !bytesOut || !sizeOut) return false;
+	char path[256], oldPath[260];
+	storageBuildBackupPath(filename, path);
+	strcpy(oldPath, path); strcat(oldPath, ".old");
+	unsigned short nativePath[256], nativeOld[256];
+	storageToName(path, nativePath);
+	storageToName(oldPath, nativeOld);
+
+	// Prefer the active file, but do not let a readable, corrupt replacement
+	// hide the previous verified copy left by an interrupted rename.
+	if (storageReadAndValidateBackup(nativePath, romFilename, checksum0,
+		checksum1, bytesOut, sizeOut)) return true;
+
+	if (!storageReadAndValidateBackup(nativeOld, romFilename, checksum0,
+		checksum1, bytesOut, sizeOut)) return false;
+
+	// The recovery copy is already validated in memory. Repair the filename
+	// where possible; if the rename fails, the validated bytes remain usable
+	// and the .old copy is left intact for the next attempt.
+	Bfile_DeleteEntry(nativePath);
+	Bfile_RenameEntry(nativeOld, nativePath);
 	return true;
 }
 
@@ -532,12 +540,28 @@ bool saveBackupExport(const char* romFilename, int entryIndex) {
 	if (!romFilename || entryIndex < 0 || entryIndex >= SAVE_CATALOG_MAX_BACKUPS) return false;
 	save_backup_catalog catalog;
 	if (!saveBackupCatalogLoad(romFilename, &catalog) || !catalog.entries[entryIndex].used) return false;
-	char sourceText[256], targetText[256], tempText[260];
+	char sourceText[256], targetText[256], tempText[260], oldText[260];
 	storageBuildBackupPath(catalog.entries[entryIndex].filename, sourceText);
 	strcpy(targetText, "\\\\fls0\\PRIZMEXP.PGS");
 	strcpy(tempText, targetText); strcat(tempText, ".tmp");
-	unsigned short source[256], target[256], temporary[256];
-	storageToName(sourceText, source); storageToName(targetText, target); storageToName(tempText, temporary);
+	strcpy(oldText, targetText); strcat(oldText, ".old");
+	unsigned short source[256], target[256], temporary[256], previous[256];
+	storageToName(sourceText, source); storageToName(targetText, target);
+	storageToName(tempText, temporary); storageToName(oldText, previous);
+
+	// Recover an interrupted previous export before starting another one.
+	int targetHandle = Bfile_OpenFile_OS(target, READ, 0);
+	bool targetExists = targetHandle >= 0;
+	if (targetHandle >= 0) Bfile_CloseFile_OS(targetHandle);
+	int oldHandle = Bfile_OpenFile_OS(previous, READ, 0);
+	bool oldExists = oldHandle >= 0;
+	if (oldHandle >= 0) Bfile_CloseFile_OS(oldHandle);
+	if (!targetExists && oldExists) {
+		if (Bfile_RenameEntry(previous, target)) return false;
+		oldExists = false;
+	}
+	if (targetExists && oldExists) Bfile_DeleteEntry(previous);
+
 	int handle = Bfile_OpenFile_OS(source, READ, 0);
 	if (handle < 0) return false;
 	int size = Bfile_GetFileSize_OS(handle);
@@ -554,9 +578,26 @@ bool saveBackupExport(const char* romFilename, int entryIndex) {
 		return false;
 	}
 	bool ok = storageWriteTemporaryVerified(temporary, bytes, (unsigned int)size);
-	if (ok) { Bfile_DeleteEntry(target); ok = Bfile_RenameEntry(temporary, target) == 0; }
 	free(bytes);
-	return ok;
+	if (!ok) return false;
+
+	targetHandle = Bfile_OpenFile_OS(target, READ, 0);
+	targetExists = targetHandle >= 0;
+	if (targetHandle >= 0) Bfile_CloseFile_OS(targetHandle);
+	if (targetExists) {
+		Bfile_DeleteEntry(previous);
+		if (Bfile_RenameEntry(target, previous)) {
+			Bfile_DeleteEntry(temporary);
+			return false;
+		}
+	}
+	if (Bfile_RenameEntry(temporary, target)) {
+		if (targetExists) Bfile_RenameEntry(previous, target);
+		Bfile_DeleteEntry(temporary);
+		return false;
+	}
+	Bfile_DeleteEntry(previous);
+	return true;
 }
 
 bool saveBackupImport(const char* romFilename, unsigned char romChecksum0, unsigned char romChecksum1) {
@@ -591,10 +632,22 @@ bool saveBackupImport(const char* romFilename, unsigned char romChecksum0, unsig
 	char filename[SAVE_CATALOG_FILENAME_SIZE];
 	sprintf(filename, "I%08X%02d.PGS", hash, index + 1);
 	char targetText[256], tempText[260];
-	storageBuildBackupPath(filename, targetText);
-	strcpy(tempText, targetText); strcat(tempText, ".tmp");
 	unsigned short target[256], temporary[256];
-	storageToName(targetText, target); storageToName(tempText, temporary);
+	bool foundUnusedFilename = false;
+	for (int candidate = 1; candidate <= 99; candidate++) {
+		sprintf(filename, "I%08X%02d.PGS", hash, candidate);
+		storageBuildBackupPath(filename, targetText);
+		strcpy(tempText, targetText); strcat(tempText, ".tmp");
+		storageToName(targetText, target); storageToName(tempText, temporary);
+		int targetHandle = Bfile_OpenFile_OS(target, READ, 0);
+		bool targetExists = targetHandle >= 0;
+		if (targetHandle >= 0) Bfile_CloseFile_OS(targetHandle);
+		int tempHandle = Bfile_OpenFile_OS(temporary, READ, 0);
+		bool tempExists = tempHandle >= 0;
+		if (tempHandle >= 0) Bfile_CloseFile_OS(tempHandle);
+		if (!targetExists && !tempExists) { foundUnusedFilename = true; break; }
+	}
+	if (!foundUnusedFilename) { free(bytes); return false; }
 	bool written = storageWriteTemporaryVerified(temporary, bytes, (unsigned int)size);
 	if (written) written = Bfile_RenameEntry(temporary, target) == 0;
 	free(bytes);
