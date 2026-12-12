@@ -155,3 +155,12 @@ Include the build version or commit, calculator model, OS version, reproduction 
 - A successful build or test on one calculator does not establish compatibility across all devices or games.
 
 Thank you for helping make PrizmGBC more reliable.
+
+
+### v1.6.0 backup recovery regression checks
+
+- [ ] Corrupt an existing named-backup primary while retaining a valid `.old` file; inspection, rename and restore must use the recovery copy rather than report the backup as unusable.
+- [ ] Export over an existing `PRIZMEXP.PGS`; force or simulate a failed final rename and confirm the previous export is preserved.
+- [ ] Interrupt export after the old export is moved aside; the next export attempt must recover the previous file before proceeding.
+- [ ] Place an orphaned import destination or `.tmp` file beside the ROM; importing must select another unused filename and must not overwrite the orphan.
+- [ ] Attempt backup rename with no game loaded; the UI must show a clear message and must not read cartridge checksum data.
