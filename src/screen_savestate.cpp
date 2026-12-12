@@ -263,6 +263,11 @@ void screen_savestate::handleF1() {
 
 void screen_savestate::handleF2() {
 	if (backupView) {
+		if (!hasActiveGame()) {
+			strcpy(statusMessage, "LOAD GAME TO RENAME");
+			draw();
+			return;
+		}
 		int index = selectedBackupEntryIndex();
 		if (index < 0) { strcpy(statusMessage, "NO BACKUP SELECTED"); draw(); return; }
 		char newName[SAVE_CATALOG_NAME_SIZE];
