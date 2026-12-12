@@ -4,6 +4,15 @@
 
 static bool storageGetFreeSpace(unsigned int* bytesAvailable);
 
+static unsigned int storageCurrentTimeStamp(void) {
+	unsigned int hour = 0, minute = 0, second = 0, millisecond = 0;
+	RTC_GetTime(&hour, &minute, &second, &millisecond);
+	if (hour > 23 || minute > 59 || second > 59) return 0;
+	// Store local time-of-day as seconds since midnight plus one. Zero remains
+	// the explicit "time unavailable" value for older or imported catalogues.
+	return hour * 3600u + minute * 60u + second + 1u;
+}
+
 static void storageBuildCatalogPath(const char* romFilename, char* output) {
 	strcpy(output, "\\\\fls0\\");
 	strcat(output, romFilename);
@@ -263,7 +272,7 @@ bool saveBackupCreateFromState(const char* romFilename,
 		return false;
 	}
 
-	if (!saveCatalogAdd(&catalog, backupName, filename, 0, expectedStateSize) ||
+	if (!saveCatalogAdd(&catalog, backupName, filename, storageCurrentTimeStamp(), expectedStateSize) ||
 		!saveBackupCatalogSave(romFilename, &catalog)) {
 		Bfile_DeleteEntry(target);
 		free(payload);
@@ -652,7 +661,7 @@ bool saveBackupImport(const char* romFilename, unsigned char romChecksum0, unsig
 	if (written) written = Bfile_RenameEntry(temporary, target) == 0;
 	free(bytes);
 	if (!written) return false;
-	if (!saveCatalogAdd(&catalog, backupName, filename, 0, payloadSize) ||
+	if (!saveCatalogAdd(&catalog, backupName, filename, storageCurrentTimeStamp(), payloadSize) ||
 		!saveBackupCatalogSave(romFilename, &catalog)) {
 		Bfile_DeleteEntry(target);
 		return false;
