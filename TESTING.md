@@ -2,6 +2,8 @@
 
 ## v1.6.0 development focus
 
+**Documentation refresh: 1 January 2027.** The current stable release remains v1.5.0. v1.6.0 source now includes custom names at backup creation as well as rename. The remaining release gate is physical fx-CG50 validation, not another desktop-only feature claim.
+
 The current milestone is save-state safety and backup portability. Follow the [v1.6.0 roadmap](docs/ROADMAP_v1.6.0.md). The PGSB v1 container parser and PGBI v1 catalogue have host-side CI coverage. Calculator-side catalogue persistence, the Backup Manager browser, file validation, rename/delete, protected restore, portable import/export and free-storage reporting are implemented in the current development source. These operations still require physical fx-CG50 validation and interruption testing. Do not treat a successful desktop build as hardware verification. During development, preserve a separate copy of important calculator data and test on a non-essential game save.
 
 Planned regression areas include interrupted writes, recovery-copy selection, multiple named backups, malformed imports, wrong-ROM rejection, insufficient storage, rollback after failed restoration, preview consistency and compatibility with v1.5.0 saves.
@@ -20,12 +22,13 @@ Regression testing from v1.4.0 remains important. Continue checking all four the
 
 - [x] Browse the named-backup catalogue with LEFT/RIGHT and select entries with UP/DOWN.
 - [x] Inspect the selected PGSB file and distinguish valid, missing and invalid files while a game is loaded.
+- [x] Create a backup with a user-defined name and reject duplicate names before writing.
 - [x] Rename a backup and update both the catalogue entry and PGSB header with a staged replacement.
 - [x] Delete a selected backup after confirmation, without touching manual slots or unrelated files.
 - [x] Restore a validated backup to the selected manual slot using a verified temporary state and recovery copy; invalidate the old slot thumbnail.
 - [x] Import from `PRIZMIMP.PGS` and export to `PRIZMEXP.PGS` in the calculator storage root.
 - [x] Display available storage and refuse large temporary writes when the reported free space is insufficient.
-- [ ] On fx-CG50, test the full browse, rename, delete, import, export and restore flow after a full add-in restart, including thumbnail invalidation after restore.
+- [ ] On fx-CG50, test custom backup creation, duplicate-name rejection, browse, rename, delete, import, export and restore after a full add-in restart, including thumbnail invalidation after restore.
 - [ ] Test malformed, truncated, wrong-ROM and CRC-invalid import files. Confirm the current manual slot remains unchanged.
 - [ ] Interrupt rename, delete, import, export and restore at practical commit boundaries. Confirm recovery behaviour and absence of catalogue entries pointing to incomplete files.
 - [ ] Confirm exported `PRIZMEXP.PGS` can be copied to a computer, renamed to `PRIZMIMP.PGS`, transferred back and imported for the same ROM.
