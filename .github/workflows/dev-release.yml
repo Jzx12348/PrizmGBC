@@ -71,7 +71,7 @@ jobs:
 
             ## v1.6.0 · Save-State Management
 
-F2 in the manual-slot view now opens a name editor so each new backup can be given a user-defined name. Duplicate names are rejected before file creation.
+            - **Custom backup names:** F2 in the manual-slot view opens a name editor. Duplicate names are rejected before file creation.
 
             - **Transactional save writes:** manual slots and Quick Resume are written to a temporary file before replacement.
             - **Read-back verification:** the temporary state must match the expected file size and ROM identity before it can replace the active file.
@@ -80,7 +80,7 @@ F2 in the manual-slot view now opens a name editor so each new backup can be giv
             - **Save State Manager:** slots with a recovery copy are marked so the user can distinguish them from ordinary saved slots.
             - **Portable PGSB v1 container:** added a versioned backup header with ROM identity, payload length, header CRC-32 and payload CRC-32 validation. Host-side tests cover malformed and mismatched containers.
             - **Calculator-side PGBI persistence:** the named-backup catalogue is stored with verified temporary-file writes and a recovery companion.
-            - **F2 named backup creation:** the Save State Manager creates a real PGSB backup from the selected manual slot, verifies the file in bounded chunks, then commits the catalogue. It can fall back to a valid recovery copy.
+            - **F2 named backup creation:** the Save State Manager opens a name editor and creates a PGSB backup from the selected manual slot, verifies the file in bounded chunks, then commits the catalogue. Duplicate names are rejected. It can fall back to a valid recovery copy.
             - **Backup count:** the Save State Manager displays the per-game count. Up to eight user-defined names are supported.
             - **Backup browser and integrity status:** LEFT/RIGHT switches between slots and backups; UP/DOWN selects entries. The selected PGSB file is checked for ROM identity, header CRC, payload CRC and file length.
             - **Rename and delete:** F2 opens a bounded name editor; F4 requires confirmation and removes only the selected backup.
