@@ -10,7 +10,7 @@
 
 PrizmGBC is a community-developed fork of [Prizoop](https://github.com/tswilliamson/prizoop), bringing classic handheld gaming to Casio Prizm graphing calculators.
 
-The project is primarily developed for the **Casio fx-CG50**. Compatibility and performance can vary between games, calculator models and OS versions. The current stable release is v1.5.0, published December 8, 2026.
+The project is primarily developed for the **Casio fx-CG50**. Compatibility and performance can vary between games, calculator models and OS versions. The current stable release is v1.5.0, published December 8, 2026. Project status and development documentation were reviewed on January 1, 2027.
 
 ## Core emulator features
 
