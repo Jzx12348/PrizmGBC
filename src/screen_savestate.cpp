@@ -58,13 +58,13 @@ int screen_savestate::selectedBackupEntryIndex() {
 	return backupEntryAt(&catalog, selectedBackup);
 }
 
-bool screen_savestate::promptBackupName(char* name, unsigned int capacity) {
+bool screen_savestate::promptBackupName(char* name, unsigned int capacity, const char* title) {
 	if (!name || capacity < 2) return false;
 	unsigned int length = 0;
 	name[0] = 0;
 	while (true) {
 		ResolveBG(bg_menu);
-		Print(18, 62, "RENAME BACKUP", false, getUIAccentColor());
+		Print(18, 62, title ? title : "BACKUP NAME", false, getUIAccentColor());
 		Print(18, 88, "TYPE A NAME, EXE TO SAVE", false, getUITextColor());
 		Print(18, 116, name, true, getUIAccentColor());
 		Print(18, 160, "DEL: ERASE   EXIT: CANCEL", false, getUISecondaryTextColor());
@@ -278,7 +278,7 @@ void screen_savestate::handleF2() {
 		int index = selectedBackupEntryIndex();
 		if (index < 0) { strcpy(statusMessage, "NO BACKUP SELECTED"); draw(); return; }
 		char newName[SAVE_CATALOG_NAME_SIZE];
-		if (!promptBackupName(newName, sizeof(newName))) { draw(); return; }
+		if (!promptBackupName(newName, sizeof(newName), "RENAME BACKUP")) { draw(); return; }
 		if (saveBackupRename(emulator.settings.selectedRom, index, newName, cart[0x14E], cart[0x14F]))
 			strcpy(statusMessage, "BACKUP RENAMED");
 		else strcpy(statusMessage, "RENAME FAILED");
@@ -306,19 +306,20 @@ void screen_savestate::handleF2() {
 		return;
 	}
 	char backupName[SAVE_CATALOG_NAME_SIZE];
-	bool foundName = false;
-	for (int candidate = 1; candidate <= SAVE_CATALOG_MAX_BACKUPS; candidate++) {
-		sprintf(backupName, "Backup %d", candidate);
-		foundName = true;
-		for (int i = 0; i < SAVE_CATALOG_MAX_BACKUPS; i++) {
-			if (catalog.entries[i].used && !strcmp(catalog.entries[i].name, backupName)) {
-				foundName = false;
-				break;
-			}
-		}
-		if (foundName) break;
+	if (!promptBackupName(backupName, sizeof(backupName), "CREATE BACKUP")) {
+		draw();
+		return;
 	}
-	if (!foundName || !emulator.createNamedBackup(selectedSlot, backupName)) {
+	bool duplicateName = false;
+	for (int i = 0; i < SAVE_CATALOG_MAX_BACKUPS; i++) {
+		if (catalog.entries[i].used && !strcmp(catalog.entries[i].name, backupName)) {
+			duplicateName = true;
+			break;
+		}
+	}
+	if (duplicateName) {
+		strcpy(statusMessage, "NAME ALREADY EXISTS");
+	} else if (!emulator.createNamedBackup(selectedSlot, backupName)) {
 		strcpy(statusMessage, "BACKUP FAILED");
 	} else {
 		strcpy(statusMessage, "BACKUP CREATED");
