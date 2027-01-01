@@ -11,6 +11,12 @@
 - Added recovery for an interrupted backup rename by restoring the preserved `.old` file when the active filename is missing.
 - Physical fx-CG50 validation and power-loss testing remain outstanding.
 
+## Maintenance update · 2027-01-01
+
+- Added user-defined names when creating a named save backup from the manual-slot view. Duplicate names are rejected before the backup is written.
+- Reused the on-calculator name editor for both backup creation and rename, with distinct screen titles.
+- Updated the project website copyright year to 2027 and refreshed development documentation to distinguish implemented source from hardware-verified behaviour.
+
 ## Website update · 2026-12-08
 
 - Refined the website typography around a Neue Helvetica 75 Bold-inspired campaign treatment: lowercase display headings, tighter tracking and a restrained Helvetica Neue/Helvetica/Arial fallback stack. The proprietary Neue Helvetica font is used when installed and is not redistributed.
@@ -25,7 +31,7 @@ All notable user-facing changes to PrizmGBC are documented here. New development
 - **Portable backup format foundation:** added PGSB v1 headers with ROM identity, payload length, header CRC-32 and payload CRC-32 validation.
 - **Backup parser tests:** added host-side coverage for corruption, truncation, unsupported versions, wrong-ROM/checksum files, invalid names and payload limits.
 - **Calculator-side backup catalogue:** PGBI catalogues now persist on calculator storage through verified temporary-file writes with a recovery companion.
-- **Named backup creation:** F2 in the Save State Manager creates a real PGSB backup from the selected manual slot, verifies the written file, then commits the catalogue. It can use the slot's recovery copy when the primary state is unavailable. The manager displays the current per-game backup count; up to eight backups are supported and receive automatic names.
+- **Named backup creation:** F2 in the Save State Manager opens an on-calculator name editor and creates a PGSB backup from the selected manual slot. Duplicate names are rejected. The written file is verified before the catalogue is committed, and a valid recovery copy can be used when the primary state is unavailable. Up to eight backups are supported per game.
 - Physical fx-CG50 validation, interruption testing, import/export round trips and restore rollback tests remain outstanding. See [docs/ROADMAP_v1.6.0.md](docs/ROADMAP_v1.6.0.md).
 
 ## v1.5.0 - 2026-12-08
