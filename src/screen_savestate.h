@@ -26,5 +26,5 @@ private:
 	void loadSelectedPreview();
 	void draw();
 	int selectedBackupEntryIndex();
-	bool promptBackupName(char* name, unsigned int capacity);
+	bool promptBackupName(char* name, unsigned int capacity, const char* title);
 };
