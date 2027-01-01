@@ -47,10 +47,10 @@ The active development build expands the save-state manager while keeping the th
 - PGSB v1 portable backup files with ROM identity, payload length and CRC-32 validation.
 - Up to eight named backups per game, persisted in a recoverable PGBI catalogue.
 - Backup browser with per-file VALID, MISSING and INVALID checks when a game is loaded, plus recorded local creation time and file size.
-- Rename, delete, protected restore to the selected manual slot, and free-storage reporting.
+- Create backups with custom names, rename or delete them, restore safely to the selected manual slot, and view free storage.
 - Import and export through calculator storage root files: copy a compatible backup to `PRIZMIMP.PGS` to import; export writes `PRIZMEXP.PGS`.
 
-The development build is experimental. Physical fx-CG50 testing, interruption testing and compatibility checks remain outstanding. See the [v1.6.0 roadmap](docs/ROADMAP_v1.6.0.md) and [testing checklist](TESTING.md).
+The development build is experimental. Custom backup naming is now available when creating a backup from a manual slot. Physical fx-CG50 testing, interruption testing and compatibility checks remain outstanding. See the [v1.6.0 roadmap](docs/ROADMAP_v1.6.0.md) and [testing checklist](TESTING.md).
 
 ## v1.3.2 patch
 
