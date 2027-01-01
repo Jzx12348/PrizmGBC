@@ -71,6 +71,8 @@ jobs:
 
             ## v1.6.0 · Save-State Management
 
+F2 in the manual-slot view now opens a name editor so each new backup can be given a user-defined name. Duplicate names are rejected before file creation.
+
             - **Transactional save writes:** manual slots and Quick Resume are written to a temporary file before replacement.
             - **Read-back verification:** the temporary state must match the expected file size and ROM identity before it can replace the active file.
             - **Recovery copies:** the previous valid state is retained as a recovery companion file.
